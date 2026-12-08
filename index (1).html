@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="theme-color" content="#3b2314" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Kopi Setara OS" />
+<link rel="manifest" href="manifest.json" />
+<title>Kopi Setara OS — Manajemen Kedai, HPP, SOP, Stok & Keuntungan Harian</title>
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --surface: #ffffff;
+    --surface-alt: #fbf9f6;
+    --primary: #3b2314;
+    --primary-light: #5c3821;
+    --accent: #c87d32;
+    --accent-soft: #f7eadc;
+    --green: #1e7e4f;
+    --green-soft: #e6f5ed;
+    --red: #c0392b;
+    --red-soft: #fdecea;
+    --amber: #b9770e;
+    --amber-soft: #fef5e7;
+    --blue: #2463eb;
+    --blue-soft: #eff6ff;
+    --text: #1f1a17;
+    --muted: #6b5e55;
+    --border: #e5ddd3;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(59, 35, 20, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  header {
+    background: linear-gradient(135deg, #2c180c 0%, #4a2c18 100%);
+    color: #fff;
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.16);
+  }
+  .header-top {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 18px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand p { font-size: 12px; color: #e2d3c5; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #b36b24; }
+  .btn-dark { background: var(--primary); color: #fff; }
+  .btn-dark:hover { background: var(--primary-light); }
+  .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.24); }
+  .btn-outline:hover { background: rgba(255,255,255,0.22); }
+  .btn-light { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn-light:hover { background: var(--surface-alt); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red { background: var(--red-soft); color: var(--red); border-color: #f5c6cb; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+  nav.tabs {
+    max-width: 1240px;
+    margin: 14px auto 0;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: rgba(255,255,255,0.1);
+    color: #eaded3;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  main { max-width: 1240px; margin: 18px auto; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-size: 16px; font-weight: 700; color: var(--primary); }
+  .card-sub { font-size: 12px; color: var(--muted); }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi-val { font-size: 22px; font-weight: 800; color: var(--primary); margin: 4px 0; }
+  .kpi-note { font-size: 12px; color: var(--muted); }
+  .kpi.green .kpi-val { color: var(--green); }
+  .kpi.red .kpi-val { color: var(--red); }
+  .kpi.accent .kpi-val { color: var(--accent); }
+
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-alt); font-weight: 700; color: var(--primary); white-space: nowrap; }
+  tr:hover td { background: #fcfaf7; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+  }
+  .badge-green { background: var(--green-soft); color: var(--green); }
+  .badge-red { background: var(--red-soft); color: var(--red); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); }
+  .badge-blue { background: var(--blue-soft); color: var(--blue); }
+
+  /* Kanban */
+  .kanban-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .kanban-col {
+    background: #efeae2;
+    border-radius: var(--radius);
+    padding: 12px;
+    min-height: 360px;
+  }
+  .kanban-col-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 700; font-size: 13px; color: var(--primary);
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid rgba(59,35,20,0.12);
+  }
+  .k-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .k-card h4 { font-size: 13px; font-weight: 700; margin: 6px 0 4px; color: var(--text); }
+  .k-card p { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .k-actions { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+
+  /* SOP Cards */
+  .sop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .sop-card {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; background: var(--surface-alt);
+  }
+  .sop-card ul { padding-left: 18px; margin: 8px 0; font-size: 13px; }
+  .sop-card li { margin-bottom: 3px; }
+  .check-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer;
+  }
+  .check-item.done span { text-decoration: line-through; color: var(--muted); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(25, 15, 8, 0.55);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; max-width: 540px; width: 100%;
+    max-height: 90vh; overflow-y: auto; padding: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: var(--primary); color: #fff;
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2); z-index: 200; display: none;
+  }
+  .pill-group { display: inline-flex; background: #ede6dc; padding: 3px; border-radius: 8px; gap: 3px; }
+  .pill-btn {
+    border: none; background: transparent; padding: 5px 11px; border-radius: 6px;
+    font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
+  }
+  .pill-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-badge">KS</div>
+      <div>
+        <h1>Kopi Setara OS</h1>
+        <p>Keuntungan Harian • HPP • Kanban • SOP Barista • Stok • Simulasi ROI</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="openDeployModal()">☁ Panduan Terbitkan</button>
+      <button class="btn btn-outline" onclick="exportBackup()">⬇ Ekspor JSON</button>
+      <label class="btn btn-outline" style="cursor:pointer;">
+        ⬆ Impor JSON
+        <input type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </label>
+    </div>
+  </div>
+  <nav class="tabs" id="navTabs">
+    <button class="tab-btn active" data-tab="profit">1. Keuntungan Harian</button>
+    <button class="tab-btn" data-tab="hpp">2. HPP & Harga Jual</button>
+    <button class="tab-btn" data-tab="kanban">3. Kanban Ekspansi</button>
+    <button class="tab-btn" data-tab="sop">4. SOP & Checklist</button>
+    <button class="tab-btn" data-tab="stock">5. Stok & Opname</button>
+    <button class="tab-btn" data-tab="sim">6. Simulasi & ROI</button>
+  </nav>
+</header>
+
+<main>
+  <!-- TAB 1: KEUNTUNGAN HARIAN -->
+  <section id="tab-profit" class="panel active">
+    <div class="grid-4" id="profitKpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Input Penjualan & Keuntungan Hari Ini</div>
+            <div class="card-sub">Otomatis menghitung omzet, HPP, alokasi OpEx harian, dan laba bersih</div>
+          </div>
+          <span class="badge badge-amber" id="editingDateBadge">Entri Baru</span>
+        </div>
+
+        <div class="form-row">
+          <label class="field">Tanggal Transaksi
+            <input type="date" id="pDate" onchange="calcLiveProfit()" />
+          </label>
+          <label class="field">Basis Hari Kerja/Bulan (OpEx Rp 4.075.000)
+            <select id="pWorkDays" onchange="calcLiveProfit()">
+              <option value="26">26 Hari (OpEx Rp 156.731/hari)</option>
+              <option value="30">30 Hari (OpEx Rp 135.833/hari)</option>
+            </select>
+          </label>
+          <label class="field">Kanal Penjualan Dominan
+            <select id="pChannel" onchange="calcLiveProfit()">
+              <option value="offline">Offline / Kasir Toko (0% Komisi)</option>
+              <option value="online20">Online Delivery (Komisi 20%)</option>
+              <option value="online25">Online Delivery (Komisi 25%)</option>
+            </select>
+          </label>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Jumlah Cup Terjual per Menu:</div>
+        <div class="form-row" id="dailyMenuInputs"></div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Produk Tambahan & Kas Kecil Harian:</div>
+        <div class="form-row">
+          <label class="field">Kopi Literan 1L (Jual Rp 65rb | HPP Rp 18.644)
+            <input type="number" id="pLiteran" min="0" value="0" oninput="calcLiveProfit()" />
+          </label>
+          <label class="field">Snack Konsinyasi (Jual Rp 15rb | Margin Rp 6rb)
+            <input type="number" id="pSnack" min="0" value="0" oninput="calcLiveProfit()" />
+          </label>
+          <label class="field">Pengeluaran Kas Kecil Hari Ini (Rp)
+            <input type="number" id="pPetty" min="0" step="1000" value="0" oninput="calcLiveProfit()" />
+          </label>
+        </div>
+
+        <div id="liveProfitBox" style="background:var(--accent-soft);border:1px solid #e7cbb0;border-radius:10px;padding:12px;margin:12px 0;"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="saveDailyProfit()">💾 Simpan Laporan Hari Ini</button>
+          <button class="btn btn-light" onclick="resetDailyForm()">Reset Form</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Grafik Tren Keuntungan Bersih Per Hari</div>
+            <div class="card-sub">Garis putus-putus menunjukkan batas impas operasional harian (BEP)</div>
+          </div>
+          <button class="btn btn-light btn-sm" onclick="exportProfitCSV()">⬇ Ekspor CSV</button>
+        </div>
+        <div id="profitChartBox" style="width:100%;overflow-x:auto;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Riwayat Keuntungan Per Hari</div>
+          <div class="card-sub">Klik Edit untuk memuat ulang data tanggal tertentu ke formulir</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Kanal</th>
+              <th class="num">Total Cup</th>
+              <th class="num">Omzet</th>
+              <th class="num">Total HPP</th>
+              <th class="num">OpEx + Kas</th>
+              <th class="num">Keuntungan Bersih</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="profitHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: HPP & HARGA JUAL -->
+  <section id="tab-hpp" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Kalkulator HPP & Harga Jual Menu</div>
+          <div class="card-sub">Tersinkronisasi dengan tarif bahan baku SOP Resep dan harga mark-up aplikasi delivery</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <div class="pill-group">
+            <button class="pill-btn active" id="tierBawahBtn" onclick="setTier('bawah')">Tarif Bawah (Hemat)</button>
+            <button class="pill-btn" id="tierAtasBtn" onclick="setTier('atas')">Tarif Atas (Konservatif)</button>
+          </div>
+          <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;">
+            <input type="checkbox" id="chkKresek" checked onchange="renderHpp()" /> +Kresek Rp 250
+          </label>
+          <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;">
+            <input type="checkbox" id="chkGalon" checked onchange="renderHpp()" /> +Air Galon
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Menu</th>
+              <th class="num">Harga Offline</th>
+              <th class="num">HPP / Cup</th>
+              <th class="num">Laba Kotor</th>
+              <th class="num">Margin %</th>
+              <th class="num">Harga Online (20%)</th>
+              <th class="num">Harga Online (25%)</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="hppTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">+ Tambah Varian Menu Baru</div>
+      </div>
+      <div class="form-row">
+        <label class="field">Nama Menu Baru
+          <input type="text" id="newMenuName" placeholder="Contoh: Kopi Pandan Latte" />
+        </label>
+        <label class="field">Harga Jual Offline (Rp)
+          <input type="number" id="newMenuPrice" value="20000" step="500" />
+        </label>
+        <label class="field">HPP Tarif Bawah (Rp)
+          <input type="number" id="newMenuHppB" value="6200" step="100" />
+        </label>
+        <label class="field">HPP Tarif Atas (Rp)
+          <input type="number" id="newMenuHppA" value="7500" step="100" />
+        </label>
+      </div>
+      <button class="btn btn-dark" onclick="addMenu()">+ Simpan Menu ke Daftar</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: KANBAN EKSPANSI -->
+  <section id="tab-kanban" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Kanban Board Pengembangan & Ekspansi Usaha</div>
+          <div class="card-sub">Kelola rencana efisiensi biaya, peluncuran produk literan, dan promosi</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="kanbanFilter" onchange="renderKanban()" style="width:auto;">
+            <option value="ALL">Semua Kategori</option>
+            <option value="Operasional">Operasional</option>
+            <option value="Produk">Produk</option>
+            <option value="Keuangan">Keuangan</option>
+            <option value="Pemasaran">Pemasaran</option>
+          </select>
+          <button class="btn btn-primary" onclick="openKanbanModal()">+ Tambah Tugas</button>
+        </div>
+      </div>
+      <div class="kanban-board" id="kanbanBoard"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SOP & CHECKLIST -->
+  <section id="tab-sop" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">SOP Resep & Takaran Barista Baku (ml & gram)</div>
+          <div class="card-sub">Gunakan pengali batch untuk persiapan produksi banyak sekaligus</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div class="pill-group" id="batchPills">
+            <button class="pill-btn active" onclick="setBatch(1, this)">1x Cup</button>
+            <button class="pill-btn" onclick="setBatch(2, this)">2x</button>
+            <button class="pill-btn" onclick="setBatch(5, this)">5x</button>
+            <button class="pill-btn" onclick="setBatch(10, this)">10x Batch</button>
+          </div>
+          <button class="btn btn-primary" onclick="openSopModal()">+ Tambah SOP Baru</button>
+        </div>
+      </div>
+      <div class="sop-grid" id="sopGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Checklist Operasional Buka & Tutup Kasir (2 Karyawan)</div>
+          <div class="card-sub" id="checkProgressText">0 dari 8 tugas selesai</div>
+        </div>
+        <button class="btn btn-light btn-sm" onclick="resetChecklist()">Reset Checklist</button>
+      </div>
+      <div id="checklistBox"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: STOK & OPNAME -->
+  <section id="tab-stock" class="panel">
+    <div class="grid-4" id="stockKpis"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Kontrol Stok & Stock Opname Harian</div>
+          <div class="card-sub">Isi Stok Masuk dan Stok Akhir fisik sebelum menutup buku harian</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="openStockModal()">+ Tambah Barang Baru</button>
+          <button class="btn btn-green" onclick="closeDailyStockBook()">✔ Tutup Buku Harian</button>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom:12px;">
+        <input type="text" id="stockSearch" placeholder="Cari nama bahan baku / kemasan..." oninput="renderStock()" />
+        <select id="stockCatFilter" onchange="renderStock()">
+          <option value="ALL">Semua Kategori</option>
+          <option value="Biji Kopi">Biji Kopi</option>
+          <option value="Susu & Dairy">Susu & Dairy</option>
+          <option value="Sirup & Bubuk">Sirup & Bubuk</option>
+          <option value="Gula & Es">Gula & Es</option>
+          <option value="Kemasan">Kemasan</option>
+          <option value="Operasional">Operasional</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;">
+          <input type="checkbox" id="stockLowOnly" onchange="renderStock()" /> Hanya Stok Menipis
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Barang</th>
+              <th>Kategori</th>
+              <th class="num">Harga Satuan</th>
+              <th class="num">Stok Awal</th>
+              <th class="num">Masuk</th>
+              <th class="num">Stok Akhir</th>
+              <th class="num">Terpakai</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Kalkulator Audit Waste Ekstraksi Biang</div>
+        </div>
+        <div class="form-row">
+          <label class="field">Total Biang Terpakai Hari Ini (ml)
+            <input type="number" id="auditBiangMl" value="1200" oninput="calcBiangAudit()" />
+          </label>
+          <label class="field">Biji Kopi Terpakai Riil (gram)
+            <input type="number" id="auditBeansGr" value="285" oninput="calcBiangAudit()" />
+          </label>
+        </div>
+        <div id="biangAuditResult" style="font-size:13px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Riwayat Tutup Buku Stock Opname</div>
+        </div>
+        <div id="stockLogsBox" style="font-size:13px;max-height:180px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: SIMULASI & ROI -->
+  <section id="tab-sim" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Simulator Target Laba & Balik Modal (ROI) Mesin Espresso</div>
+          <div class="card-sub">Geser parameter di bawah untuk memproyeksikan keuntungan per hari dan per bulan</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="field">Target Penjualan Cup / Hari: <strong id="lblSimCups">30 cup</strong>
+          <input type="range" id="simCups" min="10" max="120" value="30" oninput="renderSim()" />
+        </label>
+        <label class="field">Hari Kerja / Bulan: <strong id="lblSimDays">26 hari</strong>
+          <select id="simDays" onchange="renderSim()">
+            <option value="26">26 Hari Kerja</option>
+            <option value="30">30 Hari Kerja</option>
+          </select>
+        </label>
+        <label class="field">Kopi Literan 1L / Hari: <strong id="lblSimLit">2 botol</strong>
+          <input type="range" id="simLit" min="0" max="15" value="2" oninput="renderSim()" />
+        </label>
+        <label class="field">Snack Konsinyasi / Hari: <strong id="lblSimSnack">8 porsi</strong>
+          <input type="range" id="simSnack" min="0" max="40" value="8" oninput="renderSim()" />
+        </label>
+        <label class="field">Investasi Mesin Espresso Baru (Rp)
+          <select id="simCapex" onchange="renderSim()">
+            <option value="8000000">Rp 8.000.000 (Entry Commercial)</option>
+            <option value="10000000" selected>Rp 10.000.000 (Mid Commercial)</option>
+            <option value="12000000">Rp 12.000.000 (Pro Single Group)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-4" id="simKpis"></div>
+      <div id="simChartBox" style="margin-top:12px;"></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: SOP -->
+<div class="modal-backdrop" id="sopModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="sopModalTitle">Tambah SOP Resep Baru</h3>
+      <button class="btn btn-light btn-sm" onclick="closeModal('sopModal')">✕</button>
+    </div>
+    <input type="hidden" id="editSopId" />
+    <div class="form-row">
+      <label class="field">Nama Menu / SOP
+        <input type="text" id="sopName" placeholder="Contoh: Es Kopi Pandan" />
+      </label>
+      <label class="field">Kategori
+        <select id="sopCat">
+          <option value="Kopi">Kopi</option>
+          <option value="Non-Kopi">Non-Kopi</option>
+          <option value="Ekstraksi">Ekstraksi Biang</option>
+        </select>
+      </label>
+    </div>
+    <div style="font-size:12px;font-weight:700;margin:8px 0 6px;">Komposisi Bahan (otomatis dikali tombol batch):</div>
+    <div id="sopIngRows"></div>
+    <button class="btn btn-light btn-sm" style="margin:6px 0 12px;" onclick="addSopIngRow()">+ Tambah Baris Bahan</button>
+    <label class="field">Langkah Pembuatan
+      <textarea id="sopSteps" rows="3" placeholder="1. Masukkan biang kopi...&#10;2. Tuang susu UHT dan es batu..."></textarea>
+    </label>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button class="btn btn-light" onclick="closeModal('sopModal')">Batal</button>
+      <button class="btn btn-primary" onclick="saveSop()">Simpan SOP</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: STOCK -->
+<div class="modal-backdrop" id="stockModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="stockModalTitle">Tambah Barang Stok Baru</h3>
+      <button class="btn btn-light btn-sm" onclick="closeModal('stockModal')">✕</button>
+    </div>
+    <input type="hidden" id="editStockId" />
+    <div class="form-row">
+      <label class="field">Nama Barang
+        <input type="text" id="stName" placeholder="Contoh: Bubuk Taro Premium" />
+      </label>
+      <label class="field">Kategori
+        <select id="stCat">
+          <option value="Biji Kopi">Biji Kopi</option>
+          <option value="Susu & Dairy">Susu & Dairy</option>
+          <option value="Sirup & Bubuk">Sirup & Bubuk</option>
+          <option value="Gula & Es">Gula & Es</option>
+          <option value="Kemasan">Kemasan</option>
+          <option value="Operasional">Operasional</option>
+        </select>
+      </label>
+    </div>
+    <div class="form-row">
+      <label class="field">Satuan Ukur
+        <input type="text" id="stUnit" placeholder="gram / ml / pcs / bal" value="gram" />
+      </label>
+      <label class="field">Harga per Satuan (Rp)
+        <input type="number" id="stPrice" value="100" step="1" />
+      </label>
+    </div>
+    <div class="form-row">
+      <label class="field">Stok Awal
+        <input type="number" id="stStart" value="1000" />
+      </label>
+      <label class="field">Stok Akhir Fisik
+        <input type="number" id="stEnd" value="1000" />
+      </label>
+      <label class="field">Batas Minimum Peringatan
+        <input type="number" id="stMin" value="250" />
+      </label>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button class="btn btn-light" onclick="closeModal('stockModal')">Batal</button>
+      <button class="btn btn-primary" onclick="saveStockItem()">Simpan Barang</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: KANBAN -->
+<div class="modal-backdrop" id="kanbanModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Tambah Kartu Pengembangan</h3>
+      <button class="btn btn-light btn-sm" onclick="closeModal('kanbanModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label class="field">Judul Tugas
+        <input type="text" id="kbTitle" placeholder="Contoh: Promo Bundling Kopi + Roti" />
+      </label>
+      <label class="field">Kategori
+        <select id="kbCat">
+          <option value="Operasional">Operasional</option>
+          <option value="Produk">Produk</option>
+          <option value="Keuangan">Keuangan</option>
+          <option value="Pemasaran">Pemasaran</option>
+        </select>
+      </label>
+    </div>
+    <label class="field">Detail / Target Dampak
+      <textarea id="kbDesc" rows="3" placeholder="Target kenaikan omzet atau penghematan biaya..."></textarea>
+    </label>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button class="btn btn-light" onclick="closeModal('kanbanModal')">Batal</button>
+      <button class="btn btn-primary" onclick="saveKanbanCard()">Tambah ke Backlog</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DEPLOY GUIDE -->
+<div class="modal-backdrop" id="deployModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>☁ Panduan Menerbitkan Aplikasi ke Cloud (Tanpa PC)</h3>
+      <button class="btn btn-light btn-sm" onclick="closeModal('deployModal')">✕</button>
+    </div>
+    <div style="font-size:13px;line-height:1.6;">
+      <p style="margin-bottom:10px;">File ini sudah siap diterbitkan langsung dari HP ke cloud gratis (aktif 24 jam):</p>
+      <ol style="padding-left:18px;margin-bottom:12px;">
+        <li>Pastikan nama file ini adalah <strong>index.html</strong>.</li>
+        <li>Buka <strong>github.com</strong> di browser HP → buat repositori <em>Private</em> baru bernama <code>kopi-setara-os</code> → pilih <strong>uploading an existing file</strong> → unggah <code>index.html</code> dan tekan <strong>Commit changes</strong>.</li>
+        <li>Buka <strong>app.netlify.com</strong> → masuk dengan GitHub → <strong>Add new site → Import an existing project</strong> → pilih <code>kopi-setara-os</code> → tekan <strong>Deploy</strong>.</li>
+        <li>Buka tautan <code>.netlify.app</code> di Chrome tablet kasir → ketuk titik tiga → <strong>Tambahkan ke Layar Utama</strong> agar tampil layar penuh seperti aplikasi kasir.</li>
+      </ol>
+      <p style="background:var(--amber-soft);padding:8px 10px;border-radius:8px;color:var(--amber);font-size:12px;">
+        <strong>Tips Backup:</strong> Gunakan tombol <strong>Ekspor JSON</strong> di pojok kanan atas setiap tutup toko untuk menyimpan cadangan data ke WhatsApp/Google Drive Anda.
+      </p>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+      <button class="btn btn-dark" onclick="closeModal('deployModal')">Mengerti</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Safe storage wrapper
+const memStore = {};
+const storage = {
+  get(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch (e) {
+      return memStore[key] !== undefined ? memStore[key] : fallback;
+    }
+  },
+  set(key, val) {
+    memStore[key] = val;
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+};
+
+function rp(n) {
+  return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2400);
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openDeployModal() { openModal('deployModal'); }
+
+// Initial Default Data grounded in SOP Resep.docx
+const DEFAULT_MENUS = [
+  { id: 'm1', name: 'Americano', price: 13000, hppBawah: 4264, hppAtas: 5033, custom: false },
+  { id: 'm2', name: 'Flavored Latte (Hazelnut/Caramel/Butterscotch)', price: 20000, hppBawah: 7275, hppAtas: 9083, custom: false },
+  { id: 'm3', name: 'Kopi Susu Gula Aren', price: 20000, hppBawah: 7275, hppAtas: 8498, custom: false },
+  { id: 'm4', name: 'Cappuccino', price: 18000, hppBawah: 5570, hppAtas: 6958, custom: false },
+  { id: 'm5', name: 'Kopi Setara (Signature)', price: 20000, hppBawah: 5645, hppAtas: 6768, custom: false },
+  { id: 'm6', name: 'Non-Kopi (Matcha / Blue / Coklat)', price: 20000, hppBawah: 6032, hppAtas: 7114, custom: false }
+];
+
+const DEFAULT_SOPS = [
+  {
+    id: 's0', name: 'Ekstraksi Biang Moka Pot', cat: 'Ekstraksi',
+    ings: [{ name: 'Bubuk Kopi (Robusta / Arabica)', qty: 14, unit: 'gr' }, { name: 'Air Panas', qty: 100, unit: 'ml' }],
+    steps: '1. Isi tabung bawah air panas di bawah katup pengaman.\n2. Masukkan bubuk kopi, ratakan & tekan ringan.\n3. Masak api kecil hingga keluar biang 50-70 ml, lalu matikan api.'
+  },
+  {
+    id: 's1', name: 'Americano', cat: 'Kopi',
+    ings: [{ name: 'Biang Arabica', qty: 35, unit: 'ml' }, { name: 'Biang Robusta', qty: 10, unit: 'ml' }, { name: 'Air Mineral', qty: 100, unit: 'ml' }, { name: 'Gula Cair (opsional)', qty: 10, unit: 'gr' }],
+    steps: '1. Tuang air mineral dan es batu ke dalam cup.\n2. Tambahkan biang kopi Arabica & Robusta di atasnya.'
+  },
+  {
+    id: 's2', name: 'Minuman Rasa (Latte / Gula Aren)', cat: 'Kopi',
+    ings: [{ name: 'Biang Robusta', qty: 25, unit: 'ml' }, { name: 'Biang Arabica', qty: 10, unit: 'ml' }, { name: 'Susu UHT', qty: 65, unit: 'ml' }, { name: 'Sirup Varian / Aren', qty: 15, unit: 'ml' }, { name: 'Creamer Bubuk', qty: 15, unit: 'gr' }, { name: 'Air Hangat', qty: 15, unit: 'ml' }, { name: 'Gula Cair', qty: 10, unit: 'gr' }],
+    steps: '1. Larutkan creamer dengan air hangat, tambahkan sirup dan susu UHT.\n2. Masukkan es batu secukupnya lalu tuang biang kopi.'
+  },
+  {
+    id: 's3', name: 'Cappuccino', cat: 'Kopi',
+    ings: [{ name: 'Biang Robusta', qty: 25, unit: 'ml' }, { name: 'Biang Arabica', qty: 10, unit: 'ml' }, { name: 'Susu UHT (frothed)', qty: 100, unit: 'ml' }, { name: 'Gula Cair', qty: 10, unit: 'gr' }],
+    steps: '1. Mixer susu UHT hingga berbusa lembut.\n2. Masukkan biang kopi dan es batu ke cup, lalu tuang susu berbuih.'
+  },
+  {
+    id: 's4', name: 'Kopi Setara (Signature)', cat: 'Kopi',
+    ings: [{ name: 'Biang Robusta', qty: 45, unit: 'ml' }, { name: 'Susu UHT', qty: 65, unit: 'ml' }, { name: 'Creamer Bubuk', qty: 15, unit: 'gr' }, { name: 'SKM', qty: 10, unit: 'gr' }],
+    steps: '1. Mixer susu UHT, creamer, dan SKM hingga mengembang.\n2. Masukkan biang Robusta dan es batu ke cup, tuang campuran susu.'
+  },
+  {
+    id: 's5', name: 'Non-Kopi (Matcha / Blue / Coklat)', cat: 'Non-Kopi',
+    ings: [{ name: 'Bubuk Matcha / Blue / Coklat', qty: 12, unit: 'gr' }, { name: 'Air Panas (pelarut)', qty: 20, unit: 'ml' }, { name: 'Air Mineral', qty: 20, unit: 'ml' }, { name: 'Susu UHT', qty: 70, unit: 'ml' }, { name: 'Creamer Bubuk', qty: 15, unit: 'gr' }, { name: 'SKM', qty: 10, unit: 'gr' }],
+    steps: '1. Larutkan bubuk rasa dengan air panas di gelas terpisah.\n2. Mixer UHT, creamer, SKM, dan air mineral di cup, beri es batu, tuang larutan rasa.'
+  }
+];
+
+const DEFAULT_STOCK = [
+  { id: 'st1', name: 'Biang / Beans Robusta', cat: 'Biji Kopi', unit: 'ml', price: 33.75, start: 2000, inQty: 0, end: 1350, min: 500 },
+  { id: 'st2', name: 'Biang / Beans Arabica', cat: 'Biji Kopi', unit: 'ml', price: 57.5, start: 1500, inQty: 0, end: 1050, min: 400 },
+  { id: 'st3', name: 'Susu UHT Full Cream', cat: 'Susu & Dairy', unit: 'ml', price: 19, start: 3800, inQty: 0, end: 1900, min: 1000 },
+  { id: 'st4', name: 'Susu Kental Manis (SKM)', cat: 'Susu & Dairy', unit: 'gr', price: 43.75, start: 1120, inQty: 0, end: 840, min: 300 },
+  { id: 'st5', name: 'Powder Creamer', cat: 'Susu & Dairy', unit: 'gr', price: 48, start: 1000, inQty: 0, end: 640, min: 250 },
+  { id: 'st6', name: 'Sirup Hazelnut/Caramel/Butterscotch', cat: 'Sirup & Bubuk', unit: 'ml', price: 110, start: 1540, inQty: 0, end: 1240, min: 300 },
+  { id: 'st7', name: 'Sirup Gula Aren', cat: 'Sirup & Bubuk', unit: 'ml', price: 110, start: 1000, inQty: 0, end: 760, min: 250 },
+  { id: 'st8', name: 'Bubuk Matcha / Blue / Coklat', cat: 'Sirup & Bubuk', unit: 'gr', price: 150, start: 1000, inQty: 0, end: 820, min: 250 },
+  { id: 'st9', name: 'Gula Cair', cat: 'Gula & Es', unit: 'gr', price: 18, start: 2000, inQty: 0, end: 1650, min: 500 },
+  { id: 'st10', name: 'Es Batu Kristal', cat: 'Gula & Es', unit: 'porsi', price: 466, start: 60, inQty: 0, end: 28, min: 15 },
+  { id: 'st11', name: 'Set Cup + Tutup + Sedotan + Kertas', cat: 'Kemasan', unit: 'set', price: 1268, start: 200, inQty: 0, end: 168, min: 50 },
+  { id: 'st12', name: 'Plastik Kresek Takeaway', cat: 'Kemasan', unit: 'pcs', price: 250, start: 200, inQty: 0, end: 168, min: 50 },
+  { id: 'st13', name: 'Gas LPG 3kg', cat: 'Operasional', unit: 'tabung', price: 30000, start: 3, inQty: 0, end: 2, min: 1 }
+];
+
+const DEFAULT_KANBAN = [
+  { id: 'k1', status: 'done', cat: 'Operasional', title: 'Standarisasi Satuan Resep (ml & gr)', desc: 'Mengubah satuan mg menjadi ml/gr agar takaran barista akurat.' },
+  { id: 'k2', status: 'doing', cat: 'Keuangan', title: 'Kunci Kontrak Agen Bahan Baku (Tarif Bawah)', desc: 'Hemat Rp 1.272/cup atau +Rp 992.160/bulan pada volume 780 cup.' },
+  { id: 'k3', status: 'doing', cat: 'Operasional', title: 'Terapkan Batch Brewing Biang Moka Pot', desc: 'Siapkan biang sebelum jam ramai agar siap melayani 45-60 cup/hari.' },
+  { id: 'k4', status: 'review', cat: 'Produk', title: 'Uji Coba Kemasan Kopi Setara 1 Liter', desc: 'Harga jual Rp 65.000 (margin Rp 46.356/botol) untuk segmen kos & kantor.' },
+  { id: 'k5', status: 'backlog', cat: 'Produk', title: 'Kerja Sama Konsinyasi Pastry & Snack Sore', desc: 'Margin Rp 6.000/porsi tanpa risiko stok mati untuk bundling jam sepi.' },
+  { id: 'k6', status: 'backlog', cat: 'Pemasaran', title: 'Buka Akun GoFood & GrabFood (Mark-up 25%)', desc: 'Gunakan harga khusus online Rp 25.000-27.000 agar margin tetap utuh.' }
+];
+
+const DEFAULT_CHECKLIST = [
+  { id: 'c1', text: 'Cek kebersihan Moka Pot, karet seal, dan meja bar sebelum buka', done: true },
+  { id: 'c2', text: 'Ekstraksi biang kopi kloter pagi (Robusta & Arabica) sesuai takaran', done: true },
+  { id: 'c3', text: 'Cek ketersediaan es batu kristal, susu UHT, dan paket cup + kresek', done: false },
+  { id: 'c4', text: 'Catat modal uang kembalian awal di laci kasir', done: false },
+  { id: 'c5', text: 'Input seluruh transaksi penjualan cup, literan, dan snack hari ini', done: false },
+  { id: 'c6', text: 'Hitung fisik Stok Akhir bahan utama & jalankan Tutup Buku Harian', done: false },
+  { id: 'c7', text: 'Rekonsiliasi uang tunai laci kasir + QRIS dengan total omzet sistem', done: false },
+  { id: 'c8', text: 'Matikan kompor/gas, cabut peralatan listrik non-chiller, dan ekspor backup JSON', done: false }
+];
+
+function getSampleProfits() {
+  const today = new Date();
+  const samples = [];
+  const counts = [26, 31, 29, 35, 33];
+  for (let i = 4; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const iso = d.toISOString().slice(0, 10);
+    const totalCups = counts[4 - i];
+    const rev = totalCups * 18500 + (i % 2 === 0 ? 65000 : 0);
+    const hpp = totalCups * 6097 + (i % 2 === 0 ? 18644 : 0);
+    const opex = Math.round(4075000 / 26);
+    samples.push({
+      id: 'sample-' + iso,
+      date: iso,
+      workDays: 26,
+      channel: 'offline',
+      cups: { m1: 5, m2: 6, m3: 6, m4: 5, m5: totalCups - 26, m6: 4 },
+      literan: i % 2 === 0 ? 1 : 0,
+      snack: 4,
+      petty: 10000,
+      totalCups,
+      rev: rev + 60000,
+      hpp: hpp + 36000,
+      opexDaily: opex,
+      netProfit: (rev + 60000) - (hpp + 36000) - opex - 10000
+    });
+  }
+  return samples;
+}
+
+// State
+let state = {
+  tier: storage.get('ks_tier', 'bawah'),
+  menus: storage.get('ks_menus', DEFAULT_MENUS),
+  sops: storage.get('ks_sops', DEFAULT_SOPS),
+  stock: storage.get('ks_stock', DEFAULT_STOCK),
+  stockLogs: storage.get('ks_stock_logs', []),
+  kanban: storage.get('ks_kanban', DEFAULT_KANBAN),
+  checklist: storage.get('ks_checklist', DEFAULT_CHECKLIST),
+  profits: storage.get('ks_profits', getSampleProfits()),
+  batch: 1
+};
+
+function saveState() {
+  storage.set('ks_tier', state.tier);
+  storage.set('ks_menus', state.menus);
+  storage.set('ks_sops', state.sops);
+  storage.set('ks_stock', state.stock);
+  storage.set('ks_stock_logs', state.stockLogs);
+  storage.set('ks_kanban', state.kanban);
+  storage.set('ks_checklist', state.checklist);
+  storage.set('ks_profits', state.profits);
+}
+
+// Navigation
+document.getElementById('navTabs').addEventListener('click', (e) => {
+  if (!e.target.classList.contains('tab-btn')) return;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  e.target.classList.add('active');
+  document.getElementById('tab-' + e.target.dataset.tab).classList.add('active');
+});
+
+// Helper: get effective HPP of a menu
+function getMenuHpp(m) {
+  const base = state.tier === 'bawah' ? m.hppBawah : m.hppAtas;
+  const kresek = document.getElementById('chkKresek')?.checked ? 250 : 0;
+  const galon = document.getElementById('chkGalon')?.checked ? 26 : 0;
+  return base + kresek + galon;
+}
+
+// --- TAB 1: KEUNTUNGAN HARIAN ---
+function renderDailyMenuInputs(prefill = {}) {
+  const box = document.getElementById('dailyMenuInputs');
+  box.innerHTML = state.menus.map(m => `
+    <label class="field">${m.name.split('(')[0].trim()} (${rp(m.price)})
+      <input type="number" class="daily-cup-inp" data-mid="${m.id}" min="0" value="${prefill[m.id] ?? 5}" oninput="calcLiveProfit()" />
+    </label>
+  `).join('');
+}
+
+function calcLiveProfit() {
+  const workDays = Number(document.getElementById('pWorkDays').value) || 26;
+  const channel = document.getElementById('pChannel').value;
+  const commRate = channel === 'online20' ? 0.20 : (channel === 'online25' ? 0.25 : 0);
+  const opexDaily = Math.round(4075000 / workDays);
+
+  let totalCups = 0, rev = 0, hpp = 0;
+  document.querySelectorAll('.daily-cup-inp').forEach(inp => {
+    const qty = Math.max(0, Number(inp.value) || 0);
+    const m = state.menus.find(x => x.id === inp.dataset.mid);
+    if (!m) return;
+    // If online channel, assume menu is sold at marked-up online price
+    const effectivePrice = commRate > 0 ? Math.ceil((m.price / (1 - commRate)) / 500) * 500 : m.price;
+    const netPriceAfterComm = effectivePrice * (1 - commRate);
+    totalCups += qty;
+    rev += qty * netPriceAfterComm;
+    hpp += qty * getMenuHpp(m);
+  });
+
+  const lit = Math.max(0, Number(document.getElementById('pLiteran').value) || 0);
+  const snack = Math.max(0, Number(document.getElementById('pSnack').value) || 0);
+  const petty = Math.max(0, Number(document.getElementById('pPetty').value) || 0);
+
+  rev += lit * 65000 + snack * 15000;
+  hpp += lit * 18644 + snack * 9000;
+
+  const gross = rev - hpp;
+  const net = gross - opexDaily - petty;
+
+  document.getElementById('liveProfitBox').innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;">
+      <div>Total Terjual: <strong>${totalCups} cup</strong>${lit ? ` + ${lit}L` : ''}${snack ? ` + ${snack} snack` : ''}</div>
+      <div>Omzet Bersih: <strong>${rp(rev)}</strong></div>
+      <div>Total HPP: <strong>${rp(hpp)}</strong></div>
+      <div>OpEx + Kas: <strong>${rp(opexDaily + petty)}</strong></div>
+      <div style="font-size:15px;color:${net >= 0 ? 'var(--green)' : 'var(--red)'};">
+        Estimasi Laba Bersih: <strong>${rp(net)}</strong>
+      </div>
+    </div>
+  `;
+  return { workDays, channel, totalCups, rev, hpp, opexDaily, petty, lit, snack, net };
+}
+
+function saveDailyProfit() {
+  const date = document.getElementById('pDate').value;
+  if (!date) return showToast('Pilih tanggal terlebih dahulu');
+  const calc = calcLiveProfit();
+  const cupsMap = {};
+  document.querySelectorAll('.daily-cup-inp').forEach(inp => {
+    cupsMap[inp.dataset.mid] = Math.max(0, Number(inp.value) || 0);
+  });
+
+  const entry = {
+    id: 'p-' + date,
+    date,
+    workDays: calc.workDays,
+    channel: calc.channel,
+    cups: cupsMap,
+    literan: calc.lit,
+    snack: calc.snack,
+    petty: calc.petty,
+    totalCups: calc.totalCups,
+    rev: Math.round(calc.rev),
+    hpp: Math.round(calc.hpp),
+    opexDaily: calc.opexDaily,
+    netProfit: Math.round(calc.net)
+  };
+
+  const idx = state.profits.findIndex(p => p.date === date);
+  if (idx >= 0) state.profits[idx] = entry;
+  else state.profits.push(entry);
+
+  state.profits.sort((a, b) => a.date.localeCompare(b.date));
+  saveState();
+  renderProfitDashboard();
+  showToast('Laporan keuntungan tanggal ' + date + ' tersimpan');
+}
+
+function editProfitEntry(date) {
+  const p = state.profits.find(x => x.date === date);
+  if (!p) return;
+  document.getElementById('pDate').value = p.date;
+  document.getElementById('pWorkDays').value = String(p.workDays || 26);
+  document.getElementById('pChannel').value = p.channel || 'offline';
+  document.getElementById('pLiteran').value = p.literan || 0;
+  document.getElementById('pSnack').value = p.snack || 0;
+  document.getElementById('pPetty').value = p.petty || 0;
+  renderDailyMenuInputs(p.cups || {});
+  calcLiveProfit();
+  document.getElementById('editingDateBadge').textContent = 'Mengedit: ' + p.date;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteProfitEntry(date) {
+  state.profits = state.profits.filter(x => x.date !== date);
+  saveState();
+  renderProfitDashboard();
+  showToast('Catatan tanggal ' + date + ' dihapus');
+}
+
+function resetDailyForm() {
+  document.getElementById('pDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('pLiteran').value = 0;
+  document.getElementById('pSnack').value = 0;
+  document.getElementById('pPetty').value = 0;
+  document.getElementById('editingDateBadge').textContent = 'Entri Baru';
+  renderDailyMenuInputs();
+  calcLiveProfit();
+}
+
+function renderProfitDashboard() {
+  const list = state.profits;
+  const latest = list[list.length - 1] || { netProfit: 0, rev: 0, hpp: 0, date: '-' };
+  const totalNet = list.reduce((s, x) => s + x.netProfit, 0);
+  const avgNet = list.length ? totalNet / list.length : 0;
+  const avgCups = list.length ? list.reduce((s, x) => s + x.totalCups, 0) / list.length : 0;
+
+  document.getElementById('profitKpis').innerHTML = `
+    <div class="kpi ${latest.netProfit >= 0 ? 'green' : 'red'}">
+      <div class="kpi-label">Keuntungan Bersih Terakhir</div>
+      <div class="kpi-val">${rp(latest.netProfit)}</div>
+      <div class="kpi-note">Tanggal: ${latest.date}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Laba Kotor Terakhir</div>
+      <div class="kpi-val">${rp(latest.rev - latest.hpp)}</div>
+      <div class="kpi-note">Omzet ${rp(latest.rev)}</div>
+    </div>
+    <div class="kpi accent">
+      <div class="kpi-label">Rata-Rata Laba / Hari</div>
+      <div class="kpi-val">${rp(avgNet)}</div>
+      <div class="kpi-note">Rata-rata ${avgCups.toFixed(1)} cup/hari</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-label">Akumulasi Laba Tercatat</div>
+      <div class="kpi-val">${rp(totalNet)}</div>
+      <div class="kpi-note">Total ${list.length} hari tercatat</div>
+    </div>
+  `;
+
+  // History Table
+  const tbody = document.getElementById('profitHistoryBody');
+  tbody.innerHTML = [...list].reverse().map(p => `
+    <tr>
+      <td><strong>${p.date}</strong></td>
+      <td><span class="badge badge-blue">${p.channel === 'offline' ? 'Offline' : p.channel}</span></td>
+      <td class="num">${p.totalCups} cup</td>
+      <td class="num">${rp(p.rev)}</td>
+      <td class="num">${rp(p.hpp)}</td>
+      <td class="num">${rp(p.opexDaily + (p.petty || 0))}</td>
+      <td class="num" style="font-weight:700;color:${p.netProfit >= 0 ? 'var(--green)' : 'var(--red)'};">${rp(p.netProfit)}</td>
+      <td>
+        <button class="btn btn-light btn-sm" onclick="editProfitEntry('${p.date}')">✎</button>
+        <button class="btn btn-red btn-sm" onclick="deleteProfitEntry('${p.date}')">✕</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);">Belum ada data keuntungan harian.</td></tr>';
+
+  // Pure Inline SVG Bar Chart
+  const chartBox = document.getElementById('profitChartBox');
+  const recent = list.slice(-10);
+  if (!recent.length) {
+    chartBox.innerHTML = '<p style="color:var(--muted);font-size:13px;">Simpan data harian untuk menampilkan grafik.</p>';
+    return;
+  }
+  const maxVal = Math.max(...recent.map(x => Math.max(x.netProfit, 200000)), 250000);
+  const w = Math.max(460, recent.length * 64);
+  const h = 210;
+  const padL = 16, padB = 34, padT = 24;
+  const plotH = h - padB - padT;
+  const barW = 34;
+
+  const barsSvg = recent.map((d, i) => {
+    const x = padL + i * 58 + 12;
+    const val = Math.max(0, d.netProfit);
+    const bh = (val / maxVal) * plotH;
+    const y = padT + (plotH - bh);
+    const fill = d.netProfit >= 0 ? '#1e7e4f' : '#c0392b';
+    return `
+      <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="5" fill="${fill}" />
+      <text x="${x + barW/2}" y="${y - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#3b2314">${Math.round(d.netProfit/1000)}k</text>
+      <text x="${x + barW/2}" y="${h - 12}" text-anchor="middle" font-size="10" fill="#6b5e55">${d.date.slice(5)}</text>
+    `;
+  }).join('');
+
+  chartBox.innerHTML = `
+    <svg width="100%" viewBox="0 0 ${w} ${h}" style="max-height:220px;">
+      <line x1="8" y1="${padT + plotH}" x2="${w - 8}" y2="${padT + plotH}" stroke="#d9cfc3" stroke-width="1" />
+      ${barsSvg}
+    </svg>
+  `;
+}
+
+function exportProfitCSV() {
+  const rows = [['Tanggal', 'Kanal', 'Total Cup', 'Literan', 'Snack', 'Omzet', 'HPP', 'OpEx Harian', 'Kas Kecil', 'Laba Bersih']];
+  state.profits.forEach(p => {
+    rows.push([p.date, p.channel, p.totalCups, p.literan || 0, p.snack || 0, p.rev, p.hpp, p.opexDaily, p.petty || 0, p.netProfit]);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'keuntungan_harian_kopi_setara.csv';
+  a.click();
+}
+
+// --- TAB 2: HPP & HARGA JUAL ---
+function setTier(t) {
+  state.tier = t;
+  document.getElementById('tierBawahBtn').classList.toggle('active', t === 'bawah');
+  document.getElementById('tierAtasBtn').classList.toggle('active', t === 'atas');
+  saveState();
+  renderHpp();
+  calcLiveProfit();
+}
+
+function renderHpp() {
+  const tbody = document.getElementById('hppTableBody');
+  tbody.innerHTML = state.menus.map(m => {
+    const hpp = getMenuHpp(m);
+    const gm = m.price - hpp;
+    const pct = (gm / m.price) * 100;
+    const on20 = Math.ceil((m.price / 0.80) / 500) * 500;
+    const on25 = Math.ceil((m.price / 0.75) / 500) * 500;
+    return `
+      <tr>
+        <td><strong>${m.name}</strong></td>
+        <td class="num">${rp(m.price)}</td>
+        <td class="num">${rp(hpp)}</td>
+        <td class="num" style="color:var(--green);font-weight:700;">${rp(gm)}</td>
+        <td class="num"><span class="badge ${pct >= 60 ? 'badge-green' : 'badge-amber'}">${pct.toFixed(1)}%</span></td>
+        <td class="num">${rp(on20)}</td>
+        <td class="num">${rp(on25)}</td>
+        <td>${m.custom ? `<button class="btn btn-red btn-sm" onclick="deleteMenu('${m.id}')">✕</button>` : '<span style="font-size:11px;color:var(--muted);">Baku</span>'}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function addMenu() {
+  const name = document.getElementById('newMenuName').value.trim();
+  const price = Number(document.getElementById('newMenuPrice').value) || 0;
+  const hppBawah = Number(document.getElementById('newMenuHppB').value) || 0;
+  const hppAtas = Number(document.getElementById('newMenuHppA').value) || 0;
+  if (!name || price <= 0) return showToast('Lengkapi nama dan harga menu');
+  state.menus.push({ id: 'm-' + Date.now(), name, price, hppBawah, hppAtas, custom: true });
+  saveState();
+  document.getElementById('newMenuName').value = '';
+  renderHpp();
+  renderDailyMenuInputs();
+  calcLiveProfit();
+  showToast('Menu baru ditambahkan');
+}
+
+function deleteMenu(id) {
+  state.menus = state.menus.filter(m => m.id !== id);
+  saveState();
+  renderHpp();
+  renderDailyMenuInputs();
+  calcLiveProfit();
+}
+
+// --- TAB 3: KANBAN ---
+const KANBAN_COLS = [
+  { id: 'backlog', label: 'Rencana / Backlog' },
+  { id: 'doing', label: 'Sedang Dikerjakan' },
+  { id: 'review', label: 'Uji Coba / Review' },
+  { id: 'done', label: 'Selesai' }
+];
+
+function renderKanban() {
+  const filter = document.getElementById('kanbanFilter').value;
+  const board = document.getElementById('kanbanBoard');
+  board.innerHTML = KANBAN_COLS.map((col, colIdx) => {
+    const cards = state.kanban.filter(c => c.status === col.id && (filter === 'ALL' || c.cat === filter));
+    return `
+      <div class="kanban-col">
+        <div class="kanban-col-head">
+          <span>${col.label}</span>
+          <span class="badge badge-amber">${cards.length}</span>
+        </div>
+        ${cards.map(c => `
+          <div class="k-card">
+            <span class="badge badge-blue">${c.cat}</span>
+            <h4>${c.title}</h4>
+            <p>${c.desc}</p>
+            <div class="k-actions">
+              <div>
+                ${colIdx > 0 ? `<button class="btn btn-light btn-sm" onclick="moveKanban('${c.id}', -1)">←</button>` : ''}
+                ${colIdx < KANBAN_COLS.length - 1 ? `<button class="btn btn-light btn-sm" onclick="moveKanban('${c.id}', 1)">→</button>` : ''}
+              </div>
+              <button class="btn btn-red btn-sm" onclick="deleteKanban('${c.id}')">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function moveKanban(id, dir) {
+  const card = state.kanban.find(c => c.id === id);
+  if (!card) return;
+  const idx = KANBAN_COLS.findIndex(col => col.id === card.status);
+  const next = KANBAN_COLS[idx + dir];
+  if (next) {
+    card.status = next.id;
+    saveState();
+    renderKanban();
+  }
+}
+
+function deleteKanban(id) {
+  state.kanban = state.kanban.filter(c => c.id !== id);
+  saveState();
+  renderKanban();
+}
+
+function openKanbanModal() {
+  document.getElementById('kbTitle').value = '';
+  document.getElementById('kbDesc').value = '';
+  openModal('kanbanModal');
+}
+
+function saveKanbanCard() {
+  const title = document.getElementById('kbTitle').value.trim();
+  const cat = document.getElementById('kbCat').value;
+  const desc = document.getElementById('kbDesc').value.trim();
+  if (!title) return showToast('Judul tugas wajib diisi');
+  state.kanban.push({ id: 'k-' + Date.now(), status: 'backlog', cat, title, desc });
+  saveState();
+  closeModal('kanbanModal');
+  renderKanban();
+  showToast('Tugas ditambahkan ke Kanban');
+}
+
+// --- TAB 4: SOP & CHECKLIST ---
+function setBatch(mult, btn) {
+  state.batch = mult;
+  document.querySelectorAll('#batchPills .pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSop();
+}
+
+function renderSop() {
+  const grid = document.getElementById('sopGrid');
+  grid.innerHTML = state.sops.map(s => `
+    <div class="sop-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <span class="badge badge-amber">${s.cat}</span>
+          <h4 style="font-size:15px;margin-top:4px;color:var(--primary);">${s.name} (${state.batch}x)</h4>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-light btn-sm" onclick="openSopModal('${s.id}')">✎</button>
+          <button class="btn btn-red btn-sm" onclick="deleteSop('${s.id}')">✕</button>
+        </div>
+      </div>
+      <ul>
+        ${s.ings.map(i => `<li><strong>${(Number(i.qty) * state.batch).toLocaleString('id-ID')} ${i.unit}</strong> — ${i.name}</li>`).join('')}
+      </ul>
+      <div style="font-size:12px;color:var(--muted);white-space:pre-line;background:#fff;padding:8px;border-radius:8px;border:1px solid var(--border);">${s.steps}</div>
+    </div>
+  `).join('');
+}
+
+function addSopIngRow(name = '', qty = '', unit = 'ml') {
+  const wrap = document.getElementById('sopIngRows');
+  const row = document.createElement('div');
+  row.className = 'form-row sop-ing-row';
+  row.style.marginBottom = '6px';
+  row.innerHTML = `
+    <input type="text" placeholder="Nama bahan" value="${name}" class="ing-name" />
+    <input type="number" placeholder="Takaran" value="${qty}" class="ing-qty" />
+    <div style="display:flex;gap:6px;">
+      <input type="text" placeholder="Satuan (ml/gr)" value="${unit}" class="ing-unit" />
+      <button type="button" class="btn btn-red btn-sm" onclick="this.closest('.sop-ing-row').remove()">✕</button>
+    </div>
+  `;
+  wrap.appendChild(row);
+}
+
+function openSopModal(id = '') {
+  document.getElementById('editSopId').value = id;
+  document.getElementById('sopIngRows').innerHTML = '';
+  if (id) {
+    const s = state.sops.find(x => x.id === id);
+    document.getElementById('sopModalTitle').textContent = 'Edit SOP Resep';
+    document.getElementById('sopName').value = s.name;
+    document.getElementById('sopCat').value = s.cat;
+    document.getElementById('sopSteps').value = s.steps;
+    s.ings.forEach(i => addSopIngRow(i.name, i.qty, i.unit));
+  } else {
+    document.getElementById('sopModalTitle').textContent = 'Tambah SOP Resep Baru';
+    document.getElementById('sopName').value = '';
+    document.getElementById('sopSteps').value = '';
+    addSopIngRow('Biang Kopi', 35, 'ml');
+    addSopIngRow('Susu UHT', 70, 'ml');
+  }
+  openModal('sopModal');
+}
+
+function saveSop() {
+  const id = document.getElementById('editSopId').value;
+  const name = document.getElementById('sopName').value.trim();
+  const cat = document.getElementById('sopCat').value;
+  const steps = document.getElementById('sopSteps').value.trim();
+  const ings = [];
+  document.querySelectorAll('.sop-ing-row').forEach(r => {
+    const iname = r.querySelector('.ing-name').value.trim();
+    const iqty = Number(r.querySelector('.ing-qty').value) || 0;
+    const iunit = r.querySelector('.ing-unit').value.trim() || 'gr';
+    if (iname && iqty > 0) ings.push({ name: iname, qty: iqty, unit: iunit });
+  });
+  if (!name || !ings.length) return showToast('Isi nama SOP dan minimal 1 bahan');
+
+  if (id) {
+    const idx = state.sops.findIndex(x => x.id === id);
+    if (idx >= 0) state.sops[idx] = { id, name, cat, ings, steps };
+  } else {
+    state.sops.push({ id: 's-' + Date.now(), name, cat, ings, steps });
+  }
+  saveState();
+  closeModal('sopModal');
+  renderSop();
+  showToast('SOP berhasil disimpan');
+}
+
+function deleteSop(id) {
+  state.sops = state.sops.filter(s => s.id !== id);
+  saveState();
+  renderSop();
+}
+
+function renderChecklist() {
+  const box = document.getElementById('checklistBox');
+  const doneCount = state.checklist.filter(c => c.done).length;
+  document.getElementById('checkProgressText').textContent = `${doneCount} dari ${state.checklist.length} tugas selesai`;
+  box.innerHTML = state.checklist.map(c => `
+    <label class="check-item ${c.done ? 'done' : ''}">
+      <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleCheck('${c.id}')" />
+      <span>${c.text}</span>
+    </label>
+  `).join('');
+}
+
+function toggleCheck(id) {
+  const item = state.checklist.find(c => c.id === id);
+  if (item) item.done = !item.done;
+  saveState();
+  renderChecklist();
+}
+
+function resetChecklist() {
+  state.checklist.forEach(c => { c.done = false; });
+  saveState();
+  renderChecklist();
+}
+
+// --- TAB 5: STOK & OPNAME ---
+function renderStock() {
+  const q = (document.getElementById('stockSearch').value || '').toLowerCase();
+  const cat = document.getElementById('stockCatFilter').value;
+  const lowOnly = document.getElementById('stockLowOnly').checked;
+
+  let lowCount = 0, assetVal = 0, usedVal = 0;
+  state.stock.forEach(item => {
+    const used = Math.max(0, (item.start + item.inQty) - item.end);
+    if (item.end <= item.min) lowCount++;
+    assetVal += item.end * item.price;
+    usedVal += used * item.price;
+  });
+
+  document.getElementById('stockKpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">Total Jenis Barang</div><div class="kpi-val">${state.stock.length} item</div></div>
+    <div class="kpi ${lowCount > 0 ? 'red' : 'green'}"><div class="kpi-label">Perlu Restock</div><div class="kpi-val">${lowCount} item</div></div>
+    <div class="kpi accent"><div class="kpi-label">Nilai Aset Stok Akhir</div><div class="kpi-val">${rp(assetVal)}</div></div>
+    <div class="kpi"><div class="kpi-label">Estimasi Terpakai Hari Ini</div><div class="kpi-val">${rp(usedVal)}</div></div>
+  `;
+
+  const filtered = state.stock.filter(item => {
+    if (q && !item.name.toLowerCase().includes(q)) return false;
+    if (cat !== 'ALL' && item.cat !== cat) return false;
+    if (lowOnly && item.end > item.min) return false;
+    return true;
+  });
+
+  document.getElementById('stockTableBody').innerHTML = filtered.map(item => {
+    const used = Math.max(0, (item.start + item.inQty) - item.end);
+    const isLow = item.end <= item.min;
+    return `
+      <tr>
+        <td><strong>${item.name}</strong><div style="font-size:11px;color:var(--muted);">Min: ${item.min} ${item.unit}</div></td>
+        <td>${item.cat}</td>
+        <td class="num">${rp(item.price)}/${item.unit}</td>
+        <td class="num">${item.start}</td>
+        <td class="num"><input type="number" style="width:74px;text-align:right;" value="${item.inQty}" onchange="updateStockNum('${item.id}','inQty',this.value)" /></td>
+        <td class="num"><input type="number" style="width:80px;text-align:right;" value="${item.end}" onchange="updateStockNum('${item.id}','end',this.value)" /></td>
+        <td class="num"><strong>${used} ${item.unit}</strong></td>
+        <td><span class="badge ${isLow ? 'badge-red' : 'badge-green'}">${isLow ? 'Restock' : 'Aman'}</span></td>
+        <td>
+          <button class="btn btn-light btn-sm" onclick="openStockModal('${item.id}')">✎</button>
+          <button class="btn btn-red btn-sm" onclick="deleteStockItem('${item.id}')">✕</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const logsBox = document.getElementById('stockLogsBox');
+  logsBox.innerHTML = state.stockLogs.length
+    ? state.stockLogs.map(l => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${l.date}</strong> — Biaya terpakai: <strong>${rp(l.usedCost)}</strong> | Nilai sisa: ${rp(l.endAsset)}</div>`).join('')
+    : '<p style="color:var(--muted);">Belum ada riwayat tutup buku harian.</p>';
+}
+
+function updateStockNum(id, field, val) {
+  const item = state.stock.find(x => x.id === id);
+  if (!item) return;
+  item[field] = Math.max(0, Number(val) || 0);
+  saveState();
+  renderStock();
+}
+
+function openStockModal(id = '') {
+  document.getElementById('editStockId').value = id;
+  if (id) {
+    const item = state.stock.find(x => x.id === id);
+    document.getElementById('stockModalTitle').textContent = 'Edit Barang Stok';
+    document.getElementById('stName').value = item.name;
+    document.getElementById('stCat').value = item.cat;
+    document.getElementById('stUnit').value = item.unit;
+    document.getElementById('stPrice').value = item.price;
+    document.getElementById('stStart').value = item.start;
+    document.getElementById('stEnd').value = item.end;
+    document.getElementById('stMin').value = item.min;
+  } else {
+    document.getElementById('stockModalTitle').textContent = 'Tambah Barang Stok Baru';
+    document.getElementById('stName').value = '';
+    document.getElementById('stUnit').value = 'gram';
+    document.getElementById('stPrice').value = 100;
+    document.getElementById('stStart').value = 1000;
+    document.getElementById('stEnd').value = 1000;
+    document.getElementById('stMin').value = 250;
+  }
+  openModal('stockModal');
+}
+
+function saveStockItem() {
+  const id = document.getElementById('editStockId').value;
+  const name = document.getElementById('stName').value.trim();
+  const cat = document.getElementById('stCat').value;
+  const unit = document.getElementById('stUnit').value.trim() || 'pcs';
+  const price = Number(document.getElementById('stPrice').value) || 0;
+  const start = Number(document.getElementById('stStart').value) || 0;
+  const end = Number(document.getElementById('stEnd').value) || 0;
+  const min = Number(document.getElementById('stMin').value) || 0;
+  if (!name) return showToast('Nama barang wajib diisi');
+
+  if (id) {
+    const idx = state.stock.findIndex(x => x.id === id);
+    if (idx >= 0) state.stock[idx] = { ...state.stock[idx], name, cat, unit, price, start, end, min };
+  } else {
+    state.stock.push({ id: 'st-' + Date.now(), name, cat, unit, price, start, inQty: 0, end, min });
+  }
+  saveState();
+  closeModal('stockModal');
+  renderStock();
+  showToast('Data barang stok tersimpan');
+}
+
+function deleteStockItem(id) {
+  state.stock = state.stock.filter(x => x.id !== id);
+  saveState();
+  renderStock();
+}
+
+function closeDailyStockBook() {
+  let usedCost = 0, endAsset = 0;
+  state.stock.forEach(item => {
+    const used = Math.max(0, (item.start + item.inQty) - item.end);
+    usedCost += used * item.price;
+    endAsset += item.end * item.price;
+    item.start = item.end;
+    item.inQty = 0;
+  });
+  const today = new Date().toISOString().slice(0, 10);
+  state.stockLogs.unshift({ date: today, usedCost: Math.round(usedCost), endAsset: Math.round(endAsset) });
+  saveState();
+  renderStock();
+  showToast('Tutup buku harian selesai! Stok akhir dipindah ke stok awal.');
+}
+
+function calcBiangAudit() {
+  const ml = Number(document.getElementById('auditBiangMl').value) || 0;
+  const gr = Number(document.getElementById('auditBeansGr').value) || 0;
+  // Standard SOP Moka Pot: 14g -> 60ml (0.2333g/ml)
+  const expectedGr = ml * (14 / 60);
+  const diffPct = expectedGr > 0 ? ((gr - expectedGr) / expectedGr) * 100 : 0;
+  const status = diffPct <= 3 ? '<span class="badge badge-green">Normal (≤ 3%)</span>' : '<span class="badge badge-red">Waste Tinggi (> 3%)</span>';
+  document.getElementById('biangAuditResult').innerHTML = `
+    Standar teoritis biji kopi: <strong>${expectedGr.toFixed(0)} gr</strong> | Selisih riil: <strong>${diffPct.toFixed(1)}%</strong> ${status}
+  `;
+}
+
+// --- TAB 6: SIMULASI & ROI ---
+function renderSim() {
+  const cups = Number(document.getElementById('simCups').value);
+  const days = Number(document.getElementById('simDays').value);
+  const lit = Number(document.getElementById('simLit').value);
+  const snack = Number(document.getElementById('simSnack').value);
+  const capex = Number(document.getElementById('simCapex').value);
+
+  document.getElementById('lblSimCups').textContent = cups + ' cup';
+  document.getElementById('lblSimDays').textContent = days + ' hari';
+  document.getElementById('lblSimLit').textContent = lit + ' botol';
+  document.getElementById('lblSimSnack').textContent = snack + ' porsi';
+
+  const avgPrice = state.menus.reduce((s, m) => s + m.price, 0) / state.menus.length;
+  const avgHpp = state.menus.reduce((s, m) => s + getMenuHpp(m), 0) / state.menus.length;
+
+  const dailyRev = cups * avgPrice + lit * 65000 + snack * 15000;
+  const dailyHpp = cups * avgHpp + lit * 18644 + snack * 9000;
+  const monthlyRev = dailyRev * days;
+  const monthlyHpp = dailyHpp * days;
+  const monthlyOpex = 4075000 + 20000; // +Rp 20rb galon buffer
+  const monthlyNet = monthlyRev - monthlyHpp - monthlyOpex;
+  const dailyNet = monthlyNet / days;
+  const paybackMonths = monthlyNet > 0 ? (capex / monthlyNet) : 999;
+
+  document.getElementById('simKpis').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Proyeksi Omzet / Bulan</div>
+      <div class="kpi-val">${rp(monthlyRev)}</div>
+      <div class="kpi-note">${rp(dailyRev)} / hari</div>
+    </div>
+    <div class="kpi ${monthlyNet >= 0 ? 'green' : 'red'}">
+      <div class="kpi-label">Proyeksi Laba Bersih / Bulan</div>
+      <div class="kpi-val">${rp(monthlyNet)}</div>
+      <div class="kpi-note">${rp(dailyNet)} / hari (${monthlyRev > 0 ? ((monthlyNet/monthlyRev)*100).toFixed(1) : 0}%)</div>
+    </div>
+    <div class="kpi accent">
+      <div class="kpi-label">Balik Modal Mesin Espresso</div>
+      <div class="kpi-val">${paybackMonths < 100 ? paybackMonths.toFixed(1) + ' bln' : 'Belum BEP'}</div>
+      <div class="kpi-note">Jika 100% laba dialokasikan (${(paybackMonths*2).toFixed(1)} bln jika 50%)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Beban Gaji per Cup</div>
+      <div class="kpi-val">${rp(3000000 / (cups * days))}</div>
+      <div class="kpi-note">Total gaji Rp 3.000.000 / ${cups * days} cup</div>
+    </div>
+  `;
+
+  // SVG Horizontal Comparison Bar
+  const maxB = Math.max(monthlyRev, 1);
+  const wHpp = (monthlyHpp / maxB) * 100;
+  const wOpex = (monthlyOpex / maxB) * 100;
+  const wNet = Math.max(0, (monthlyNet / maxB) * 100);
+  document.getElementById('simChartBox').innerHTML = `
+    <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--primary);">Komposisi Omzet Bulanan (${rp(monthlyRev)}):</div>
+    <div style="display:flex;height:26px;border-radius:8px;overflow:hidden;background:#eee;">
+      <div style="width:${wHpp}%;background:#c87d32;" title="HPP"></div>
+      <div style="width:${wOpex}%;background:#5c3821;" title="OpEx"></div>
+      <div style="width:${wNet}%;background:#1e7e4f;" title="Laba Bersih"></div>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin-top:8px;">
+      <span><strong style="color:#c87d32;">■</strong> HPP Bahan: ${rp(monthlyHpp)}</span>
+      <span><strong style="color:#5c3821;">■</strong> OpEx Tetap: ${rp(monthlyOpex)}</span>
+      <span><strong style="color:#1e7e4f;">■</strong> Laba Bersih: ${rp(monthlyNet)}</span>
+    </div>
+  `;
+}
+
+// --- BACKUP EXPORT / IMPORT ---
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup_kopi_setara_os_' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  showToast('File backup JSON berhasil diunduh');
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      state = { ...state, ...parsed };
+      saveState();
+      initAll();
+      showToast('Data backup berhasil dipulihkan');
+    } catch (err) {
+      showToast('Format file JSON tidak valid');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function initAll() {
+  document.getElementById('pDate').value = new Date().toISOString().slice(0, 10);
+  renderHpp();
+  renderDailyMenuInputs();
+  calcLiveProfit();
+  renderProfitDashboard();
+  renderKanban();
+  renderSop();
+  renderChecklist();
+  renderStock();
+  calcBiangAudit();
+  renderSim();
+}
+
+initAll();
+</script>
+</body>
+</html>
