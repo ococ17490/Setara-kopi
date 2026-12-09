@@ -875,7 +875,7 @@
     </div>
   </section>
 
-  <!-- TAB 1: KEUNTUNGAN HARIAN & TUTUP KASIR (TERINTEGRASI TAB 2 HPP) -->
+  <!-- TAB 1: KEUNTUNGAN HARIAN & TUTUP KASIR (TERINTEGRASI HASIL PENJUALAN POS & TAB 2 HPP) -->
   <section id="tab-profit" class="panel">
     <div class="grid-4" id="profitKpis"></div>
 
@@ -905,14 +905,34 @@
         <div class="card-header">
           <div>
             <div class="card-title">Rekap Penjualan Harian & Tutup Kasir</div>
-            <div class="card-sub">Harga & HPP per menu otomatis mengikuti pengaturan Tab 2</div>
+            <div class="card-sub">Terintegrasi otomatis dengan Hasil Penjualan POS & HPP Tab 2</div>
           </div>
           <span class="badge badge-amber" id="editingDateBadge">Hari Ini</span>
         </div>
 
+        <!-- PANEL INTEGRASI HASIL PENJUALAN POS -->
+        <div id="posSalesIntegrationBox" style="background:var(--green-soft);border:1px solid #b7e4c7;border-radius:12px;padding:11px 12px;margin-bottom:12px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+            <span style="font-size:12.5px;font-weight:800;color:var(--green);" id="posSyncHeaderTitle">
+              🧾 Hasil Penjualan POS (0 Transaksi)
+            </span>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <label style="font-size:11.5px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:4px;cursor:pointer;">
+                <input type="checkbox" id="chkAutoPullPos" checked onchange="onToggleAutoPullPos()" /> Auto-Tarik POS
+              </label>
+              <button type="button" class="btn btn-green btn-sm" style="padding:4px 9px;min-height:28px;font-size:11.5px;" onclick="pullPosSalesToRekapForm(true)">
+                🔄 Tarik Hasil POS
+              </button>
+            </div>
+          </div>
+          <div id="posSyncDetailText" style="font-size:12px;color:#1b4332;line-height:1.5;">
+            Belum ada transaksi POS pada tanggal ini.
+          </div>
+        </div>
+
         <div class="form-row">
-          <label class="field">Tanggal Transaksi
-            <input type="date" id="pDate" onchange="calcLiveProfit()" />
+          <label class="field">Tanggal Rekap
+            <input type="date" id="pDate" onchange="onProfitDateChange()" />
           </label>
           <label class="field">Basis Hari Kerja/Bulan (OpEx Rp 4.075.000)
             <select id="pWorkDays" onchange="calcLiveProfit()">
@@ -920,7 +940,7 @@
               <option value="30">30 Hari (OpEx Rp 135.833/hari)</option>
             </select>
           </label>
-          <label class="field">Tier Harga Penjualan (Sinkron Tab 2)
+          <label class="field">Tier Harga Tambahan Manual
             <select id="pChannel" onchange="onTab1ChannelChange()">
               <option value="offline">🏷 Harga Normal (Tab 2)</option>
               <option value="member">⭐ Harga Member (Tab 2)</option>
@@ -931,14 +951,14 @@
         </div>
 
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:10px 0 6px;">
-          <span style="font-size:12px;font-weight:700;color:var(--primary);">Jumlah Terjual per Item Menu (Harga & HPP Tab 2):</span>
+          <span style="font-size:12px;font-weight:700;color:var(--primary);">Rincian Item Terjual (POS + Tambahan Manual):</span>
           <div id="tab1CategoryPills" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
         </div>
         <div class="form-row" id="dailyMenuInputs"></div>
 
-        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Diskon Tambahan & Kas Kecil Harian:</div>
+        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Total Potongan Diskon/Member & Kas Kecil Harian:</div>
         <div class="form-row">
-          <label class="field">Total Diskon / Voucher (Rp)
+          <label class="field">Total Diskon / Member (Rp)
             <input type="number" id="pDiscountTotal" min="0" step="500" value="0" oninput="calcLiveProfit()" />
           </label>
           <label class="field">Pengeluaran Kas Kecil (Rp)
@@ -951,7 +971,7 @@
         <div class="stock-preview-box">
           <label style="display:flex;align-items:center;gap:7px;font-weight:700;cursor:pointer;margin-bottom:6px;">
             <input type="checkbox" id="chkAutoDeductStock" checked onchange="calcLiveProfit()" />
-            Otomatis potong stok bahan baku di Modul Stok saat laporan disimpan
+            Otomatis potong stok bahan baku untuk selisih tambahan manual
           </label>
           <div id="liveStockDeductPreview" style="line-height:1.5;"></div>
         </div>
@@ -960,7 +980,7 @@
           <button class="btn btn-green" onclick="saveDailyProfit()">💾 Simpan Rekap Harian</button>
           <button class="btn btn-wa" onclick="sendClosingReportToWhatsApp()">📲 Kirim Tutup Kasir ke WA Owner</button>
           <button class="btn btn-light" onclick="openClosingReceiptModal()">🖨 Struk Tutup Kasir</button>
-          <button class="btn btn-light" onclick="resetDailyForm()">Reset Form</button>
+          <button class="btn btn-light" onclick="pullPosSalesToRekapForm(true)">Reset ke Data POS</button>
         </div>
       </div>
 
@@ -991,7 +1011,7 @@
           <thead>
             <tr>
               <th>Tanggal</th>
-              <th>Dicatat Oleh</th>
+              <th>Sumber & Pencatat</th>
               <th class="num">Total Item</th>
               <th class="num">Diskon/Member</th>
               <th class="num">Omzet Bersih</th>
@@ -2742,6 +2762,9 @@ function checkoutPosOrder() {
   renderPosOrders();
   renderStock();
   renderProfitDashboard();
+  if (document.getElementById('pDate')?.value === today && document.getElementById('chkAutoPullPos')?.checked) {
+    loadDateIntoProfitForm(today, false);
+  }
 
   openOrderReceiptModal(order);
   clearPosCart();
@@ -2826,6 +2849,9 @@ function deletePosOrder(orderId) {
   renderPosOrders();
   renderStock();
   renderProfitDashboard();
+  if (document.getElementById('pDate')?.value === order.date && document.getElementById('chkAutoPullPos')?.checked) {
+    loadDateIntoProfitForm(order.date, false);
+  }
   showToast('Transaksi ' + order.orderNo + ' dihapus & stok/omzet dipulihkan');
 }
 
@@ -3310,6 +3336,10 @@ function applyRemoteModule(mod, data) {
     state.posOrders = data.posOrders;
     saveLocalOnly();
     renderPosOrders();
+    const curDate = document.getElementById('pDate')?.value;
+    if (curDate && document.getElementById('chkAutoPullPos')?.checked) {
+      loadDateIntoProfitForm(curDate, false);
+    }
   } else if (mod === 'profits' && Array.isArray(data.profits)) {
     state.profits = data.profits;
     saveLocalOnly();
@@ -3485,7 +3515,7 @@ function disconnectFirebase() {
 }
 
 // =========================================================
-// 10. NAVIGATION & HPP HELPER (SHARED BETWEEN TAB 1 & TAB 2)
+// 10. NAVIGATION, HPP HELPER & POS SALES AGGREGATOR
 // =========================================================
 let tab1SelectedCategory = 'ALL';
 
@@ -3498,8 +3528,13 @@ function switchTab(tabName) {
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
   if (tabName === 'profit') {
     syncTab1HppBadge();
-    renderDailyMenuInputs(getCurrentDailyInputsMap());
-    calcLiveProfit();
+    const curDate = document.getElementById('pDate')?.value || new Date().toISOString().slice(0, 10);
+    if (document.getElementById('chkAutoPullPos')?.checked) {
+      loadDateIntoProfitForm(curDate, false);
+    } else {
+      renderDailyMenuInputs(getCurrentDailyInputsMap());
+      calcLiveProfit();
+    }
     renderProfitDashboard();
   } else if (tabName === 'hpp') {
     renderHpp();
@@ -3536,6 +3571,85 @@ function getEffectiveMenuUnitPrice(m, channel) {
     return onlinePrice * 0.75;
   }
   return normalPrice;
+}
+
+// Aggregate all POS orders for a given date (Tab 0 -> Tab 1 integration)
+function getPosSalesSummaryForDate(date) {
+  const orders = state.posOrders.filter(o => o.date === date);
+  const cupsMap = {};
+  const stockAlreadyDeducted = {};
+  const byMethod = {};
+  let totalItems = 0;
+  let grossBeforeDisc = 0;
+  let memberSavings = 0;
+  let discountAmount = 0;
+  let netRev = 0;
+  let posHpp = 0;
+
+  orders.forEach(o => {
+    const commRate = o.channel === 'online20' ? 0.20 : (o.channel === 'online25' ? 0.25 : 0);
+    const orderNetRev = (Number(o.total) || 0) * (1 - commRate);
+    netRev += orderNetRev;
+    memberSavings += Number(o.memberSavings) || 0;
+    discountAmount += Number(o.discountAmount) || 0;
+    grossBeforeDisc += (Number(o.subtotal) || Number(o.total) || 0) + (Number(o.memberSavings) || 0);
+
+    const mKey = o.method || 'Tunai';
+    byMethod[mKey] = (byMethod[mKey] || 0) + (Number(o.total) || 0);
+
+    (o.lines || []).forEach(l => {
+      const q = Math.max(0, Number(l.qty) || 0);
+      if (q <= 0) return;
+      cupsMap[l.id] = (cupsMap[l.id] || 0) + q;
+      totalItems += q;
+      const menuObj = state.menus.find(m => m.id === l.id);
+      if (menuObj) posHpp += q * getMenuHpp(menuObj);
+    });
+
+    if (o.stockDeducted && typeof o.stockDeducted === 'object') {
+      Object.entries(o.stockDeducted).forEach(([sid, amt]) => {
+        stockAlreadyDeducted[sid] = (stockAlreadyDeducted[sid] || 0) + (Number(amt) || 0);
+      });
+    }
+  });
+
+  return {
+    orderCount: orders.length,
+    cupsMap,
+    stockAlreadyDeducted,
+    byMethod,
+    totalItems,
+    grossBeforeDisc: Math.round(grossBeforeDisc),
+    memberSavings: Math.round(memberSavings),
+    discountAmount: Math.round(discountAmount),
+    totalDiscountAndMember: Math.round(memberSavings + discountAmount),
+    netRev: Math.round(netRev),
+    posHpp: Math.round(posHpp)
+  };
+}
+
+function renderPosIntegrationBanner(date, posSummary) {
+  const titleEl = document.getElementById('posSyncHeaderTitle');
+  const detailEl = document.getElementById('posSyncDetailText');
+  if (!titleEl || !detailEl) return;
+
+  if (posSummary.orderCount === 0) {
+    titleEl.textContent = `🧾 Hasil Penjualan POS (${date}): 0 Transaksi`;
+    detailEl.innerHTML = `Belum ada transaksi dari <strong>Kasir Cepat (POS)</strong> pada tanggal <strong>${date}</strong>. Anda tetap bisa mengisi penjualan secara manual di bawah.`;
+    return;
+  }
+
+  titleEl.textContent = `🧾 Hasil Penjualan POS (${date}): ${posSummary.orderCount} Transaksi • ${posSummary.totalItems} Item`;
+  const methodBadges = Object.entries(posSummary.byMethod)
+    .map(([k, v]) => `<span class="badge badge-blue">${k}: ${rp(v)}</span>`)
+    .join(' ');
+  detailEl.innerHTML = `
+    <div style="margin-bottom:4px;">
+      Omzet Bersih POS: <strong>${rp(posSummary.netRev)}</strong>
+      ${posSummary.totalDiscountAndMember > 0 ? ` • Potongan Member/Diskon: <strong>-${rp(posSummary.totalDiscountAndMember)}</strong>` : ''}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">${methodBadges}</div>
+  `;
 }
 
 function syncTab1HppBadge() {
@@ -3581,7 +3695,7 @@ function getMenuSalesStatsFromTab1() {
 }
 
 // =========================================================
-// 11. TAB 1: KEUNTUNGAN HARIAN + AUTO POTONG STOK
+// 11. TAB 1: KEUNTUNGAN HARIAN + INTEGRASI HASIL POS
 // =========================================================
 function getCurrentDailyInputsMap() {
   const map = {};
@@ -3611,6 +3725,8 @@ function renderTab1CategoryPills() {
 function renderDailyMenuInputs(prefill = {}) {
   renderTab1CategoryPills();
   const isOwner = isOwnerRole();
+  const date = document.getElementById('pDate')?.value || new Date().toISOString().slice(0, 10);
+  const posSummary = getPosSalesSummaryForDate(date);
   const channel = document.getElementById('pChannel')?.value || 'offline';
   const box = document.getElementById('dailyMenuInputs');
   if (!box) return;
@@ -3619,18 +3735,88 @@ function renderDailyMenuInputs(prefill = {}) {
     const unitPrice = getEffectiveMenuUnitPrice(m, channel);
     const unitHpp = getMenuHpp(m);
     const unitGm = unitPrice - unitHpp;
+    const posQty = posSummary.cupsMap[m.id] || 0;
     const isHidden = tab1SelectedCategory !== 'ALL' && (m.category || 'Coffee Series') !== tab1SelectedCategory;
+    const posTag = posQty > 0 ? ` <span class="badge badge-green" style="font-size:10px;padding:1px 6px;">POS: ${posQty}</span>` : '';
     const subMeta = isOwner
-      ? `Jual ${rp(unitPrice)} • HPP ${rp(unitHpp)} (Laba +${rp(unitGm)})`
+      ? `Jual ${rp(unitPrice)} • HPP ${rp(unitHpp)} (+${rp(unitGm)})`
       : `Harga: ${rp(unitPrice)}`;
     return `
       <label class="field" style="${isHidden ? 'display:none;' : ''}">
-        <span>${m.name}</span>
+        <span>${m.name}${posTag}</span>
         <span style="font-size:10.5px;font-weight:500;color:var(--muted);">${subMeta}</span>
         <input type="number" class="daily-cup-inp" data-mid="${m.id}" min="0" value="${prefill[m.id] ?? 0}" oninput="calcLiveProfit()" />
       </label>
     `;
   }).join('');
+}
+
+function loadDateIntoProfitForm(date, notify = false) {
+  if (!date) return;
+  const posSummary = getPosSalesSummaryForDate(date);
+  const savedEntry = state.profits.find(p => p.date === date);
+
+  // Merge POS counts with any saved manual additions
+  const mergedCups = {};
+  state.menus.forEach(m => {
+    const posQ = posSummary.cupsMap[m.id] || 0;
+    const savedQ = savedEntry && savedEntry.cups ? (Number(savedEntry.cups[m.id]) || 0) : 0;
+    mergedCups[m.id] = Math.max(posQ, savedQ);
+  });
+
+  const savedDisc = savedEntry ? (Number(savedEntry.discountTotal) || 0) : 0;
+  const mergedDisc = Math.max(posSummary.totalDiscountAndMember, savedDisc);
+
+  document.getElementById('pDiscountTotal').value = mergedDisc;
+  document.getElementById('pPetty').value = savedEntry ? (Number(savedEntry.petty) || 0) : 0;
+  if (savedEntry && savedEntry.workDays) {
+    document.getElementById('pWorkDays').value = String(savedEntry.workDays);
+  }
+
+  const badge = document.getElementById('editingDateBadge');
+  if (badge) {
+    if (posSummary.orderCount > 0 && savedEntry) {
+      badge.textContent = `POS (${posSummary.orderCount}x) + Tersimpan`;
+    } else if (posSummary.orderCount > 0) {
+      badge.textContent = `Sinkron POS (${posSummary.orderCount} Transaksi)`;
+    } else if (savedEntry) {
+      badge.textContent = 'Rekap Tersimpan';
+    } else {
+      badge.textContent = 'Entri Baru';
+    }
+  }
+
+  renderDailyMenuInputs(mergedCups);
+  calcLiveProfit();
+  if (notify) {
+    showToast(`🔄 Data POS tanggal ${date} (${posSummary.orderCount} transaksi, ${posSummary.totalItems} item) dimuat ke Rekap!`);
+  }
+}
+
+function pullPosSalesToRekapForm(notify = true) {
+  const date = document.getElementById('pDate').value || new Date().toISOString().slice(0, 10);
+  const posSummary = getPosSalesSummaryForDate(date);
+  document.getElementById('pDiscountTotal').value = posSummary.totalDiscountAndMember;
+  renderDailyMenuInputs(posSummary.cupsMap);
+  calcLiveProfit();
+  if (notify) {
+    showToast(posSummary.orderCount > 0
+      ? `✔ ${posSummary.orderCount} transaksi POS (${posSummary.totalItems} item) ditarik ke form!`
+      : `Tidak ada transaksi POS pada tanggal ${date}`);
+  }
+}
+
+function onProfitDateChange() {
+  const date = document.getElementById('pDate').value;
+  if (!date) return;
+  loadDateIntoProfitForm(date, false);
+}
+
+function onToggleAutoPullPos() {
+  if (document.getElementById('chkAutoPullPos').checked) {
+    const date = document.getElementById('pDate').value;
+    loadDateIntoProfitForm(date, true);
+  }
 }
 
 function onTab1ChannelChange() {
@@ -3660,132 +3846,104 @@ function computeRequiredStockDeduction(cupsMap) {
 function calcLiveProfit() {
   syncTab1HppBadge();
   const isOwner = isOwnerRole();
+  const date = document.getElementById('pDate')?.value || new Date().toISOString().slice(0, 10);
+  const posSummary = getPosSalesSummaryForDate(date);
+  renderPosIntegrationBanner(date, posSummary);
+
   const workDays = Number(document.getElementById('pWorkDays').value) || 26;
-  const channel = document.getElementById('pChannel').value;
+  const manualChannel = document.getElementById('pChannel').value;
   const opexDaily = Math.round(4075000 / workDays);
 
-  let totalCups = 0, grossRev = 0, hpp = 0;
+  let totalCups = 0, extraManualRev = 0, totalHpp = 0;
   const cupsMap = {};
+  const extraCupsMap = {};
+
   document.querySelectorAll('.daily-cup-inp').forEach(inp => {
     const qty = Math.max(0, Number(inp.value) || 0);
-    cupsMap[inp.dataset.mid] = qty;
-    const m = state.menus.find(x => x.id === inp.dataset.mid);
+    const mid = inp.dataset.mid;
+    cupsMap[mid] = qty;
+    const m = state.menus.find(x => x.id === mid);
     if (!m) return;
-    const unitPrice = getEffectiveMenuUnitPrice(m, channel);
+
     totalCups += qty;
-    grossRev += qty * unitPrice;
-    hpp += qty * getMenuHpp(m);
+    totalHpp += qty * getMenuHpp(m);
+
+    // Extra units beyond POS orders use the selected Tab 1 manual channel price
+    const posQty = posSummary.cupsMap[mid] || 0;
+    const extraQty = Math.max(0, qty - posQty);
+    if (extraQty > 0) {
+      extraCupsMap[mid] = extraQty;
+      extraManualRev += extraQty * getEffectiveMenuUnitPrice(m, manualChannel);
+    }
   });
 
   const discountTotal = Math.max(0, Number(document.getElementById('pDiscountTotal').value) || 0);
   const petty = Math.max(0, Number(document.getElementById('pPetty').value) || 0);
 
-  const rev = Math.max(0, grossRev - discountTotal);
-  const gross = rev - hpp;
+  // POS netRev already has POS member & POS discounts subtracted; only subtract any extra manual discount above POS
+  const extraManualDiscount = Math.max(0, discountTotal - posSummary.totalDiscountAndMember);
+  const rev = Math.max(0, Math.round(posSummary.netRev + extraManualRev - extraManualDiscount));
+  const gross = rev - totalHpp;
   const net = gross - opexDaily - petty;
 
   document.getElementById('liveProfitBox').innerHTML = `
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;">
-      <div>Total Terjual: <strong>${totalCups} item</strong></div>
-      <div>Diskon/Voucher: <strong>-${rp(discountTotal)}</strong></div>
+      <div>Total Terjual: <strong>${totalCups} item</strong> <span style="font-size:11.5px;color:var(--muted);">(${posSummary.totalItems} POS + ${Math.max(0, totalCups - posSummary.totalItems)} Manual)</span></div>
+      <div>Diskon/Member: <strong>-${rp(discountTotal)}</strong></div>
       <div>Omzet Bersih: <strong>${rp(rev)}</strong></div>
-      <div>Total HPP (Tab 2): <strong>${isOwner ? rp(hpp) : '••••••'}</strong></div>
+      <div>Total HPP (Tab 2): <strong>${isOwner ? rp(totalHpp) : '••••••'}</strong></div>
       <div style="font-size:15px;color:${!isOwner ? 'var(--primary)' : (net >= 0 ? 'var(--green)' : 'var(--red)')};">
         Estimasi Laba Bersih: <strong>${isOwner ? rp(net) : '•••••• (Mode Owner)'}</strong>
       </div>
     </div>
   `;
 
+  // Stock preview: show what POS already deducted vs what extra manual items will deduct
   const autoDeduct = document.getElementById('chkAutoDeductStock').checked;
   const previewEl = document.getElementById('liveStockDeductPreview');
-  if (!autoDeduct) {
-    previewEl.innerHTML = `<span style="color:var(--muted);">Pemotongan stok otomatis dinonaktifkan untuk entri ini.</span>`;
-  } else {
-    const reqMap = computeRequiredStockDeduction(cupsMap);
-    const parts = Object.entries(reqMap).map(([sid, amt]) => {
-      const item = state.stock.find(s => s.id === sid);
-      if (!item) return '';
-      const shortName = item.name.replace('Biang / Beans ', '').replace('Full Cream', '').replace('Takeaway', '').trim();
-      const willExhaust = item.end < amt;
-      return `<span style="${willExhaust ? 'color:var(--red);font-weight:700;' : ''}">${shortName}: <strong>-${amt.toLocaleString('id-ID')} ${item.unit}</strong>${willExhaust ? ' (Stok Kurang!)' : ''}</span>`;
-    }).filter(Boolean);
-    previewEl.innerHTML = parts.length ? parts.join(' &nbsp;•&nbsp; ') : 'Belum ada item terjual yang diinput.';
+  const extraReqMap = computeRequiredStockDeduction(extraCupsMap);
+  const extraParts = Object.entries(extraReqMap).map(([sid, amt]) => {
+    const item = state.stock.find(s => s.id === sid);
+    if (!item) return '';
+    const shortName = item.name.replace('Biang / Beans ', '').replace('Full Cream', '').replace('Takeaway', '').trim();
+    const willExhaust = item.end < amt;
+    return `<span style="${willExhaust ? 'color:var(--red);font-weight:700;' : ''}">${shortName}: <strong>-${amt.toLocaleString('id-ID')} ${item.unit}</strong>${willExhaust ? ' (Stok Kurang!)' : ''}</span>`;
+  }).filter(Boolean);
+
+  let stockMsg = '';
+  if (posSummary.orderCount > 0) {
+    stockMsg += `<div style="color:var(--green);font-weight:700;margin-bottom:3px;">✔ Stok untuk ${posSummary.totalItems} item POS sudah terpotong otomatis saat transaksi.</div>`;
   }
+  if (!autoDeduct) {
+    stockMsg += `<span style="color:var(--muted);">Pemotongan stok tambahan manual dinonaktifkan.</span>`;
+  } else if (extraParts.length) {
+    stockMsg += `<div>Potongan tambahan manual: ${extraParts.join(' &nbsp;•&nbsp; ')}</div>`;
+  } else if (posSummary.orderCount === 0) {
+    stockMsg += `<span>Belum ada item terjual yang diinput.</span>`;
+  }
+  previewEl.innerHTML = stockMsg;
 
-  return { workDays, channel, cupsMap, totalCups, discountTotal, rev, hpp, opexDaily, petty, net };
+  return { workDays, channel: manualChannel, cupsMap, extraCupsMap, posSummary, totalCups, discountTotal, rev, hpp: totalHpp, opexDaily, petty, net };
 }
 
-function recalculateAllHistoryFromTab2() {
-  if (!isOwnerRole()) return showToast('Hanya Owner yang dapat menyinkronkan ulang HPP riwayat');
-  if (!state.profits.length) return showToast('Belum ada data riwayat harian');
-
-  state.profits.forEach(p => {
-    const cups = p.cups || {};
-    let totalItems = 0;
-    let newHpp = 0;
-    Object.entries(cups).forEach(([mid, rawQty]) => {
-      const qty = Math.max(0, Number(rawQty) || 0);
-      if (qty <= 0) return;
-      const m = state.menus.find(x => x.id === mid);
-      if (!m) return;
-      totalItems += qty;
-      newHpp += qty * getMenuHpp(m);
-    });
-    if (totalItems > 0) {
-      p.totalCups = totalItems;
-      p.hpp = Math.round(newHpp);
-      const opex = p.opexDaily || Math.round(4075000 / (p.workDays || 26));
-      p.netProfit = Math.round((p.rev || 0) - p.hpp - opex - (p.petty || 0));
-    }
+function restoreStockFromMap(deductedMap) {
+  if (!deductedMap || typeof deductedMap !== 'object') return;
+  Object.entries(deductedMap).forEach(([sid, amt]) => {
+    const item = state.stock.find(s => s.id === sid);
+    if (item) item.end = Math.round((item.end + Number(amt)) * 100) / 100;
   });
-
-  syncModule('profits');
-  renderProfitDashboard();
-  renderHpp();
-  showToast('✔ Seluruh riwayat Tab 1 diperbarui mengikuti tarif HPP Tab 2!');
 }
 
-function openDayProfitBreakdown(date) {
-  const p = state.profits.find(x => x.date === date);
-  if (!p) return;
-  const isOwner = isOwnerRole();
-  const ch = p.channel || 'offline';
-  const lines = [];
-  let sumRev = 0, sumHpp = 0;
-
-  Object.entries(p.cups || {}).forEach(([mid, rawQty]) => {
-    const qty = Math.max(0, Number(rawQty) || 0);
-    if (qty <= 0) return;
-    const m = state.menus.find(x => x.id === mid);
-    const name = m ? m.name : mid;
-    const uPrice = m ? getEffectiveMenuUnitPrice(m, ch) : 0;
-    const uHpp = m ? getMenuHpp(m) : 0;
-    const r = qty * uPrice;
-    const h = qty * uHpp;
-    sumRev += r;
-    sumHpp += h;
-    lines.push(`${qty}x ${name}\n   Omzet: ${rp(r)}${isOwner ? ` | HPP: ${rp(h)} | Laba: +${rp(r - h)}` : ''}`);
+function applyStockDeduction(reqMap) {
+  const actualDeducted = {};
+  Object.entries(reqMap).forEach(([sid, amt]) => {
+    const item = state.stock.find(s => s.id === sid);
+    if (!item || amt <= 0) return;
+    const deduct = Math.min(item.end, amt);
+    item.end = Math.max(0, Math.round((item.end - deduct) * 100) / 100);
+    if (deduct > 0) actualDeducted[sid] = deduct;
   });
-
-  const txt = `================================
-RINCIAN HPP & LABA PER MENU
-Tanggal : ${p.date}
-Tier    : ${getChannelLabel(ch)}
-Pencatat: ${p.recordedBy || '-'}
---------------------------------
-${lines.length ? lines.join('\n') : '(Tidak ada rincian item per menu)'}
---------------------------------
-Total Item   : ${p.totalCups} porsi/cup
-Diskon/Promo : -${rp(p.discountTotal || 0)}
-Omzet Bersih : ${rp(p.rev)}
-${isOwner ? `Total HPP    : ${rp(p.hpp)}\nOpEx + Kas   : ${rp((p.opexDaily || 0) + (p.petty || 0))}\nLaba Bersih  : ${rp(p.netProfit)}` : ''}
-================================`;
-
-  lastReceiptText = txt;
-  lastReceiptWaPhone = state.storeProfile.ownerWhatsapp || '';
-  document.getElementById('receiptModalTitle').textContent = '📊 Rincian Menu & HPP — ' + p.date;
-  document.getElementById('receiptPaperContent').textContent = txt;
-  openModal('receiptModal');
+  return actualDeducted;
 }
 
 function saveDailyProfit() {
@@ -3797,29 +3955,43 @@ function saveDailyProfit() {
   const existingIdx = state.profits.findIndex(p => p.date === date);
   const existingEntry = existingIdx >= 0 ? state.profits[existingIdx] : null;
 
+  // Restore ONLY prior manual stock deductions (POS stock deductions live in state.posOrders)
   let stockChanged = false;
-  if (existingEntry && existingEntry.stockDeducted) {
-    restoreStockFromMap(existingEntry.stockDeducted);
+  if (existingEntry && existingEntry.manualStockDeducted) {
+    restoreStockFromMap(existingEntry.manualStockDeducted);
     stockChanged = true;
   }
 
-  let appliedMap = null;
-  if (autoDeduct) {
-    const reqMap = computeRequiredStockDeduction(calc.cupsMap);
-    appliedMap = applyStockDeduction(reqMap);
+  let appliedManualMap = null;
+  if (autoDeduct && Object.keys(calc.extraCupsMap).length > 0) {
+    const extraReqMap = computeRequiredStockDeduction(calc.extraCupsMap);
+    appliedManualMap = applyStockDeduction(extraReqMap);
     stockChanged = true;
-
-    const biangUsed = (reqMap['st1'] || 0) + (reqMap['st2'] || 0);
-    if (biangUsed > 0) {
-      document.getElementById('auditBiangMl').value = biangUsed;
-      calcBiangAudit();
-    }
   }
+
+  const totalReqMap = computeRequiredStockDeduction(calc.cupsMap);
+  const biangUsed = (totalReqMap['st1'] || 0) + (totalReqMap['st2'] || 0);
+  if (biangUsed > 0) {
+    document.getElementById('auditBiangMl').value = biangUsed;
+    calcBiangAudit();
+  }
+
+  const combinedStockDeducted = { ...calc.posSummary.stockAlreadyDeducted };
+  if (appliedManualMap) {
+    Object.entries(appliedManualMap).forEach(([sid, amt]) => {
+      combinedStockDeducted[sid] = (combinedStockDeducted[sid] || 0) + amt;
+    });
+  }
+
+  const sourceTag = calc.posSummary.orderCount > 0
+    ? `POS (${calc.posSummary.orderCount}x) • ${currentUser ? currentUser.name : 'Kasir'}`
+    : (currentUser ? currentUser.name : 'Kasir');
 
   const entry = {
     id: 'p-' + date,
     date,
-    recordedBy: currentUser ? currentUser.name : 'Kasir',
+    recordedBy: sourceTag,
+    posOrderCount: calc.posSummary.orderCount,
     workDays: calc.workDays,
     channel: calc.channel,
     cups: calc.cupsMap,
@@ -3830,7 +4002,8 @@ function saveDailyProfit() {
     hpp: Math.round(calc.hpp),
     opexDaily: calc.opexDaily,
     netProfit: Math.round(calc.net),
-    stockDeducted: appliedMap
+    manualStockDeducted: appliedManualMap,
+    stockDeducted: Object.keys(combinedStockDeducted).length ? combinedStockDeducted : null
   };
 
   if (existingIdx >= 0) state.profits[existingIdx] = entry;
@@ -3845,30 +4018,21 @@ function saveDailyProfit() {
   renderProfitDashboard();
   renderHpp();
   calcLiveProfit();
-  showToast('✔ Rekap harian ' + date + ' tersimpan & tersinkron ke Tab 2!');
+  showToast('✔ Rekap penjualan ' + date + ' tersimpan & terintegrasi!');
 }
 
 function editProfitEntry(date) {
-  const p = state.profits.find(x => x.date === date);
-  if (!p) return;
-  document.getElementById('pDate').value = p.date;
-  document.getElementById('pWorkDays').value = String(p.workDays || 26);
-  document.getElementById('pChannel').value = p.channel || 'offline';
-  document.getElementById('pDiscountTotal').value = p.discountTotal || 0;
-  document.getElementById('pPetty').value = p.petty || 0;
-  document.getElementById('chkAutoDeductStock').checked = p.stockDeducted !== null;
+  document.getElementById('pDate').value = date;
   tab1SelectedCategory = 'ALL';
-  renderDailyMenuInputs(p.cups || {});
-  calcLiveProfit();
-  document.getElementById('editingDateBadge').textContent = 'Mengedit: ' + p.date;
+  loadDateIntoProfitForm(date, false);
   switchTab('profit');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function deleteProfitEntry(date) {
   const target = state.profits.find(x => x.date === date);
-  if (target && target.stockDeducted) {
-    restoreStockFromMap(target.stockDeducted);
+  if (target && target.manualStockDeducted) {
+    restoreStockFromMap(target.manualStockDeducted);
     syncModule('stock');
     renderStock();
   }
@@ -3876,130 +4040,17 @@ function deleteProfitEntry(date) {
   syncModule('profits');
   renderProfitDashboard();
   renderHpp();
-  calcLiveProfit();
-  showToast('Catatan ' + date + ' dihapus & stok dipulihkan');
+  loadDateIntoProfitForm(document.getElementById('pDate').value, false);
+  showToast('Rekap tanggal ' + date + ' dihapus');
 }
 
 function resetDailyForm() {
-  document.getElementById('pDate').value = new Date().toISOString().slice(0, 10);
-  document.getElementById('pDiscountTotal').value = 0;
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('pDate').value = today;
   document.getElementById('pPetty').value = 0;
   document.getElementById('chkAutoDeductStock').checked = true;
-  document.getElementById('editingDateBadge').textContent = 'Entri Baru';
-  renderDailyMenuInputs();
-  calcLiveProfit();
+  pullPosSalesToRekapForm(true);
 }
-
-function renderProfitDashboard() {
-  const isOwner = isOwnerRole();
-  const list = state.profits;
-  const latest = list[list.length - 1] || { netProfit: 0, rev: 0, hpp: 0, totalCups: 0, discountTotal: 0, date: '-' };
-  const totalNet = list.reduce((s, x) => s + x.netProfit, 0);
-  const avgNet = list.length ? totalNet / list.length : 0;
-  const avgCups = list.length ? list.reduce((s, x) => s + x.totalCups, 0) / list.length : 0;
-
-  document.getElementById('profitKpis').innerHTML = `
-    <div class="kpi ${!isOwner ? '' : (latest.netProfit >= 0 ? 'green' : 'red')}">
-      <div class="kpi-label">Keuntungan Bersih Terakhir</div>
-      <div class="kpi-val">${isOwner ? rp(latest.netProfit) : '🔒 ••••••'}</div>
-      <div class="kpi-note">Tanggal: ${latest.date}</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Omzet Bersih Terakhir</div>
-      <div class="kpi-val">${rp(latest.rev)}</div>
-      <div class="kpi-note">${latest.totalCups || 0} item | Diskon ${rp(latest.discountTotal || 0)}</div>
-    </div>
-    <div class="kpi accent">
-      <div class="kpi-label">Rata-Rata Laba / Hari</div>
-      <div class="kpi-val">${isOwner ? rp(avgNet) : '🔒 ••••••'}</div>
-      <div class="kpi-note">Rata-rata ${avgCups.toFixed(1)} item/hari</div>
-    </div>
-    <div class="kpi green">
-      <div class="kpi-label">Akumulasi Laba Tercatat</div>
-      <div class="kpi-val">${isOwner ? rp(totalNet) : '🔒 ••••••'}</div>
-      <div class="kpi-note">Total ${list.length} hari tercatat</div>
-    </div>
-  `;
-
-  const tbody = document.getElementById('profitHistoryBody');
-  tbody.innerHTML = [...list].reverse().map(p => `
-    <tr>
-      <td><strong>${p.date}</strong></td>
-      <td>${p.recordedBy || '-'}</td>
-      <td class="num">${p.totalCups} item</td>
-      <td class="num" style="color:var(--red);">${(p.discountTotal || 0) > 0 ? '-' + rp(p.discountTotal) : 'Rp 0'}</td>
-      <td class="num"><strong>${rp(p.rev)}</strong></td>
-      <td class="num">${isOwner ? rp(p.hpp) : '••••••'}</td>
-      <td class="num">${isOwner ? rp(p.opexDaily + (p.petty || 0)) : rp(p.petty || 0)}</td>
-      <td class="num" style="font-weight:700;color:${!isOwner ? 'var(--muted)' : (p.netProfit >= 0 ? 'var(--green)' : 'var(--red)')};">
-        ${isOwner ? rp(p.netProfit) : '🔒 ••••••'}
-      </td>
-      <td style="white-space:nowrap;">
-        <button class="btn btn-light btn-sm" onclick="openDayProfitBreakdown('${p.date}')" title="Rincian Menu & HPP">📊</button>
-        <button class="btn btn-light btn-sm" onclick="editProfitEntry('${p.date}')" title="Edit">✎</button>
-        <button class="btn btn-red btn-sm" onclick="deleteProfitEntry('${p.date}')" title="Hapus Riwayat">✕</button>
-      </td>
-    </tr>
-  `).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Belum ada data keuntungan harian.</td></tr>';
-
-  const chartBox = document.getElementById('profitChartBox');
-  if (!isOwner) {
-    chartBox.innerHTML = `
-      <div style="padding:36px 16px;text-align:center;background:var(--surface-alt);border:1px dashed var(--border);border-radius:10px;color:var(--muted);font-size:13px;">
-        🔒 <strong>Grafik Keuntungan Bersih Terkunci</strong><br/>
-        Masuk menggunakan akun <strong>Owner</strong> untuk melihat grafik tren laba.
-      </div>
-    `;
-    return;
-  }
-
-  const recent = list.slice(-10);
-  if (!recent.length) {
-    chartBox.innerHTML = '<p style="color:var(--muted);font-size:13px;">Simpan data harian untuk menampilkan grafik.</p>';
-    return;
-  }
-  const maxVal = Math.max(...recent.map(x => Math.max(x.netProfit, 200000)), 250000);
-  const w = Math.max(460, recent.length * 64);
-  const h = 210;
-  const padL = 16, padB = 34, padT = 24;
-  const plotH = h - padB - padT;
-  const barW = 34;
-
-  const barsSvg = recent.map((d, i) => {
-    const x = padL + i * 58 + 12;
-    const val = Math.max(0, d.netProfit);
-    const bh = (val / maxVal) * plotH;
-    const y = padT + (plotH - bh);
-    const fill = d.netProfit >= 0 ? '#1e7e4f' : '#c0392b';
-    return `
-      <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="5" fill="${fill}" />
-      <text x="${x + barW/2}" y="${y - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#3b2314">${Math.round(d.netProfit/1000)}k</text>
-      <text x="${x + barW/2}" y="${h - 12}" text-anchor="middle" font-size="10" fill="#6b5e55">${d.date.slice(5)}</text>
-    `;
-  }).join('');
-
-  chartBox.innerHTML = `
-    <svg width="100%" viewBox="0 0 ${w} ${h}" style="max-height:220px;">
-      <line x1="8" y1="${padT + plotH}" x2="${w - 8}" y2="${padT + plotH}" stroke="#d9cfc3" stroke-width="1" />
-      ${barsSvg}
-    </svg>
-  `;
-}
-
-function exportProfitCSV() {
-  if (!isOwnerRole()) return showToast('Ekspor laporan keuangan khusus Owner');
-  const rows = [['Tanggal', 'Dicatat Oleh', 'Kanal', 'Total_Item', 'Diskon_Member', 'Omzet_Bersih', 'HPP', 'OpEx_Harian', 'Kas_Kecil', 'Laba_Bersih']];
-  state.profits.forEach(p => {
-    rows.push([p.date, p.recordedBy || '-', p.channel, p.totalCups, p.discountTotal || 0, p.rev, p.hpp, p.opexDaily, p.petty || 0, p.netProfit]);
-  });
-  const csv = rows.map(r => r.join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'keuntungan_harian_setara_coffee.csv';
-  a.click();
-}
-
 // =========================================================
 // 12. TAB 2: HPP, HARGA MEMBER & PERFORMA MENU (SYNCED WITH TAB 1)
 // =========================================================
@@ -4872,10 +4923,8 @@ function initAll() {
   renderPosCart();
   renderPosOrders();
   renderHpp();
-  renderDailyMenuInputs();
   syncTab1HppBadge();
-  renderDailyMenuInputs(getCurrentDailyInputsMap());
-  calcLiveProfit();
+  loadDateIntoProfitForm(document.getElementById('pDate').value, false);
   renderProfitDashboard();
   renderKanban();
   renderSop();
