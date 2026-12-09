@@ -851,6 +851,7 @@
           <div class="card-sub">Tercatat otomatis dengan rincian tier member, diskon, dan omzet bersih</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-dark btn-sm" onclick="switchTab('profit')">📊 Lihat di Rekap Penjualan →</button>
           <button class="btn btn-wa btn-sm" onclick="sendClosingReportToWhatsApp()">📲 Kirim Tutup Kasir ke WA Owner</button>
           <button class="btn btn-light btn-sm" onclick="openClosingReceiptModal()">🖨 Struk Tutup Kasir</button>
         </div>
@@ -875,9 +876,76 @@
     </div>
   </section>
 
-  <!-- TAB 1: KEUNTUNGAN HARIAN & TUTUP KASIR (TERINTEGRASI HASIL PENJUALAN POS & TAB 2 HPP) -->
+  <!-- TAB 1: KEUNTUNGAN HARIAN, MINGGUAN & BULANAN + PERBANDINGAN OMZET & LABA BERSIH -->
   <section id="tab-profit" class="panel">
+    <!-- BAR FILTER PERIODE REKAP (HARIAN / MINGGUAN / BULANAN) -->
+    <div class="card" style="padding:12px 14px;background:var(--surface);border-color:#d8c7b4;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div style="font-size:14px;font-weight:800;color:var(--primary);">📅 Filter Rekap & Perbandingan Kinerja</div>
+          <div style="font-size:11.5px;color:var(--muted);">Bandingkan Omzet Bersih & Keuntungan Bersih secara Harian, Mingguan, atau Bulanan</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div class="pill-group" id="profitPeriodPills">
+            <button type="button" class="pill-btn active" data-period="daily" onclick="setProfitPeriodMode('daily')">Harian</button>
+            <button type="button" class="pill-btn" data-period="weekly" onclick="setProfitPeriodMode('weekly')">Mingguan</button>
+            <button type="button" class="pill-btn" data-period="monthly" onclick="setProfitPeriodMode('monthly')">Bulanan</button>
+          </div>
+          <select id="profitPeriodSelect" onchange="onProfitPeriodSelectChange()" style="width:auto;min-width:190px;font-weight:700;"></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 KPI KARTU DENGAN PERBANDINGAN PERIODE SEBELUMNYA -->
     <div class="grid-4" id="profitKpis"></div>
+
+    <!-- GRAFIK PERBANDINGAN OMZET BERSIH VS LABA BERSIH (HARIAN / MINGGUAN / BULANAN) -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="profitChartTitle">Perbandingan Omzet & Laba Bersih (Harian)</div>
+          <div class="card-sub" id="profitChartSub">Perbandingan Omzet Bersih (oranye) vs Keuntungan Bersih (hijau) antar periode</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-green btn-sm owner-only" onclick="exportToExcelXlsx()">📊 Excel (.xlsx)</button>
+          <button class="btn btn-light btn-sm owner-only" onclick="exportProfitCSV()">⬇ CSV Periode</button>
+        </div>
+      </div>
+      <div id="profitComparisonSummary" style="margin-bottom:12px;"></div>
+      <div id="profitChartBox" style="width:100%;overflow-x:auto;"></div>
+    </div>
+
+    <!-- TABEL REKAP PENJUALAN & KEUNTUNGAN (DINAMIS: HARIAN / MINGGUAN / BULANAN) -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="profitHistoryTitle">Tabel Rekap Penjualan Harian</div>
+          <div class="card-sub" id="profitHistorySub">Klik 📊 untuk rincian menu, ✎ untuk edit, atau ✕ untuk hapus</div>
+        </div>
+        <button type="button" class="btn btn-light btn-sm" id="btnResetPeriodFilter" style="display:none;" onclick="resetProfitPeriodFilter()">
+          Tampilkan Semua Periode
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="profitHistoryHead">
+            <tr>
+              <th>Tanggal</th>
+              <th>Sumber & Pencatat</th>
+              <th class="num">Total Item</th>
+              <th class="num">Diskon/Member</th>
+              <th class="num">Omzet Bersih</th>
+              <th class="num">Total HPP</th>
+              <th class="num">OpEx + Kas</th>
+              <th class="num">Keuntungan Bersih</th>
+              <th class="num">Margin</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="profitHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
 
     <!-- BANNER SINKRONISASI PARAMETER HPP DARI TAB 2 -->
     <div class="card" style="padding:11px 14px;background:var(--surface-alt);border-color:#d8c7b4;">
@@ -900,129 +968,101 @@
       </div>
     </div>
 
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Rekap Penjualan Harian & Tutup Kasir</div>
-            <div class="card-sub">Terintegrasi otomatis dengan Hasil Penjualan POS & HPP Tab 2</div>
-          </div>
-          <span class="badge badge-amber" id="editingDateBadge">Hari Ini</span>
-        </div>
-
-        <!-- PANEL INTEGRASI HASIL PENJUALAN POS -->
-        <div id="posSalesIntegrationBox" style="background:var(--green-soft);border:1px solid #b7e4c7;border-radius:12px;padding:11px 12px;margin-bottom:12px;">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-            <span style="font-size:12.5px;font-weight:800;color:var(--green);" id="posSyncHeaderTitle">
-              🧾 Hasil Penjualan POS (0 Transaksi)
-            </span>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-              <label style="font-size:11.5px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:4px;cursor:pointer;">
-                <input type="checkbox" id="chkAutoPullPos" checked onchange="onToggleAutoPullPos()" /> Auto-Tarik POS
-              </label>
-              <button type="button" class="btn btn-green btn-sm" style="padding:4px 9px;min-height:28px;font-size:11.5px;" onclick="pullPosSalesToRekapForm(true)">
-                🔄 Tarik Hasil POS
-              </button>
-            </div>
-          </div>
-          <div id="posSyncDetailText" style="font-size:12px;color:#1b4332;line-height:1.5;">
-            Belum ada transaksi POS pada tanggal ini.
-          </div>
-        </div>
-
-        <div class="form-row">
-          <label class="field">Tanggal Rekap
-            <input type="date" id="pDate" onchange="onProfitDateChange()" />
-          </label>
-          <label class="field">Basis Hari Kerja/Bulan (OpEx Rp 4.075.000)
-            <select id="pWorkDays" onchange="calcLiveProfit()">
-              <option value="26">26 Hari (OpEx Rp 156.731/hari)</option>
-              <option value="30">30 Hari (OpEx Rp 135.833/hari)</option>
-            </select>
-          </label>
-          <label class="field">Tier Harga Tambahan Manual
-            <select id="pChannel" onchange="onTab1ChannelChange()">
-              <option value="offline">🏷 Harga Normal (Tab 2)</option>
-              <option value="member">⭐ Harga Member (Tab 2)</option>
-              <option value="online20">🛵 Online Delivery (Komisi 20%)</option>
-              <option value="online25">🛵 Online Delivery (Komisi 25%)</option>
-            </select>
-          </label>
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:10px 0 6px;">
-          <span style="font-size:12px;font-weight:700;color:var(--primary);">Rincian Item Terjual (POS + Tambahan Manual):</span>
-          <div id="tab1CategoryPills" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
-        </div>
-        <div class="form-row" id="dailyMenuInputs"></div>
-
-        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Total Potongan Diskon/Member & Kas Kecil Harian:</div>
-        <div class="form-row">
-          <label class="field">Total Diskon / Member (Rp)
-            <input type="number" id="pDiscountTotal" min="0" step="500" value="0" oninput="calcLiveProfit()" />
-          </label>
-          <label class="field">Pengeluaran Kas Kecil (Rp)
-            <input type="number" id="pPetty" min="0" step="1000" value="0" oninput="calcLiveProfit()" />
-          </label>
-        </div>
-
-        <div id="liveProfitBox" style="background:var(--accent-soft);border:1px solid #e7cbb0;border-radius:10px;padding:12px;margin:10px 0;"></div>
-
-        <div class="stock-preview-box">
-          <label style="display:flex;align-items:center;gap:7px;font-weight:700;cursor:pointer;margin-bottom:6px;">
-            <input type="checkbox" id="chkAutoDeductStock" checked onchange="calcLiveProfit()" />
-            Otomatis potong stok bahan baku untuk selisih tambahan manual
-          </label>
-          <div id="liveStockDeductPreview" style="line-height:1.5;"></div>
-        </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-green" onclick="saveDailyProfit()">💾 Simpan Rekap Harian</button>
-          <button class="btn btn-wa" onclick="sendClosingReportToWhatsApp()">📲 Kirim Tutup Kasir ke WA Owner</button>
-          <button class="btn btn-light" onclick="openClosingReceiptModal()">🖨 Struk Tutup Kasir</button>
-          <button class="btn btn-light" onclick="pullPosSalesToRekapForm(true)">Reset ke Data POS</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Grafik Tren Keuntungan Bersih Per Hari</div>
-            <div class="card-sub">Performa laba bersih harian terkini (khusus Mode Owner)</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button class="btn btn-green btn-sm owner-only" onclick="exportToExcelXlsx()">📊 Excel (.xlsx)</button>
-            <button class="btn btn-light btn-sm owner-only" onclick="exportProfitCSV()">⬇ CSV</button>
-          </div>
-        </div>
-        <div id="profitChartBox" style="width:100%;overflow-x:auto;"></div>
-      </div>
-    </div>
-
-    <div class="card">
+    <!-- FORM INPUT REKAP PENJUALAN HARIAN & TUTUP KASIR -->
+    <div class="card" id="profitFormCard">
       <div class="card-header">
         <div>
-          <div class="card-title">Riwayat Penjualan & Keuntungan Per Hari</div>
-          <div class="card-sub">Klik 📊 untuk rincian HPP per menu, ✎ untuk edit, atau ✕ untuk hapus</div>
+          <div class="card-title">Input Rekap Penjualan Harian & Tutup Kasir</div>
+          <div class="card-sub">Terintegrasi otomatis dengan Hasil Penjualan POS & HPP Tab 2</div>
+        </div>
+        <span class="badge badge-amber" id="editingDateBadge">Hari Ini</span>
+      </div>
+
+      <!-- PANEL INTEGRASI HASIL PENJUALAN POS -->
+      <div id="posSalesIntegrationBox" style="background:var(--green-soft);border:1px solid #b7e4c7;border-radius:12px;padding:11px 12px;margin-bottom:12px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+          <span style="font-size:12.5px;font-weight:800;color:var(--green);" id="posSyncHeaderTitle">
+            🧾 Hasil Penjualan POS (0 Transaksi)
+          </span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <label style="font-size:11.5px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" id="chkAutoPullPos" checked onchange="onToggleAutoPullPos()" /> Auto-Tarik POS
+            </label>
+            <button type="button" class="btn btn-green btn-sm" style="padding:4px 9px;min-height:28px;font-size:11.5px;" onclick="pullPosSalesToRekapForm(true)">
+              🔄 Tarik Hasil POS
+            </button>
+          </div>
+        </div>
+        <div id="posSyncDetailText" style="font-size:12px;color:#1b4332;line-height:1.5;">
+          Belum ada transaksi POS pada tanggal ini.
+        </div>
+        <div id="posSyncOrdersMiniWrap" style="display:none;margin-top:8px;background:#fff;border:1px solid #b7e4c7;border-radius:8px;overflow-x:auto;">
+          <table style="font-size:11.5px;">
+            <thead>
+              <tr>
+                <th style="padding:6px 8px;">Waktu</th>
+                <th style="padding:6px 8px;">No. Struk</th>
+                <th style="padding:6px 8px;">Item Terjual (POS)</th>
+                <th style="padding:6px 8px;">Metode</th>
+                <th class="num" style="padding:6px 8px;">Total</th>
+              </tr>
+            </thead>
+            <tbody id="posSyncOrdersMiniBody"></tbody>
+          </table>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Tanggal</th>
-              <th>Sumber & Pencatat</th>
-              <th class="num">Total Item</th>
-              <th class="num">Diskon/Member</th>
-              <th class="num">Omzet Bersih</th>
-              <th class="num">Total HPP</th>
-              <th class="num">OpEx + Kas</th>
-              <th class="num">Keuntungan Bersih</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="profitHistoryBody"></tbody>
-        </table>
+
+      <div class="form-row">
+        <label class="field">Tanggal Rekap
+          <input type="date" id="pDate" onchange="onProfitDateChange()" />
+        </label>
+        <label class="field">Basis Hari Kerja/Bulan (OpEx Rp 4.075.000)
+          <select id="pWorkDays" onchange="calcLiveProfit()">
+            <option value="26">26 Hari (OpEx Rp 156.731/hari)</option>
+            <option value="30">30 Hari (OpEx Rp 135.833/hari)</option>
+          </select>
+        </label>
+        <label class="field">Tier Harga Tambahan Manual
+          <select id="pChannel" onchange="onTab1ChannelChange()">
+            <option value="offline">🏷 Harga Normal (Tab 2)</option>
+            <option value="member">⭐ Harga Member (Tab 2)</option>
+            <option value="online20">🛵 Online Delivery (Komisi 20%)</option>
+            <option value="online25">🛵 Online Delivery (Komisi 25%)</option>
+          </select>
+        </label>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:10px 0 6px;">
+        <span style="font-size:12px;font-weight:700;color:var(--primary);">Rincian Item Terjual (POS + Tambahan Manual):</span>
+        <div id="tab1CategoryPills" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+      </div>
+      <div class="form-row" id="dailyMenuInputs"></div>
+
+      <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Total Potongan Diskon/Member & Kas Kecil Harian:</div>
+      <div class="form-row">
+        <label class="field">Total Diskon / Member (Rp)
+          <input type="number" id="pDiscountTotal" min="0" step="500" value="0" oninput="calcLiveProfit()" />
+        </label>
+        <label class="field">Pengeluaran Kas Kecil (Rp)
+          <input type="number" id="pPetty" min="0" step="1000" value="0" oninput="calcLiveProfit()" />
+        </label>
+      </div>
+
+      <div id="liveProfitBox" style="background:var(--accent-soft);border:1px solid #e7cbb0;border-radius:10px;padding:12px;margin:10px 0;"></div>
+
+      <div class="stock-preview-box">
+        <label style="display:flex;align-items:center;gap:7px;font-weight:700;cursor:pointer;margin-bottom:6px;">
+          <input type="checkbox" id="chkAutoDeductStock" checked onchange="calcLiveProfit()" />
+          Otomatis potong stok bahan baku untuk selisih tambahan manual
+        </label>
+        <div id="liveStockDeductPreview" style="line-height:1.5;"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="saveDailyProfit()">💾 Simpan Rekap Harian</button>
+        <button class="btn btn-wa" onclick="sendClosingReportToWhatsApp()">📲 Kirim Tutup Kasir ke WA Owner</button>
+        <button class="btn btn-light" onclick="openClosingReceiptModal()">🖨 Struk Tutup Kasir</button>
+        <button class="btn btn-light" onclick="pullPosSalesToRekapForm(true)">Reset ke Data POS</button>
       </div>
     </div>
   </section>
@@ -1732,6 +1772,14 @@ if (!DEVICE_ID) {
 function rp(n) {
   return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
 }
+function getLocalTodayISO(offsetDays = 0) {
+  const d = new Date();
+  if (offsetDays) d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -1943,24 +1991,21 @@ const DEFAULT_CHECKLIST = [
 ];
 
 function getSampleProfits() {
-  const today = new Date();
   const samples = [];
-  const counts = [28, 32, 30, 36];
-  for (let i = 4; i >= 1; i--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const iso = d.toISOString().slice(0, 10);
-    const totalCups = counts[4 - i];
+  const counts = [24, 27, 25, 30, 28, 33, 29, 31, 35, 32];
+  for (let i = 10; i >= 1; i--) {
+    const iso = getLocalTodayISO(-i);
+    const totalCups = counts[10 - i];
     const rev = totalCups * 19500;
     const hpp = totalCups * 6800;
     const opex = Math.round(4075000 / 26);
     samples.push({
       id: 'sample-' + iso,
       date: iso,
-      recordedBy: 'Kasir Shift Sore',
+      recordedBy: i % 2 === 0 ? 'Kasir Shift Sore' : 'Kasir Shift Pagi',
       workDays: 26,
       channel: 'offline',
-      cups: { m1: 5, m2: 5, m3: 8, m4: 6, m10: 4, m16: totalCups - 28 },
+      cups: { m1: 5, m2: 4, m3: 7, m4: 5, m10: 3, m16: Math.max(0, totalCups - 24) },
       discountTotal: 0,
       petty: 10000,
       totalCups,
@@ -2717,7 +2762,7 @@ function checkoutPosOrder() {
   }
   const change = Math.max(0, cashReceived - total);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalTodayISO();
   const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   const orderNo = 'SC-' + String(Date.now()).slice(-5);
   const cashierName = currentUser ? currentUser.name : 'Kasir';
@@ -2856,7 +2901,7 @@ function deletePosOrder(orderId) {
 }
 
 function renderPosOrders() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalTodayISO();
   const todayOrders = state.posOrders.filter(o => o.date === today);
   const tbody = document.getElementById('posOrdersBody');
   tbody.innerHTML = todayOrders.map(o => {
@@ -2874,7 +2919,10 @@ function renderPosOrders() {
         <td>${tierBadge} ${discBadge}</td>
         <td>${o.method}</td>
         <td>${(o.lines || []).map(l => `${l.qty}x ${l.name}`).join(', ')}</td>
-        <td class="num"><strong>${rp(o.total)}</strong></td>
+        <td class="num">
+          <strong>${rp(o.total)}</strong>
+          <div><span class="badge badge-green" style="font-size:10px;padding:1px 6px;">✔ Masuk Rekap</span></div>
+        </td>
         <td style="white-space:nowrap;">
           <button class="btn btn-light btn-sm" onclick="reopenOrderReceipt('${o.id}')">🖨 Struk</button>
           <button class="btn btn-red btn-sm" onclick="deletePosOrder('${o.id}')" title="Hapus Transaksi">✕</button>
@@ -2935,7 +2983,7 @@ ${state.storeProfile.storeName || 'Setara Coffee'}!`;
 // 7. WHATSAPP & PRINT CLOSING REPORT (TUTUP KASIR)
 // =========================================================
 function buildClosingReportText() {
-  const date = document.getElementById('pDate').value || new Date().toISOString().slice(0, 10);
+  const date = document.getElementById('pDate').value || getLocalTodayISO();
   const sName = state.storeProfile.storeName || 'Setara Coffee';
   const cashier = currentUser ? `${currentUser.name} (${currentUser.shift || currentUser.role})` : 'Kasir';
 
@@ -3184,8 +3232,22 @@ function exportToExcelXlsx() {
     s5.push([d.date, d.time, d.stockName, d.qty, d.unit, d.lossValue, d.reason, d.note || '-', d.recordedBy || '-']);
   });
 
+  const sWeekly = [['Periode Mingguan', 'Hari Aktif', 'Total Item', 'Diskon/Member (Rp)', 'Omzet Bersih (Rp)', 'Total HPP (Rp)', 'OpEx + Kas (Rp)', 'Keuntungan Bersih (Rp)', 'Net Margin (%)']];
+  buildAggregatedProfitBuckets('weekly').forEach(b => {
+    const mPct = b.rev > 0 ? Number(((b.netProfit / b.rev) * 100).toFixed(1)) : 0;
+    sWeekly.push([b.fullLabel, b.daysCount, b.totalCups, b.discountTotal, b.rev, b.hpp, b.opexAndPetty, b.netProfit, mPct]);
+  });
+
+  const sMonthly = [['Periode Bulanan', 'Hari Aktif', 'Total Item', 'Diskon/Member (Rp)', 'Omzet Bersih (Rp)', 'Total HPP (Rp)', 'OpEx + Kas (Rp)', 'Keuntungan Bersih (Rp)', 'Net Margin (%)']];
+  buildAggregatedProfitBuckets('monthly').forEach(b => {
+    const mPct = b.rev > 0 ? Number(((b.netProfit / b.rev) * 100).toFixed(1)) : 0;
+    sMonthly.push([b.fullLabel, b.daysCount, b.totalCups, b.discountTotal, b.rev, b.hpp, b.opexAndPetty, b.netProfit, mPct]);
+  });
+
   const sheets = [
     { name: 'Keuntungan Harian', rows: s1 },
+    { name: 'Rekap Mingguan', rows: sWeekly },
+    { name: 'Rekap Bulanan', rows: sMonthly },
     { name: 'Transaksi POS', rows: s2 },
     { name: 'Menu Setara Coffee', rows: s3 },
     { name: 'Stok dan Opname', rows: s4 },
@@ -3237,7 +3299,7 @@ function exportToExcelXlsx() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(xlsxBlob);
   const slug = (state.storeProfile.storeName || 'Setara_Coffee').replace(/\s+/g, '_');
-  a.download = `Laporan_${slug}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  a.download = `Laporan_${slug}_${getLocalTodayISO()}.xlsx`;
   a.click();
   showToast('📊 File Excel (.xlsx) 5 sheet berhasil diunduh!');
 }
@@ -3528,7 +3590,7 @@ function switchTab(tabName) {
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
   if (tabName === 'profit') {
     syncTab1HppBadge();
-    const curDate = document.getElementById('pDate')?.value || new Date().toISOString().slice(0, 10);
+    const curDate = document.getElementById('pDate')?.value || getLocalTodayISO();
     if (document.getElementById('chkAutoPullPos')?.checked) {
       loadDateIntoProfitForm(curDate, false);
     } else {
@@ -3631,15 +3693,18 @@ function getPosSalesSummaryForDate(date) {
 function renderPosIntegrationBanner(date, posSummary) {
   const titleEl = document.getElementById('posSyncHeaderTitle');
   const detailEl = document.getElementById('posSyncDetailText');
+  const miniWrap = document.getElementById('posSyncOrdersMiniWrap');
+  const miniBody = document.getElementById('posSyncOrdersMiniBody');
   if (!titleEl || !detailEl) return;
 
   if (posSummary.orderCount === 0) {
     titleEl.textContent = `🧾 Hasil Penjualan POS (${date}): 0 Transaksi`;
     detailEl.innerHTML = `Belum ada transaksi dari <strong>Kasir Cepat (POS)</strong> pada tanggal <strong>${date}</strong>. Anda tetap bisa mengisi penjualan secara manual di bawah.`;
+    if (miniWrap) miniWrap.style.display = 'none';
     return;
   }
 
-  titleEl.textContent = `🧾 Hasil Penjualan POS (${date}): ${posSummary.orderCount} Transaksi • ${posSummary.totalItems} Item`;
+  titleEl.textContent = `🧾 Hasil Penjualan POS (${date}): ${posSummary.orderCount} Transaksi • ${posSummary.totalItems} Item (Otomatis Masuk Rekap)`;
   const methodBadges = Object.entries(posSummary.byMethod)
     .map(([k, v]) => `<span class="badge badge-blue">${k}: ${rp(v)}</span>`)
     .join(' ');
@@ -3650,6 +3715,20 @@ function renderPosIntegrationBanner(date, posSummary) {
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">${methodBadges}</div>
   `;
+
+  if (miniWrap && miniBody) {
+    const dayOrders = state.posOrders.filter(o => o.date === date);
+    miniWrap.style.display = 'block';
+    miniBody.innerHTML = dayOrders.map(o => `
+      <tr>
+        <td style="padding:5px 8px;">${o.time}</td>
+        <td style="padding:5px 8px;"><strong>${o.orderNo}</strong></td>
+        <td style="padding:5px 8px;">${(o.lines || []).map(l => `${l.qty}x ${l.name}`).join(', ')}</td>
+        <td style="padding:5px 8px;"><span class="badge badge-blue">${o.method}</span></td>
+        <td class="num" style="padding:5px 8px;"><strong>${rp(o.total)}</strong></td>
+      </tr>
+    `).join('');
+  }
 }
 
 function syncTab1HppBadge() {
@@ -3725,7 +3804,7 @@ function renderTab1CategoryPills() {
 function renderDailyMenuInputs(prefill = {}) {
   renderTab1CategoryPills();
   const isOwner = isOwnerRole();
-  const date = document.getElementById('pDate')?.value || new Date().toISOString().slice(0, 10);
+  const date = document.getElementById('pDate')?.value || getLocalTodayISO();
   const posSummary = getPosSalesSummaryForDate(date);
   const channel = document.getElementById('pChannel')?.value || 'offline';
   const box = document.getElementById('dailyMenuInputs');
@@ -3794,7 +3873,7 @@ function loadDateIntoProfitForm(date, notify = false) {
 }
 
 function pullPosSalesToRekapForm(notify = true) {
-  const date = document.getElementById('pDate').value || new Date().toISOString().slice(0, 10);
+  const date = document.getElementById('pDate').value || getLocalTodayISO();
   const posSummary = getPosSalesSummaryForDate(date);
   document.getElementById('pDiscountTotal').value = posSummary.totalDiscountAndMember;
   renderDailyMenuInputs(posSummary.cupsMap);
@@ -3846,7 +3925,7 @@ function computeRequiredStockDeduction(cupsMap) {
 function calcLiveProfit() {
   syncTab1HppBadge();
   const isOwner = isOwnerRole();
-  const date = document.getElementById('pDate')?.value || new Date().toISOString().slice(0, 10);
+  const date = document.getElementById('pDate')?.value || getLocalTodayISO();
   const posSummary = getPosSalesSummaryForDate(date);
   renderPosIntegrationBanner(date, posSummary);
 
@@ -4045,12 +4124,535 @@ function deleteProfitEntry(date) {
 }
 
 function resetDailyForm() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalTodayISO();
   document.getElementById('pDate').value = today;
   document.getElementById('pPetty').value = 0;
   document.getElementById('chkAutoDeductStock').checked = true;
   pullPosSalesToRekapForm(true);
 }
+
+// =========================================================
+// 11B. FILTER REKAP HARIAN, MINGGUAN & BULANAN + PERBANDINGAN OMZET & LABA BERSIH
+// =========================================================
+let profitPeriodMode = 'daily'; // 'daily' | 'weekly' | 'monthly'
+let profitSelectedPeriodKey = 'ALL';
+
+const MONTH_NAMES_ID = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+];
+
+function parseIsoLocalDate(isoStr) {
+  const parts = String(isoStr || '').split('-').map(Number);
+  if (parts.length !== 3 || !parts[0]) return new Date();
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function formatShortDateId(isoStr) {
+  const d = parseIsoLocalDate(isoStr);
+  return `${String(d.getDate()).padStart(2, '0')} ${MONTH_NAMES_ID[d.getMonth()].slice(0, 3)}`;
+}
+
+// ISO Week (Monday - Sunday) grouping helper
+function getWeekBucketInfo(isoStr) {
+  const d = parseIsoLocalDate(isoStr);
+  const day = d.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+  const diffToMon = (day === 0 ? -6 : 1 - day);
+  const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMon);
+  const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+
+  const monIso = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+  const sunIso = `${sunday.getFullYear()}-${String(sunday.getMonth() + 1).padStart(2, '0')}-${String(sunday.getDate()).padStart(2, '0')}`;
+
+  // Calculate ISO week number
+  const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = tmp.getUTCDay() || 7;
+  tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+
+  return {
+    key: monIso, // Sortable key (Monday YYYY-MM-DD)
+    shortLabel: `Mg ${weekNo} (${formatShortDateId(monIso)})`,
+    fullLabel: `Minggu ${weekNo} (${formatShortDateId(monIso)} – ${formatShortDateId(sunIso)} ${sunday.getFullYear()})`,
+    startDate: monIso,
+    endDate: sunIso
+  };
+}
+
+function getMonthBucketInfo(isoStr) {
+  const parts = String(isoStr || '').split('-');
+  const year = parts[0] || String(new Date().getFullYear());
+  const monthIdx = Math.max(0, Math.min(11, (Number(parts[1]) || 1) - 1));
+  const key = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+  return {
+    key,
+    shortLabel: `${MONTH_NAMES_ID[monthIdx].slice(0, 3)} ${year.slice(2)}`,
+    fullLabel: `${MONTH_NAMES_ID[monthIdx]} ${year}`
+  };
+}
+
+function buildAggregatedProfitBuckets(mode) {
+  const sorted = [...state.profits].sort((a, b) => a.date.localeCompare(b.date));
+  if (mode === 'daily') {
+    return sorted.map(p => ({
+      key: p.date,
+      shortLabel: p.date.slice(5),
+      fullLabel: p.date,
+      daysCount: 1,
+      recordedBy: p.recordedBy || '-',
+      totalCups: Number(p.totalCups) || 0,
+      discountTotal: Number(p.discountTotal) || 0,
+      rev: Number(p.rev) || 0,
+      hpp: Number(p.hpp) || 0,
+      opexAndPetty: (Number(p.opexDaily) || 0) + (Number(p.petty) || 0),
+      netProfit: Number(p.netProfit) || 0,
+      rawEntry: p
+    }));
+  }
+
+  const map = new Map();
+  sorted.forEach(p => {
+    const info = mode === 'weekly' ? getWeekBucketInfo(p.date) : getMonthBucketInfo(p.date);
+    if (!map.has(info.key)) {
+      map.set(info.key, {
+        key: info.key,
+        shortLabel: info.shortLabel,
+        fullLabel: info.fullLabel,
+        daysCount: 0,
+        recordedBy: '',
+        totalCups: 0,
+        discountTotal: 0,
+        rev: 0,
+        hpp: 0,
+        opexAndPetty: 0,
+        netProfit: 0,
+        dates: []
+      });
+    }
+    const b = map.get(info.key);
+    b.daysCount += 1;
+    b.totalCups += Number(p.totalCups) || 0;
+    b.discountTotal += Number(p.discountTotal) || 0;
+    b.rev += Number(p.rev) || 0;
+    b.hpp += Number(p.hpp) || 0;
+    b.opexAndPetty += (Number(p.opexDaily) || 0) + (Number(p.petty) || 0);
+    b.netProfit += Number(p.netProfit) || 0;
+    b.dates.push(p.date);
+    b.recordedBy = `${b.daysCount} hari aktif`;
+  });
+
+  return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
+}
+
+function setProfitPeriodMode(mode) {
+  profitPeriodMode = mode;
+  profitSelectedPeriodKey = 'ALL';
+  document.querySelectorAll('#profitPeriodPills .pill-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.period === mode);
+  });
+  renderProfitDashboard();
+}
+
+function onProfitPeriodSelectChange() {
+  profitSelectedPeriodKey = document.getElementById('profitPeriodSelect').value || 'ALL';
+  renderProfitDashboard();
+}
+
+function resetProfitPeriodFilter() {
+  profitSelectedPeriodKey = 'ALL';
+  const sel = document.getElementById('profitPeriodSelect');
+  if (sel) sel.value = 'ALL';
+  renderProfitDashboard();
+}
+
+function drillDownBucketToDaily(mode, key) {
+  profitPeriodMode = 'daily';
+  profitSelectedPeriodKey = `${mode}:${key}`;
+  document.querySelectorAll('#profitPeriodPills .pill-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.period === 'daily');
+  });
+  renderProfitDashboard();
+}
+
+function formatGrowthBadge(curr, prev, compareLabel, hideValue = false) {
+  if (hideValue) return `<span style="color:var(--muted);">Mode Owner</span>`;
+  if (prev === null || prev === undefined) {
+    return `<span style="color:var(--muted);">Belum ada pembanding ${compareLabel}</span>`;
+  }
+  const diff = curr - prev;
+  if (prev === 0) {
+    return diff >= 0
+      ? `<span style="color:var(--green);font-weight:700;">▲ +${rp(diff)} vs ${compareLabel}</span>`
+      : `<span style="color:var(--red);font-weight:700;">▼ -${rp(Math.abs(diff))} vs ${compareLabel}</span>`;
+  }
+  const pct = (diff / Math.abs(prev)) * 100;
+  const arrow = diff >= 0 ? '▲' : '▼';
+  const color = diff >= 0 ? 'var(--green)' : 'var(--red)';
+  return `<span style="color:${color};font-weight:700;">${arrow} ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}% (${diff >= 0 ? '+' : ''}${rp(diff)})</span> vs ${compareLabel}`;
+}
+
+function renderProfitDashboard() {
+  const isOwner = isOwnerRole();
+  const buckets = buildAggregatedProfitBuckets(profitPeriodMode);
+
+  // Populate Period Dropdown Filter
+  const sel = document.getElementById('profitPeriodSelect');
+  const allOptionLabel = profitPeriodMode === 'daily'
+    ? 'Semua Tanggal (Harian)'
+    : (profitPeriodMode === 'weekly' ? 'Semua Minggu' : 'Semua Bulan');
+
+  if (sel) {
+    const revBuckets = [...buckets].reverse();
+    let optsHtml = `<option value="ALL">${allOptionLabel}</option>`;
+    revBuckets.forEach(b => {
+      optsHtml += `<option value="${b.key}">${b.fullLabel}</option>`;
+    });
+    // Support drill-down filter from weekly/monthly table
+    if (profitSelectedPeriodKey.startsWith('weekly:') || profitSelectedPeriodKey.startsWith('monthly:')) {
+      const [dMode, dKey] = profitSelectedPeriodKey.split(':');
+      const dLabel = dMode === 'weekly' ? getWeekBucketInfo(dKey).fullLabel : getMonthBucketInfo(dKey + '-01').fullLabel;
+      optsHtml += `<option value="${profitSelectedPeriodKey}">Filter: ${dLabel}</option>`;
+    }
+    sel.innerHTML = optsHtml;
+    sel.value = profitSelectedPeriodKey;
+  }
+
+  const resetBtn = document.getElementById('btnResetPeriodFilter');
+  if (resetBtn) {
+    resetBtn.style.display = profitSelectedPeriodKey !== 'ALL' ? 'inline-flex' : 'none';
+  }
+
+  // Filter buckets for display table
+  let displayBuckets = buckets;
+  if (profitSelectedPeriodKey !== 'ALL') {
+    if (profitSelectedPeriodKey.startsWith('weekly:')) {
+      const targetWeek = profitSelectedPeriodKey.split(':')[1];
+      displayBuckets = buckets.filter(b => getWeekBucketInfo(b.key).key === targetWeek);
+    } else if (profitSelectedPeriodKey.startsWith('monthly:')) {
+      const targetMonth = profitSelectedPeriodKey.split(':')[1];
+      displayBuckets = buckets.filter(b => getMonthBucketInfo(b.key).key === targetMonth);
+    } else {
+      displayBuckets = buckets.filter(b => b.key === profitSelectedPeriodKey);
+    }
+  }
+
+  // Determine Active Period vs Previous Period for KPI & Comparison Banner
+  const compareLabel = profitPeriodMode === 'daily'
+    ? 'hari sebelumnya'
+    : (profitPeriodMode === 'weekly' ? 'minggu lalu' : 'bulan lalu');
+
+  let activeIdx = buckets.length - 1;
+  if (profitSelectedPeriodKey !== 'ALL' && !profitSelectedPeriodKey.includes(':')) {
+    const foundIdx = buckets.findIndex(b => b.key === profitSelectedPeriodKey);
+    if (foundIdx >= 0) activeIdx = foundIdx;
+  }
+
+  const activePeriod = activeIdx >= 0 ? buckets[activeIdx] : {
+    fullLabel: '-', rev: 0, netProfit: 0, totalCups: 0, daysCount: 0, hpp: 0
+  };
+  const prevPeriod = activeIdx > 0 ? buckets[activeIdx - 1] : null;
+
+  const activeMarginPct = activePeriod.rev > 0 ? (activePeriod.netProfit / activePeriod.rev) * 100 : 0;
+  const prevMarginPct = (prevPeriod && prevPeriod.rev > 0) ? (prevPeriod.netProfit / prevPeriod.rev) * 100 : null;
+  const avgDailyRev = activePeriod.daysCount > 0 ? activePeriod.rev / activePeriod.daysCount : 0;
+  const avgDailyNet = activePeriod.daysCount > 0 ? activePeriod.netProfit / activePeriod.daysCount : 0;
+
+  // Render 4 KPI Cards with Period-over-Period Comparison
+  document.getElementById('profitKpis').innerHTML = `
+    <div class="kpi accent">
+      <div class="kpi-label">Omzet Bersih (${profitPeriodMode === 'daily' ? 'Harian' : profitPeriodMode === 'weekly' ? 'Mingguan' : 'Bulanan'})</div>
+      <div class="kpi-val">${rp(activePeriod.rev)}</div>
+      <div class="kpi-note">${formatGrowthBadge(activePeriod.rev, prevPeriod ? prevPeriod.rev : null, compareLabel, false)}</div>
+    </div>
+    <div class="kpi ${!isOwner ? '' : (activePeriod.netProfit >= 0 ? 'green' : 'red')}">
+      <div class="kpi-label">Keuntungan Bersih (${activePeriod.fullLabel})</div>
+      <div class="kpi-val">${isOwner ? rp(activePeriod.netProfit) : '🔒 ••••••'}</div>
+      <div class="kpi-note">${formatGrowthBadge(activePeriod.netProfit, prevPeriod ? prevPeriod.netProfit : null, compareLabel, !isOwner)}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Net Profit Margin</div>
+      <div class="kpi-val">${isOwner ? activeMarginPct.toFixed(1) + '%' : '🔒 •••'}</div>
+      <div class="kpi-note">${isOwner ? (prevMarginPct !== null ? `Periode lalu: ${prevMarginPct.toFixed(1)}%` : 'Rasio laba bersih / omzet') : 'Khusus Owner'}</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-label">Volume & Rata-Rata Harian</div>
+      <div class="kpi-val">${activePeriod.totalCups.toLocaleString('id-ID')} item</div>
+      <div class="kpi-note">Omzet ${rp(avgDailyRev)}/hr ${isOwner ? `• Laba ${rp(avgDailyNet)}/hr` : ''}</div>
+    </div>
+  `;
+
+  // Update Chart & Table Titles
+  const modeTitleMap = {
+    daily: 'Harian',
+    weekly: 'Mingguan',
+    monthly: 'Bulanan'
+  };
+  document.getElementById('profitChartTitle').textContent =
+    `Grafik Perbandingan Omzet vs Laba Bersih (${modeTitleMap[profitPeriodMode]})`;
+  document.getElementById('profitChartSub').textContent =
+    `Menampilkan ${Math.min(displayBuckets.length, 12)} periode ${modeTitleMap[profitPeriodMode].toLowerCase()} terakhir • Batang Oranye = Omzet Bersih, Hijau = Laba Bersih`;
+
+  // Render Period-over-Period Comparison Strip
+  const compSummaryEl = document.getElementById('profitComparisonSummary');
+  if (compSummaryEl) {
+    if (!buckets.length) {
+      compSummaryEl.innerHTML = '';
+    } else {
+      const revDiff = prevPeriod ? (activePeriod.rev - prevPeriod.rev) : 0;
+      const netDiff = prevPeriod ? (activePeriod.netProfit - prevPeriod.netProfit) : 0;
+      compSummaryEl.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px;">
+          <div>
+            <div style="color:var(--muted);font-size:11px;font-weight:700;">PERIODE AKTIF DIPILIH</div>
+            <strong>${activePeriod.fullLabel}</strong> (${activePeriod.daysCount} hari • ${activePeriod.totalCups} item)
+          </div>
+          <div>
+            <div style="color:var(--muted);font-size:11px;font-weight:700;">PERBANDINGAN OMZET BERSIH</div>
+            <strong>${rp(activePeriod.rev)}</strong> ${prevPeriod ? `vs ${rp(prevPeriod.rev)} (<span style="color:${revDiff >= 0 ? 'var(--green)' : 'var(--red)'};font-weight:700;">${revDiff >= 0 ? '+' : ''}${rp(revDiff)}</span>)` : ''}
+          </div>
+          <div>
+            <div style="color:var(--muted);font-size:11px;font-weight:700;">PERBANDINGAN LABA BERSIH</div>
+            <strong>${isOwner ? rp(activePeriod.netProfit) : '🔒 ••••••'}</strong> ${isOwner && prevPeriod ? `vs ${rp(prevPeriod.netProfit)} (<span style="color:${netDiff >= 0 ? 'var(--green)' : 'var(--red)'};font-weight:700;">${netDiff >= 0 ? '+' : ''}${rp(netDiff)}</span>)` : ''}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  // Render Dual-Bar SVG Comparison Chart (Omzet Bersih vs Keuntungan Bersih)
+  const chartBox = document.getElementById('profitChartBox');
+  const recent = displayBuckets.slice(-10);
+  if (!recent.length) {
+    chartBox.innerHTML = '<p style="color:var(--muted);font-size:13px;">Belum ada data penjualan pada periode ini.</p>';
+  } else {
+    const maxVal = Math.max(
+      ...recent.map(x => Math.max(x.rev, isOwner ? x.netProfit : 0, 100000)),
+      200000
+    );
+    const groupW = 82;
+    const w = Math.max(460, recent.length * groupW + 32);
+    const h = 235;
+    const padL = 20, padB = 42, padT = 30;
+    const plotH = h - padB - padT;
+    const barW = 24;
+
+    const barsSvg = recent.map((d, i) => {
+      const gx = padL + i * groupW + 10;
+      const revH = Math.max(2, (Math.max(0, d.rev) / maxVal) * plotH);
+      const revY = padT + (plotH - revH);
+
+      const netVal = isOwner ? Math.max(0, d.netProfit) : 0;
+      const netH = isOwner ? Math.max(2, (netVal / maxVal) * plotH) : 0;
+      const netY = padT + (plotH - netH);
+      const netFill = d.netProfit >= 0 ? '#1e7e4f' : '#c0392b';
+
+      const fmtShort = (v) => v >= 1000000 ? (v / 1000000).toFixed(1) + 'jt' : Math.round(v / 1000) + 'k';
+
+      return `
+        <!-- Omzet Bersih Bar -->
+        <rect x="${gx}" y="${revY}" width="${barW}" height="${revH}" rx="4" fill="#c87d32" />
+        <text x="${gx + barW / 2}" y="${revY - 5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8a4f17">${fmtShort(d.rev)}</text>
+        <!-- Laba Bersih Bar -->
+        ${isOwner ? `
+          <rect x="${gx + barW + 4}" y="${netY}" width="${barW}" height="${netH}" rx="4" fill="${netFill}" />
+          <text x="${gx + barW + 4 + barW / 2}" y="${netY - 5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${netFill}">${fmtShort(d.netProfit)}</text>
+        ` : ''}
+        <text x="${gx + barW + 2}" y="${h - 14}" text-anchor="middle" font-size="10" font-weight="600" fill="#5c4d43">${d.shortLabel}</text>
+      `;
+    }).join('');
+
+    chartBox.innerHTML = `
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;">
+        <span><strong style="color:#c87d32;">■</strong> Omzet Bersih</span>
+        <span><strong style="color:#1e7e4f;">■</strong> Keuntungan Bersih ${!isOwner ? '(🔒 Mode Owner)' : ''}</span>
+      </div>
+      <svg width="100%" viewBox="0 0 ${w} ${h}" style="max-height:245px;">
+        <line x1="10" y1="${padT + plotH}" x2="${w - 10}" y2="${padT + plotH}" stroke="#d9cfc3" stroke-width="1.2" />
+        ${barsSvg}
+      </svg>
+    `;
+  }
+
+  // Render Dynamic History Table (Daily vs Weekly vs Monthly)
+  const thead = document.getElementById('profitHistoryHead');
+  const tbody = document.getElementById('profitHistoryBody');
+  document.getElementById('profitHistoryTitle').textContent =
+    `Tabel Rekap Penjualan ${modeTitleMap[profitPeriodMode]}`;
+
+  if (profitPeriodMode === 'daily') {
+    document.getElementById('profitHistorySub').textContent =
+      'Klik 📊 untuk rincian menu & HPP, ✎ untuk edit, atau ✕ untuk hapus';
+    thead.innerHTML = `
+      <tr>
+        <th>Tanggal</th>
+        <th>Sumber & Pencatat</th>
+        <th class="num">Total Item</th>
+        <th class="num">Diskon/Member</th>
+        <th class="num">Omzet Bersih</th>
+        <th class="num">Total HPP</th>
+        <th class="num">OpEx + Kas</th>
+        <th class="num">Keuntungan Bersih</th>
+        <th class="num">Margin</th>
+        <th>Aksi</th>
+      </tr>
+    `;
+    tbody.innerHTML = [...displayBuckets].reverse().map(b => {
+      const p = b.rawEntry;
+      const mPct = b.rev > 0 ? (b.netProfit / b.rev) * 100 : 0;
+      return `
+        <tr>
+          <td><strong>${p.date}</strong></td>
+          <td>${p.recordedBy || '-'}</td>
+          <td class="num">${p.totalCups} item</td>
+          <td class="num" style="color:var(--red);">${(p.discountTotal || 0) > 0 ? '-' + rp(p.discountTotal) : 'Rp 0'}</td>
+          <td class="num"><strong>${rp(p.rev)}</strong></td>
+          <td class="num">${isOwner ? rp(p.hpp) : '••••••'}</td>
+          <td class="num">${isOwner ? rp(b.opexAndPetty) : rp(p.petty || 0)}</td>
+          <td class="num" style="font-weight:700;color:${!isOwner ? 'var(--muted)' : (p.netProfit >= 0 ? 'var(--green)' : 'var(--red)')};">
+            ${isOwner ? rp(p.netProfit) : '🔒 ••••••'}
+          </td>
+          <td class="num">
+            ${isOwner ? `<span class="badge ${mPct >= 25 ? 'badge-green' : (mPct >= 0 ? 'badge-amber' : 'badge-red')}">${mPct.toFixed(1)}%</span>` : '•••'}
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-light btn-sm" onclick="openDayProfitBreakdown('${p.date}')" title="Rincian Menu & HPP">📊</button>
+            <button class="btn btn-light btn-sm" onclick="editProfitEntry('${p.date}')" title="Edit">✎</button>
+            <button class="btn btn-red btn-sm" onclick="deleteProfitEntry('${p.date}')" title="Hapus Riwayat">✕</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted);">Belum ada data penjualan harian.</td></tr>';
+  } else {
+    document.getElementById('profitHistorySub').textContent =
+      `Rekap akumulasi per ${profitPeriodMode === 'weekly' ? 'minggu' : 'bulan'} — klik 🔍 untuk melihat rincian harian di periode tersebut`;
+    thead.innerHTML = `
+      <tr>
+        <th>Periode ${modeTitleMap[profitPeriodMode]}</th>
+        <th class="num">Hari Aktif</th>
+        <th class="num">Total Item</th>
+        <th class="num">Diskon/Member</th>
+        <th class="num">Omzet Bersih</th>
+        <th class="num">Total HPP</th>
+        <th class="num">OpEx + Kas</th>
+        <th class="num">Keuntungan Bersih</th>
+        <th class="num">Margin</th>
+        <th>Aksi</th>
+      </tr>
+    `;
+    tbody.innerHTML = [...displayBuckets].reverse().map(b => {
+      const mPct = b.rev > 0 ? (b.netProfit / b.rev) * 100 : 0;
+      return `
+        <tr>
+          <td><strong>${b.fullLabel}</strong></td>
+          <td class="num">${b.daysCount} hari</td>
+          <td class="num">${b.totalCups.toLocaleString('id-ID')} item</td>
+          <td class="num" style="color:var(--red);">${b.discountTotal > 0 ? '-' + rp(b.discountTotal) : 'Rp 0'}</td>
+          <td class="num"><strong>${rp(b.rev)}</strong></td>
+          <td class="num">${isOwner ? rp(b.hpp) : '••••••'}</td>
+          <td class="num">${isOwner ? rp(b.opexAndPetty) : '••••••'}</td>
+          <td class="num" style="font-weight:700;color:${!isOwner ? 'var(--muted)' : (b.netProfit >= 0 ? 'var(--green)' : 'var(--red)')};">
+            ${isOwner ? rp(b.netProfit) : '🔒 ••••••'}
+          </td>
+          <td class="num">
+            ${isOwner ? `<span class="badge ${mPct >= 25 ? 'badge-green' : (mPct >= 0 ? 'badge-amber' : 'badge-red')}">${mPct.toFixed(1)}%</span>` : '•••'}
+          </td>
+          <td>
+            <button class="btn btn-light btn-sm" onclick="drillDownBucketToDaily('${profitPeriodMode}', '${b.key}')">🔍 Detail Harian</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted);">Belum ada data rekap pada periode ini.</td></tr>';
+  }
+}
+
+function recalculateAllHistoryFromTab2() {
+  if (!isOwnerRole()) return showToast('Hanya Owner yang dapat menyinkronkan ulang HPP riwayat');
+  if (!state.profits.length) return showToast('Belum ada data riwayat harian');
+
+  state.profits.forEach(p => {
+    const cups = p.cups || {};
+    let totalItems = 0;
+    let newHpp = 0;
+    Object.entries(cups).forEach(([mid, rawQty]) => {
+      const qty = Math.max(0, Number(rawQty) || 0);
+      if (qty <= 0) return;
+      const m = state.menus.find(x => x.id === mid);
+      if (!m) return;
+      totalItems += qty;
+      newHpp += qty * getMenuHpp(m);
+    });
+    if (totalItems > 0) {
+      p.totalCups = totalItems;
+      p.hpp = Math.round(newHpp);
+      const opex = p.opexDaily || Math.round(4075000 / (p.workDays || 26));
+      p.netProfit = Math.round((p.rev || 0) - p.hpp - opex - (p.petty || 0));
+    }
+  });
+
+  syncModule('profits');
+  renderProfitDashboard();
+  renderHpp();
+  showToast('✔ Seluruh riwayat Tab 1 diperbarui mengikuti tarif HPP Tab 2!');
+}
+
+function openDayProfitBreakdown(date) {
+  const p = state.profits.find(x => x.date === date);
+  if (!p) return;
+  const isOwner = isOwnerRole();
+  const ch = p.channel || 'offline';
+  const lines = [];
+
+  Object.entries(p.cups || {}).forEach(([mid, rawQty]) => {
+    const qty = Math.max(0, Number(rawQty) || 0);
+    if (qty <= 0) return;
+    const m = state.menus.find(x => x.id === mid);
+    const name = m ? m.name : mid;
+    const uPrice = m ? getEffectiveMenuUnitPrice(m, ch) : 0;
+    const uHpp = m ? getMenuHpp(m) : 0;
+    const r = qty * uPrice;
+    const h = qty * uHpp;
+    lines.push(`${qty}x ${name}\n   Omzet: ${rp(r)}${isOwner ? ` | HPP: ${rp(h)} | Laba: +${rp(r - h)}` : ''}`);
+  });
+
+  const txt = `================================
+RINCIAN HPP & LABA PER MENU
+Tanggal : ${p.date}
+Tier    : ${getChannelLabel(ch)}
+Pencatat: ${p.recordedBy || '-'}
+--------------------------------
+${lines.length ? lines.join('\n') : '(Tidak ada rincian item per menu)'}
+--------------------------------
+Total Item   : ${p.totalCups} porsi/cup
+Diskon/Promo : -${rp(p.discountTotal || 0)}
+Omzet Bersih : ${rp(p.rev)}
+${isOwner ? `Total HPP    : ${rp(p.hpp)}\nOpEx + Kas   : ${rp((p.opexDaily || 0) + (p.petty || 0))}\nLaba Bersih  : ${rp(p.netProfit)}` : ''}
+================================`;
+
+  lastReceiptText = txt;
+  lastReceiptWaPhone = state.storeProfile.ownerWhatsapp || '';
+  document.getElementById('receiptModalTitle').textContent = '📊 Rincian Menu & HPP — ' + p.date;
+  document.getElementById('receiptPaperContent').textContent = txt;
+  openModal('receiptModal');
+}
+
+function exportProfitCSV() {
+  if (!isOwnerRole()) return showToast('Ekspor laporan keuangan khusus Owner');
+  const buckets = buildAggregatedProfitBuckets(profitPeriodMode);
+  const rows = [['Periode', 'Hari_Aktif', 'Total_Item', 'Diskon_Member_Rp', 'Omzet_Bersih_Rp', 'Total_HPP_Rp', 'OpEx_dan_Kas_Rp', 'Keuntungan_Bersih_Rp', 'Net_Margin_Pct']];
+  buckets.forEach(b => {
+    const mPct = b.rev > 0 ? ((b.netProfit / b.rev) * 100).toFixed(1) : '0.0';
+    rows.push([`"${b.fullLabel}"`, b.daysCount, b.totalCups, b.discountTotal, b.rev, b.hpp, b.opexAndPetty, b.netProfit, mPct]);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `rekap_${profitPeriodMode}_setara_coffee_${getLocalTodayISO()}.csv`;
+  a.click();
+  showToast(`⬇ CSV rekap ${profitPeriodMode} berhasil diunduh!`);
+}
+
 // =========================================================
 // 12. TAB 2: HPP, HARGA MEMBER & PERFORMA MENU (SYNCED WITH TAB 1)
 // =========================================================
@@ -4721,7 +5323,7 @@ function closeDailyStockBook() {
     item.start = item.end;
     item.inQty = 0;
   });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalTodayISO();
   state.stockLogs.unshift({ date: today, usedCost: Math.round(usedCost), endAsset: Math.round(endAsset) });
   syncModule('stock');
   renderStock();
@@ -4868,7 +5470,7 @@ function exportBackup() {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'backup_setara_coffee_os_' + new Date().toISOString().slice(0, 10) + '.json';
+  a.download = 'backup_setara_coffee_os_' + getLocalTodayISO() + '.json';
   a.click();
   showToast('File backup JSON berhasil diunduh');
 }
@@ -4908,7 +5510,7 @@ if ('serviceWorker' in navigator) {
 }
 
 function initAll() {
-  document.getElementById('pDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('pDate').value = getLocalTodayISO();
   document.getElementById('pinDefaultHint').style.display = state.storeProfile.pinCustomized ? 'none' : 'block';
   renderLoginAccountChips();
   if (!state.storeProfile.pinEnabled) {
