@@ -2,18 +2,20 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<meta name="theme-color" content="#3b2314" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#2c180c" />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Kopi Setara OS" />
 <link rel="manifest" href="manifest.json" />
-<title>Kopi Setara OS — POS Diskon & Member • Manajemen Akun • Ekspor Excel • Cloud Sync</title>
+<title>Setara Coffee OS — Daftar Menu Lengkap, POS, Stok & Keuangan</title>
 <style>
   :root {
-    --bg: #f6f3ee;
+    --bg: #f5f1eb;
     --surface: #ffffff;
-    --surface-alt: #fbf9f6;
+    --surface-alt: #faf7f2;
+    --surface-container: #efe9e0;
     --primary: #3b2314;
     --primary-light: #5c3821;
     --accent: #c87d32;
@@ -31,62 +33,75 @@
     --text: #1f1a17;
     --muted: #6b5e55;
     --border: #e5ddd3;
-    --radius: 12px;
+    --radius: 16px;
     --shadow: 0 2px 10px rgba(59, 35, 20, 0.06);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    overscroll-behavior-y: contain;
+    touch-action: manipulation;
+  }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
-    padding-bottom: 48px;
+    padding-bottom: calc(88px + var(--safe-bottom));
   }
 
-  /* LOGIN / PIN LOCK OVERLAY */
+  /* ANDROID PIN LOCK SCREEN */
   .pin-overlay {
     position: fixed;
     inset: 0;
-    background: linear-gradient(145deg, #241309 0%, #3b2314 55%, #54321c 100%);
+    background: linear-gradient(160deg, #211108 0%, #3b2314 55%, #54321c 100%);
     z-index: 999;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
     overflow-y: auto;
   }
   .pin-overlay.hidden { display: none; }
   .pin-box {
     background: #ffffff;
-    border-radius: 18px;
-    max-width: 400px;
+    border-radius: 24px;
+    max-width: 390px;
     width: 100%;
-    padding: 22px 20px;
+    padding: 24px 20px;
     text-align: center;
-    box-shadow: 0 18px 44px rgba(0,0,0,0.38);
+    box-shadow: 0 20px 48px rgba(0,0,0,0.42);
   }
   .pin-logo {
-    width: 50px; height: 50px; border-radius: 14px;
+    width: 54px; height: 54px; border-radius: 16px;
     background: var(--accent); color: #fff;
-    font-weight: 800; font-size: 21px;
+    font-weight: 800; font-size: 22px;
     display: inline-flex; align-items: center; justify-content: center;
     margin-bottom: 8px;
+    box-shadow: 0 4px 12px rgba(200, 125, 50, 0.35);
   }
-  .pin-box h2 { font-size: 19px; color: var(--primary); margin-bottom: 2px; }
-  .pin-box p.sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .pin-box h2 { font-size: 20px; color: var(--primary); margin-bottom: 2px; }
+  .pin-box p.sub { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
   .account-chips {
     display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
   .acc-chip {
     border: 1px solid var(--border);
     background: var(--surface-alt);
     color: var(--primary);
-    padding: 4px 10px;
+    padding: 6px 12px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    min-height: 34px;
   }
   .acc-chip.selected {
     background: var(--accent-soft);
@@ -94,7 +109,7 @@
     color: var(--primary);
   }
   .pin-dots {
-    display: flex; justify-content: center; gap: 12px;
+    display: flex; justify-content: center; gap: 14px;
     margin: 12px 0 6px;
   }
   .pin-dot {
@@ -103,34 +118,34 @@
     background: transparent;
     transition: all 0.12s ease;
   }
-  .pin-dot.filled { background: var(--accent); border-color: var(--accent); transform: scale(1.1); }
+  .pin-dot.filled { background: var(--accent); border-color: var(--accent); transform: scale(1.12); }
   .pin-error {
     min-height: 18px; font-size: 12px; font-weight: 700;
     color: var(--red); margin-bottom: 8px;
   }
   .pin-keypad {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
-    max-width: 280px; margin: 0 auto 12px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    max-width: 285px; margin: 0 auto 14px;
   }
   .pin-key {
     background: var(--surface-alt);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 13px 0;
-    font-size: 18px;
+    border-radius: 16px;
+    height: 54px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--primary);
     cursor: pointer;
     user-select: none;
     transition: background 0.1s ease, transform 0.08s ease;
   }
-  .pin-key:active { background: var(--accent-soft); transform: scale(0.96); }
+  .pin-key:active { background: var(--accent-soft); transform: scale(0.95); }
   .pin-key.action { font-size: 13px; background: #efeae2; }
   .pin-key.enter { background: var(--green); color: #fff; border-color: var(--green); font-size: 14px; }
   .pin-hint {
     font-size: 11px; color: var(--muted);
     background: var(--amber-soft); border: 1px solid #f5dfb8;
-    padding: 7px 10px; border-radius: 8px;
+    padding: 8px 10px; border-radius: 10px;
   }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
@@ -139,93 +154,119 @@
   }
   .shake { animation: shake 0.28s ease; }
 
+  /* ANDROID MATERIAL YOU TOP APP BAR */
   header {
     background: linear-gradient(135deg, #2c180c 0%, #4a2c18 100%);
     color: #fff;
-    padding: 14px 20px;
+    padding: calc(10px + var(--safe-top)) 14px 10px;
     position: sticky;
     top: 0;
     z-index: 50;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.16);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
   }
   .header-top {
     max-width: 1260px;
     margin: 0 auto;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .brand-badge {
-    width: 38px; height: 38px; border-radius: 10px;
+    width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
     background: var(--accent); color: #fff;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 18px;
+    font-weight: 800; font-size: 17px;
   }
-  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.2px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-  .brand p { font-size: 11.5px; color: #e2d3c5; }
+  .brand-info { min-width: 0; }
+  .brand h1 {
+    font-size: 16px; font-weight: 700; letter-spacing: 0.1px;
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand-sub-row {
+    display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap;
+  }
   .sync-pill, .role-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 3px 10px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 9px; border-radius: 999px;
     font-size: 11px; font-weight: 700;
     background: rgba(255,255,255,0.14); color: #fff;
     cursor: pointer; border: 1px solid rgba(255,255,255,0.22);
   }
-  .role-pill.owner { background: rgba(30, 126, 79, 0.35); border-color: #2ecc71; }
-  .role-pill.kasir { background: rgba(200, 125, 50, 0.35); border-color: #f39c12; }
-  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; }
+  .role-pill.owner { background: rgba(30, 126, 79, 0.42); border-color: #2ecc71; }
+  .role-pill.kasir { background: rgba(200, 125, 50, 0.42); border-color: #f39c12; }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #9ca3af; }
   .sync-pill.online .sync-dot { background: #2ecc71; box-shadow: 0 0 6px #2ecc71; }
   .sync-pill.syncing .sync-dot { background: #f1c40f; }
   .sync-pill.offline .sync-dot { background: #e67e22; }
   .sync-pill.error .sync-dot { background: #e74c3c; }
 
-  .header-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .header-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .android-icon-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; font-size: 17px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .android-icon-btn:active { background: rgba(255,255,255,0.26); transform: scale(0.95); }
+
+  /* Desktop/Tablet wide actions */
+  .desktop-header-btns { display: none; gap: 6px; align-items: center; }
+  @media (min-width: 960px) {
+    .desktop-header-btns { display: flex; }
+    body { padding-bottom: 36px; }
+  }
+
   .btn {
     border: 1px solid transparent;
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 12.5px;
+    border-radius: 10px;
+    padding: 9px 14px;
+    min-height: 40px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    transition: all 0.15s ease;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.14s ease;
   }
-  .btn:active { transform: scale(0.98); }
+  .btn:active { transform: scale(0.97); }
   .btn-primary { background: var(--accent); color: #fff; }
   .btn-primary:hover { background: #b36b24; }
   .btn-dark { background: var(--primary); color: #fff; }
   .btn-dark:hover { background: var(--primary-light); }
   .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.24); }
-  .btn-outline:hover { background: rgba(255,255,255,0.22); }
   .btn-light { background: var(--surface); color: var(--text); border-color: var(--border); }
-  .btn-light:hover { background: var(--surface-alt); }
+  .btn-light:active { background: var(--surface-container); }
   .btn-green { background: var(--green); color: #fff; }
   .btn-wa { background: #1ea851; color: #fff; }
-  .btn-wa:hover { background: #178c42; }
   .btn-red { background: var(--red-soft); color: var(--red); border-color: #f5c6cb; }
-  .btn-sm { padding: 5px 9px; font-size: 12px; }
+  .btn-sm { padding: 6px 10px; min-height: 34px; font-size: 12px; border-radius: 8px; }
 
   .owner-only.locked-hide { display: none !important; }
 
+  /* Top Tabs hidden on mobile Android (replaced by Bottom Navigation Bar), shown on wide desktop */
   nav.tabs {
+    display: none;
     max-width: 1260px;
-    margin: 12px auto 0;
-    display: flex;
+    margin: 10px auto 0;
     gap: 6px;
     overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
+    padding-bottom: 2px;
   }
-  nav.tabs::-webkit-scrollbar { display: none; }
+  @media (min-width: 960px) {
+    nav.tabs { display: flex; }
+  }
   .tab-btn {
     background: rgba(255,255,255,0.1);
     color: #eaded3;
     border: none;
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 8px 13px;
     font-size: 12.5px;
     font-weight: 600;
@@ -239,13 +280,97 @@
   }
   .tab-btn.tab-locked { opacity: 0.65; }
 
-  main { max-width: 1260px; margin: 18px auto; padding: 0 16px; }
+  /* ANDROID MATERIAL 3 BOTTOM NAVIGATION BAR */
+  .android-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + var(--safe-bottom));
+    z-index: 60;
+    box-shadow: 0 -3px 14px rgba(59, 35, 20, 0.08);
+  }
+  @media (min-width: 960px) {
+    .android-bottom-nav { display: none; }
+  }
+  .android-nav-item {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .android-nav-pill {
+    width: 54px;
+    height: 30px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+  .android-nav-item.active {
+    color: var(--primary);
+    font-weight: 800;
+  }
+  .android-nav-item.active .android-nav-pill {
+    background: var(--accent-soft);
+    color: var(--primary);
+  }
+  .android-nav-item svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ANDROID FLOATING POS CHECKOUT PILL */
+  .android-floating-cart {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: calc(72px + var(--safe-bottom));
+    background: linear-gradient(135deg, #1e7e4f 0%, #16653e 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 11px 16px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(30, 126, 79, 0.35);
+    z-index: 55;
+    cursor: pointer;
+  }
+  .android-floating-cart.visible { display: flex; }
+  @media (min-width: 881px) {
+    .android-floating-cart { display: none !important; }
+  }
+
+  main { max-width: 1260px; margin: 14px auto; padding: 0 12px; }
   .panel { display: none; }
   .panel.active { display: block; }
 
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
-  .pos-layout { display: grid; grid-template-columns: 1.4fr 1.05fr; gap: 16px; margin-bottom: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 768px) {
+    .grid-4 { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .pos-layout { display: grid; grid-template-columns: 1.4fr 1.05fr; gap: 14px; margin-bottom: 16px; }
   @media (max-width: 880px) {
     .pos-layout { grid-template-columns: 1fr; }
   }
@@ -254,48 +379,54 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
+    padding: 14px;
     box-shadow: var(--shadow);
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   .card-header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 12px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--border);
   }
-  .card-title { font-size: 16px; font-weight: 700; color: var(--primary); }
-  .card-sub { font-size: 12px; color: var(--muted); }
+  .card-title { font-size: 15.5px; font-weight: 700; color: var(--primary); }
+  .card-sub { font-size: 11.5px; color: var(--muted); }
 
   .kpi {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 16px;
+    border-radius: 14px;
+    padding: 12px 13px;
     box-shadow: var(--shadow);
   }
-  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
-  .kpi-val { font-size: 22px; font-weight: 800; color: var(--primary); margin: 4px 0; }
-  .kpi-note { font-size: 12px; color: var(--muted); }
+  .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+  .kpi-val { font-size: 18px; font-weight: 800; color: var(--primary); margin: 3px 0; }
+  @media (min-width: 600px) {
+    .kpi-val { font-size: 21px; }
+  }
+  .kpi-note { font-size: 11px; color: var(--muted); }
   .kpi.green .kpi-val { color: var(--green); }
   .kpi.red .kpi-val { color: var(--red); }
   .kpi.accent .kpi-val { color: var(--accent); }
 
-  /* POS Tap Grid */
+  /* POS Tap Grid - 2 columns on Android phone for big thumb targets */
   .pos-menu-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  @media (min-width: 640px) {
+    .pos-menu-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
   }
   .pos-tile {
     background: var(--surface-alt);
     border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
+    border-radius: 14px;
+    padding: 11px;
     text-align: left;
     cursor: pointer;
     transition: all 0.12s ease;
@@ -306,47 +437,48 @@
   }
   .pos-tile:hover { border-color: var(--accent); background: #fff9f2; }
   .pos-tile.member-mode { border-color: #c4b5fd; background: #faf5ff; }
-  .pos-tile:active { transform: scale(0.97); }
-  .pos-tile-title { font-size: 13.5px; font-weight: 700; color: var(--primary); line-height: 1.3; margin-top: 3px; }
+  .pos-tile:active { transform: scale(0.96); background: var(--accent-soft); }
+  .pos-tile-title { font-size: 13px; font-weight: 700; color: var(--primary); line-height: 1.3; margin-top: 3px; }
   .pos-tile-price { font-size: 14px; font-weight: 800; color: var(--accent); margin-top: 6px; }
   .pos-tile.member-mode .pos-tile-price { color: var(--purple); }
-  .pos-tile-strike { font-size: 11px; color: var(--muted); text-decoration: line-through; margin-left: 5px; font-weight: 500; }
+  .pos-tile-strike { font-size: 11px; color: var(--muted); text-decoration: line-through; margin-left: 4px; font-weight: 500; }
   .pos-tile-tag { font-size: 10.5px; color: var(--muted); }
 
   .cart-item {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13px;
+    padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 13px;
   }
-  .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
+  .qty-ctrl { display: inline-flex; align-items: center; gap: 8px; }
   .qty-btn {
-    width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
-    background: var(--surface-alt); font-weight: 800; cursor: pointer;
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-alt); font-weight: 800; font-size: 15px; cursor: pointer;
   }
 
   .discount-box {
     background: #fdf8f2;
     border: 1px dashed #d8b894;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 10px 12px;
     margin-bottom: 10px;
   }
 
-  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 10px; }
   label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
   input[type="text"], input[type="number"], input[type="date"], input[type="tel"], select, textarea {
     width: 100%;
-    padding: 8px 10px;
+    padding: 9px 11px;
+    min-height: 40px;
     border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 13px;
+    border-radius: 10px;
+    font-size: 13.5px;
     color: var(--text);
     background: #fff;
   }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
 
-  .table-wrap { overflow-x: auto; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th, td { padding: 10px 9px; text-align: left; border-bottom: 1px solid var(--border); }
   th { background: var(--surface-alt); font-weight: 700; color: var(--primary); white-space: nowrap; }
   tr:hover td { background: #fcfaf7; }
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -362,12 +494,12 @@
   .badge-purple { background: var(--purple-soft); color: var(--purple); }
 
   /* Kanban */
-  .kanban-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .kanban-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
   .kanban-col {
     background: #efeae2;
     border-radius: var(--radius);
     padding: 12px;
-    min-height: 360px;
+    min-height: 280px;
   }
   .kanban-col-head {
     display: flex; justify-content: space-between; align-items: center;
@@ -375,7 +507,7 @@
     margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid rgba(59,35,20,0.12);
   }
   .k-card {
-    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
     padding: 11px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
   }
   .k-card h4 { font-size: 13px; font-weight: 700; margin: 6px 0 4px; color: var(--text); }
@@ -383,7 +515,7 @@
   .k-actions { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
 
   /* SOP Cards */
-  .sop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .sop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
   .sop-card {
     border: 1px solid var(--border); border-radius: var(--radius);
     padding: 14px; background: var(--surface-alt);
@@ -392,11 +524,12 @@
   .sop-card li { margin-bottom: 3px; }
   .check-item {
     display: flex; align-items: center; gap: 10px;
-    padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer;
+    padding: 11px 10px; border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer;
   }
+  .check-item input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; }
   .check-item.done span { text-decoration: line-through; color: var(--muted); }
 
-  /* Modal */
+  /* ANDROID BOTTOM SHEET & DIALOG MODALS */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(25, 15, 8, 0.55);
     display: none; align-items: center; justify-content: center;
@@ -404,19 +537,89 @@
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    background: #fff; border-radius: 14px; max-width: 620px; width: 100%;
-    max-height: 90vh; overflow-y: auto; padding: 20px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    background: #fff; border-radius: 20px; max-width: 620px; width: 100%;
+    max-height: 88vh; overflow-y: auto; padding: 18px 20px calc(20px + var(--safe-bottom));
+    box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+  }
+  .sheet-handle {
+    display: none;
+    width: 38px; height: 4px; border-radius: 999px;
+    background: #d5ccc2; margin: 0 auto 12px;
+  }
+  @media (max-width: 640px) {
+    .modal-backdrop {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .modal {
+      border-radius: 24px 24px 0 0;
+      max-height: 90vh;
+      animation: slideUpSheet 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .sheet-handle { display: block; }
+  }
+  @keyframes slideUpSheet {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
   }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  .toast {
-    position: fixed; bottom: 18px; right: 18px; background: var(--primary); color: #fff;
-    padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.2); z-index: 1100; display: none;
+
+  /* Android App Launcher Grid inside More Bottom Sheet */
+  .app-launcher-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 10px 0 14px;
   }
-  .pill-group { display: inline-flex; background: #ede6dc; padding: 3px; border-radius: 8px; gap: 3px; }
+  .launcher-tile {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+    min-height: 82px;
+  }
+  .launcher-tile:active { background: var(--accent-soft); transform: scale(0.96); }
+  .launcher-icon {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: var(--accent-soft); color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: calc(78px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    background: #241a14;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    z-index: 1100;
+    display: none;
+    max-width: 92vw;
+    text-align: center;
+  }
+  @media (min-width: 960px) {
+    .toast { bottom: 22px; left: auto; right: 22px; transform: none; }
+  }
+
+  .pill-group { display: inline-flex; background: #ede6dc; padding: 3px; border-radius: 10px; gap: 3px; }
   .pill-btn {
-    border: none; background: transparent; padding: 5px 11px; border-radius: 6px;
+    border: none; background: transparent; padding: 6px 11px; border-radius: 8px;
     font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
   }
   .pill-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
@@ -424,7 +627,7 @@
   .stock-preview-box {
     background: var(--blue-soft);
     border: 1px solid #bfdbfe;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 10px 12px;
     margin-bottom: 12px;
     font-size: 12px;
@@ -435,7 +638,7 @@
     background: #fffdf9;
     border: 1px dashed #9c8c7e;
     padding: 14px;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 12.5px;
     line-height: 1.55;
     white-space: pre-wrap;
@@ -454,7 +657,7 @@
 <div class="pin-overlay" id="pinLockScreen">
   <div class="pin-box" id="pinBoxCard">
     <div class="pin-logo">KS</div>
-    <h2 id="loginStoreTitle">Kopi Setara OS</h2>
+    <h2 id="loginStoreTitle">Setara Coffee OS</h2>
     <p class="sub">Pilih akun atau langsung ketik PIN Anda</p>
 
     <div class="account-chips" id="loginAccountChips"></div>
@@ -488,36 +691,41 @@
   </div>
 </div>
 
+<!-- ANDROID MATERIAL TOP APP BAR -->
 <header>
   <div class="header-top">
     <div class="brand">
       <div class="brand-badge">KS</div>
-      <div>
-        <h1>
-          <span id="headerStoreName">Kopi Setara OS</span>
-          <button type="button" class="role-pill kasir" id="roleBadgeBtn" onclick="lockScreen()" title="Klik untuk ganti akun atau kunci layar">
+      <div class="brand-info">
+        <h1><span id="headerStoreName">Setara Coffee OS</span></h1>
+        <div class="brand-sub-row">
+          <button type="button" class="role-pill kasir" id="roleBadgeBtn" onclick="lockScreen()">
             <span id="roleBadgeText">Akun: Kasir</span>
           </button>
-          <button type="button" class="sync-pill owner-only" id="syncStatusPill" onclick="openCloudModal()" title="Pengaturan sinkronisasi Firebase Firestore">
+          <button type="button" class="sync-pill owner-only" id="syncStatusPill" onclick="openCloudModal()">
             <span class="sync-dot"></span>
-            <span id="syncStatusText">Mode Lokal (Klik Sync)</span>
+            <span id="syncStatusText">Lokal</span>
           </button>
-        </h1>
-        <p>POS Diskon & Harga Member • Struk WA Tutup Kasir • Ekspor Excel (.xlsx) • Manajemen Akun</p>
+        </div>
       </div>
     </div>
+
     <div class="header-actions">
-      <button class="btn btn-outline" onclick="lockScreen()">🔒 Ganti Akun / PIN</button>
-      <button class="btn btn-outline owner-only" onclick="openAccountModal()">👥 Manajemen Akun</button>
-      <button class="btn btn-green owner-only" onclick="exportToExcelXlsx()">📊 Ekspor Excel (.xlsx)</button>
-      <button class="btn btn-primary owner-only" onclick="openCloudModal()">🔥 Cloud Sync</button>
-      <button class="btn btn-outline owner-only" onclick="exportBackup()">⬇ JSON</button>
-      <label class="btn btn-outline owner-only" style="cursor:pointer;">
-        ⬆ Impor
-        <input type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
-      </label>
+      <!-- Desktop full buttons -->
+      <div class="desktop-header-btns">
+        <button class="btn btn-outline btn-sm" onclick="lockScreen()">🔒 Ganti Akun</button>
+        <button class="btn btn-outline btn-sm owner-only" onclick="openAccountModal()">👥 Akun</button>
+        <button class="btn btn-green btn-sm owner-only" onclick="exportToExcelXlsx()">📊 Excel</button>
+        <button class="btn btn-primary btn-sm owner-only" onclick="openCloudModal()">🔥 Cloud</button>
+        <button class="btn btn-outline btn-sm owner-only" onclick="exportBackup()">⬇ JSON</button>
+      </div>
+      <!-- Android native top-right quick icons -->
+      <button type="button" class="android-icon-btn" onclick="lockScreen()" title="Kunci / Ganti Akun">🔒</button>
+      <button type="button" class="android-icon-btn" onclick="openAndroidMoreSheet()" title="Menu Lainnya">⋮</button>
     </div>
   </div>
+
+  <!-- Desktop top tabs (hidden on Android mobile; Bottom Nav is used on Android) -->
   <nav class="tabs" id="navTabs">
     <button class="tab-btn active" data-tab="pos">0. Kasir Cepat (POS)</button>
     <button class="tab-btn" data-tab="profit">1. Keuntungan & Tutup Kasir</button>
@@ -530,26 +738,27 @@
 </header>
 
 <main>
-  <!-- TAB 0: KASIR CEPAT (POS TAP MENU, HARGA MEMBER, DISKON & KEMBALIAN) -->
+  <!-- TAB 0: KASIR CEPAT (POS TAP MENU, KATEGORI, HARGA MEMBER, DISKON & KEMBALIAN) -->
   <section id="tab-pos" class="panel active">
     <div class="pos-layout">
       <div class="card" style="margin-bottom:0;">
         <div class="card-header">
           <div>
-            <div class="card-title">Tap Menu Pesanan Pelanggan</div>
-            <div class="card-sub">Pilih tier harga (Normal / Member / Online) lalu ketuk menu</div>
+            <div class="card-title">Daftar Menu — Setara Coffee</div>
+            <div class="card-sub">Filter kategori atau ketuk kartu menu untuk menambah pesanan</div>
           </div>
           <select id="posChannel" onchange="onPosChannelChange()" style="width:auto;font-weight:700;">
-            <option value="offline">🏷 Harga Toko / Normal</option>
-            <option value="member">⭐ Harga Member (Khusus Member)</option>
-            <option value="online20">🛵 Harga Online (Komisi 20%)</option>
-            <option value="online25">🛵 Harga Online (Komisi 25%)</option>
+            <option value="offline">🏷 Harga Normal</option>
+            <option value="member">⭐ Harga Member</option>
+            <option value="online20">🛵 Online (+20%)</option>
+            <option value="online25">🛵 Online (+25%)</option>
           </select>
         </div>
+        <div id="posCategoryPills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
         <div class="pos-menu-grid" id="posMenuGrid"></div>
       </div>
 
-      <div class="card" style="margin-bottom:0;">
+      <div class="card" id="posCheckoutCard" style="margin-bottom:0;">
         <div class="card-header">
           <div>
             <div class="card-title">Keranjang, Diskon & Pembayaran</div>
@@ -607,8 +816,8 @@
                 <option value="Aplikasi Online">Aplikasi Delivery</option>
               </select>
             </label>
-            <label class="field">Nama Pelanggan / Member
-              <input type="text" id="posCustomerName" placeholder="Opsional (mis. Member Andi)" />
+            <label class="field">Nama Pelanggan / Meja
+              <input type="text" id="posCustomerName" placeholder="Opsional (mis. Meja 2)" />
             </label>
           </div>
 
@@ -675,7 +884,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">Rekap Penjualan Harian & Tutup Kasir</div>
-            <div class="card-sub">Terisi otomatis dari transaksi POS (termasuk potongan diskon & member)</div>
+            <div class="card-sub">Terisi otomatis dari transaksi POS atau input rekap manual</div>
           </div>
           <span class="badge badge-amber" id="editingDateBadge">Hari Ini</span>
         </div>
@@ -699,17 +908,11 @@
           </label>
         </div>
 
-        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Jumlah Cup Terjual per Menu:</div>
+        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Jumlah Terjual per Item Menu:</div>
         <div class="form-row" id="dailyMenuInputs"></div>
 
-        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Produk Tambahan, Diskon Manual & Kas Kecil:</div>
+        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Diskon & Kas Kecil Harian:</div>
         <div class="form-row">
-          <label class="field">Kopi Literan 1L (Jual Rp 65rb)
-            <input type="number" id="pLiteran" min="0" value="0" oninput="calcLiveProfit()" />
-          </label>
-          <label class="field">Snack Konsinyasi (Jual Rp 15rb)
-            <input type="number" id="pSnack" min="0" value="0" oninput="calcLiveProfit()" />
-          </label>
           <label class="field">Total Diskon / Member (Rp)
             <input type="number" id="pDiscountTotal" min="0" step="500" value="0" oninput="calcLiveProfit()" />
           </label>
@@ -755,7 +958,7 @@
       <div class="card-header">
         <div>
           <div class="card-title">Riwayat Penjualan & Keuntungan Per Hari</div>
-          <div class="card-sub">Klik Edit untuk memuat data tanggal tertentu ke formulir</div>
+          <div class="card-sub">Klik Edit untuk memuat data atau ✕ untuk menghapus entri</div>
         </div>
       </div>
       <div class="table-wrap">
@@ -764,7 +967,7 @@
             <tr>
               <th>Tanggal</th>
               <th>Dicatat Oleh</th>
-              <th class="num">Total Cup</th>
+              <th class="num">Total Item</th>
               <th class="num">Diskon/Member</th>
               <th class="num">Omzet Bersih</th>
               <th class="num">Total HPP</th>
@@ -779,27 +982,28 @@
     </div>
   </section>
 
-  <!-- TAB 2: HPP & HARGA JUAL (OWNER ONLY) -->
+  <!-- TAB 2: HPP, HARGA MEMBER & KELOLA MENU (OWNER ONLY) -->
   <section id="tab-hpp" class="panel">
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">Kalkulator HPP, Harga Member & Resep Potong Stok</div>
-          <div class="card-sub">Atur tarif bahan baku, harga khusus member per menu, serta resep pemotongan stok</div>
+          <div class="card-title">Daftar Menu, HPP & Harga Member — Setara Coffee</div>
+          <div class="card-sub">Selaras dengan daftar menu fisik Coffee Series, Non Coffee & Snack Series</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <select id="hppCatFilter" onchange="renderHpp()" style="width:auto;"></select>
           <div class="pill-group">
             <button class="pill-btn active" id="tierBawahBtn" onclick="setTier('bawah')">Tarif Bawah</button>
             <button class="pill-btn" id="tierAtasBtn" onclick="setTier('atas')">Tarif Atas</button>
           </div>
-          <button class="btn btn-light btn-sm" onclick="applyGlobalMemberDiscount(10)">⭐ Set Member -10%</button>
-          <button class="btn btn-light btn-sm" onclick="applyGlobalMemberDiscount(15)">⭐ Set Member -15%</button>
+          <button class="btn btn-light btn-sm" onclick="applyGlobalMemberDiscount(10)">⭐ Member -10%</button>
           <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;">
             <input type="checkbox" id="chkKresek" checked onchange="onHppOptionChange()" /> +Kresek
           </label>
           <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;">
             <input type="checkbox" id="chkGalon" checked onchange="onHppOptionChange()" /> +Galon
           </label>
+          <button class="btn btn-light btn-sm" onclick="resetToSetaraMenu()" title="Kembalikan 19 menu standar Setara Coffee">🔄 Reset Menu Setara</button>
         </div>
       </div>
 
@@ -808,14 +1012,14 @@
           <thead>
             <tr>
               <th>Nama Menu</th>
+              <th>Kategori</th>
               <th class="num">Harga Normal</th>
               <th class="num">Harga Member</th>
-              <th class="num">HPP / Cup</th>
-              <th class="num">Margin Normal</th>
-              <th class="num">Margin Member</th>
-              <th class="num">Online (20%)</th>
-              <th class="num">Online (25%)</th>
-              <th>Resep Stok & Aksi</th>
+              <th class="num">HPP</th>
+              <th class="num">Margin</th>
+              <th class="num">Online 20%</th>
+              <th class="num">Online 25%</th>
+              <th>Resep Stok & Hapus</th>
             </tr>
           </thead>
           <tbody id="hppTableBody"></tbody>
@@ -825,11 +1029,14 @@
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title">+ Tambah Varian Menu Baru</div>
+        <div class="card-title">+ Tambah Menu Baru / Buat Kategori Menu Baru</div>
       </div>
       <div class="form-row">
         <label class="field">Nama Menu Baru
-          <input type="text" id="newMenuName" placeholder="Contoh: Kopi Pandan Latte" />
+          <input type="text" id="newMenuName" placeholder="Contoh: Kopi Susu Klepon" />
+        </label>
+        <label class="field">Kategori Menu
+          <select id="newMenuCat"></select>
         </label>
         <label class="field">Harga Normal (Rp)
           <input type="number" id="newMenuPrice" value="20000" step="500" />
@@ -837,14 +1044,27 @@
         <label class="field">Harga Member (Rp)
           <input type="number" id="newMenuMemberPrice" value="18000" step="500" />
         </label>
-        <label class="field">HPP Tarif Bawah (Rp)
-          <input type="number" id="newMenuHppB" value="6200" step="100" />
+        <label class="field">HPP Bawah (Rp)
+          <input type="number" id="newMenuHppB" value="6500" step="100" />
         </label>
-        <label class="field">HPP Tarif Atas (Rp)
-          <input type="number" id="newMenuHppA" value="7500" step="100" />
+        <label class="field">HPP Atas (Rp)
+          <input type="number" id="newMenuHppA" value="8000" step="100" />
         </label>
       </div>
-      <button class="btn btn-dark" onclick="addMenu()">+ Simpan Menu (Lalu Atur Resep Stoknya)</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+        <label style="font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:5px;">
+          <input type="checkbox" id="newMenuSig" /> Tandai Best Seller (★)
+        </label>
+        <label style="font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:5px;">
+          <input type="checkbox" id="newMenuNoCup" /> Tanpa Biaya Cup/Kresek (Botol/Snack)
+        </label>
+        <button class="btn btn-dark" onclick="addMenu()">+ Simpan Menu Baru</button>
+      </div>
+
+      <div style="padding-top:12px;border-top:1px dashed var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <input type="text" id="customMenuCatInput" placeholder="Nama kategori menu baru (mis. Manual Brew / Mocktail)" style="max-width:300px;" />
+        <button type="button" class="btn btn-primary btn-sm" onclick="addMenuCategory()">+ Tambah Kategori Menu</button>
+      </div>
     </div>
   </section>
 
@@ -904,7 +1124,7 @@
     </div>
   </section>
 
-  <!-- TAB 5: STOK & OPNAME -->
+  <!-- TAB 5: STOK, KATEGORI BARU & BARANG RUSAK / DEFECTA -->
   <section id="tab-stock" class="panel">
     <div class="grid-4" id="stockKpis"></div>
 
@@ -912,7 +1132,7 @@
       <div class="card-header">
         <div>
           <div class="card-title">Kontrol Stok & Stock Opname Harian</div>
-          <div class="card-sub">Stok Akhir otomatis berkurang dari transaksi POS & rekap harian</div>
+          <div class="card-sub">Stok Akhir otomatis berkurang dari POS, rekap harian, dan barang rusak/defecta</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-primary owner-only" onclick="openStockModal()">+ Tambah Barang Baru</button>
@@ -920,20 +1140,17 @@
         </div>
       </div>
 
-      <div class="form-row" style="margin-bottom:12px;">
-        <input type="text" id="stockSearch" placeholder="Cari nama bahan baku / kemasan..." oninput="renderStock()" />
-        <select id="stockCatFilter" onchange="renderStock()">
-          <option value="ALL">Semua Kategori</option>
-          <option value="Biji Kopi">Biji Kopi</option>
-          <option value="Susu & Dairy">Susu & Dairy</option>
-          <option value="Sirup & Bubuk">Sirup & Bubuk</option>
-          <option value="Gula & Es">Gula & Es</option>
-          <option value="Kemasan">Kemasan</option>
-          <option value="Operasional">Operasional</option>
-        </select>
+      <div class="form-row" style="margin-bottom:10px;">
+        <input type="text" id="stockSearch" placeholder="Cari nama bahan baku / snack / kemasan..." oninput="renderStock()" />
+        <select id="stockCatFilter" onchange="renderStock()"></select>
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;">
           <input type="checkbox" id="stockLowOnly" onchange="renderStock()" /> Hanya Stok Menipis
         </label>
+      </div>
+
+      <div class="owner-only" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:8px 10px;background:var(--surface-alt);border-radius:10px;border:1px solid var(--border);">
+        <input type="text" id="customStockCatInput" placeholder="Tambah kategori stok baru (mis. Frozen Food / Saus)" style="max-width:300px;" />
+        <button type="button" class="btn btn-dark btn-sm" onclick="addStockCategory()">+ Kategori Stok Baru</button>
       </div>
 
       <div class="table-wrap">
@@ -948,10 +1165,62 @@
               <th class="num">Stok Akhir</th>
               <th class="num">Terpakai</th>
               <th>Status</th>
-              <th class="owner-only">Aksi</th>
+              <th>Aksi</th>
             </tr>
           </thead>
           <tbody id="stockTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MODUL BARANG RUSAK / DEFECTA TERINTEGRASI STOK -->
+    <div class="card" style="border-color:#f5c6cb;">
+      <div class="card-header">
+        <div>
+          <div class="card-title" style="color:var(--red);">⚠ Pencatatan Barang Rusak / Defecta (Otomatis Potong Stok)</div>
+          <div class="card-sub">Catat bahan tumpah, basi, kemasan penyok, atau snack rusak agar stok dan nilai kerugian tercatat</div>
+        </div>
+        <span class="badge badge-red" id="defectaTotalLossBadge">Total Kerugian: Rp 0</span>
+      </div>
+
+      <div class="form-row">
+        <label class="field">Pilih Barang Stok
+          <select id="defectaStockId"></select>
+        </label>
+        <label class="field">Jumlah Rusak / Defecta
+          <input type="number" id="defectaQty" min="1" step="1" value="1" />
+        </label>
+        <label class="field">Alasan Kerusakan
+          <select id="defectaReason">
+            <option value="Tumpah / Gagal Racik">Tumpah / Gagal Racik</option>
+            <option value="Kedaluwarsa / Basi">Kedaluwarsa / Basi</option>
+            <option value="Kemasan Penyok / Bocor">Kemasan Penyok / Bocor</option>
+            <option value="Salah Produksi Barista">Salah Produksi Barista</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </label>
+        <label class="field">Catatan Tambahan
+          <input type="text" id="defectaNote" placeholder="Opsional (mis. 1 cup jatuh)" />
+        </label>
+      </div>
+      <button type="button" class="btn btn-red" style="font-weight:700;margin-bottom:12px;" onclick="recordDefecta()">
+        ⚠ Catat Defecta & Potong Stok
+      </button>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal & Waktu</th>
+              <th>Nama Barang</th>
+              <th class="num">Jumlah</th>
+              <th class="num">Nilai Kerugian</th>
+              <th>Alasan & Catatan</th>
+              <th>Dicatat Oleh</th>
+              <th>Hapus</th>
+            </tr>
+          </thead>
+          <tbody id="defectaTableBody"></tbody>
         </table>
       </div>
     </div>
@@ -1024,7 +1293,7 @@
 
 <!-- MODAL: STRUK TRANSAKSI & LAPORAN TUTUP KASIR -->
 <div class="modal-backdrop" id="receiptModal">
-  <div class="modal">
+  <div class="modal"><div class="sheet-handle"></div>
     <div class="modal-head no-print">
       <h3 id="receiptModalTitle">Struk & Ringkasan Tutup Kasir</h3>
       <button class="btn btn-light btn-sm" onclick="closeModal('receiptModal')">✕</button>
@@ -1040,7 +1309,7 @@
 
 <!-- MODAL: MANAJEMEN AKUN & PENGATURAN TOKO (OWNER ONLY) -->
 <div class="modal-backdrop" id="accountModal">
-  <div class="modal">
+  <div class="modal"><div class="sheet-handle"></div>
     <div class="modal-head">
       <h3>👥 Manajemen Akun Kasir/Owner & Profil Kedai</h3>
       <button class="btn btn-light btn-sm" onclick="closeModal('accountModal')">✕</button>
@@ -1050,7 +1319,7 @@
       <div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:8px;">Profil Kedai & Nomor WhatsApp Owner</div>
       <div class="form-row">
         <label class="field">Nama Kedai / Brand
-          <input type="text" id="cfgStoreName" placeholder="Kopi Setara" />
+          <input type="text" id="cfgStoreName" placeholder="Setara Coffee" />
         </label>
         <label class="field">No. WhatsApp Owner (Format 628...)
           <input type="tel" id="cfgOwnerWa" placeholder="6281234567890" />
@@ -1122,14 +1391,14 @@
 
 <!-- MODAL: MENU BOM / RESEP POTONG STOK -->
 <div class="modal-backdrop" id="bomModal">
-  <div class="modal">
+  <div class="modal"><div class="sheet-handle"></div>
     <div class="modal-head">
       <h3 id="bomModalTitle">Atur Resep Potong Stok Menu</h3>
       <button class="btn btn-light btn-sm" onclick="closeModal('bomModal')">✕</button>
     </div>
     <input type="hidden" id="bomMenuId" />
     <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
-      Tentukan bahan baku dari Modul Stok yang otomatis berkurang setiap 1 cup menu ini terjual:
+      Tentukan bahan baku dari Modul Stok yang otomatis berkurang setiap 1 porsi/cup menu ini terjual:
     </p>
     <div id="bomRowsWrap"></div>
     <button type="button" class="btn btn-light btn-sm" style="margin:6px 0 12px;" onclick="addBomRow()">+ Tambah Bahan Stok</button>
@@ -1142,7 +1411,7 @@
 
 <!-- MODAL: FIREBASE CLOUD SYNC -->
 <div class="modal-backdrop" id="cloudModal">
-  <div class="modal">
+  <div class="modal"><div class="sheet-handle"></div>
     <div class="modal-head">
       <h3>🔥 Pengaturan Sinkronisasi Firebase Firestore</h3>
       <button class="btn btn-light btn-sm" onclick="closeModal('cloudModal')">✕</button>
@@ -1152,7 +1421,7 @@
 
     <div class="form-row">
       <label class="field">Kode Toko / Store ID (Harus sama di HP & Tablet)
-        <input type="text" id="fbStoreId" placeholder="kopi-setara-utama" value="kopi-setara-utama" />
+        <input type="text" id="fbStoreId" placeholder="setara-coffee-utama" value="setara-coffee-utama" />
       </label>
       <label class="field">Nama Perangkat Ini
         <input type="text" id="fbDeviceName" placeholder="Contoh: Tablet Kasir / HP Owner" />
@@ -1180,7 +1449,7 @@
 
 <!-- MODAL: SOP -->
 <div class="modal-backdrop" id="sopModal">
-  <div class="modal">
+  <div class="modal"><div class="sheet-handle"></div>
     <div class="modal-head">
       <h3 id="sopModalTitle">Tambah SOP Resep Baru</h3>
       <button class="btn btn-light btn-sm" onclick="closeModal('sopModal')">✕</button>
@@ -1188,12 +1457,13 @@
     <input type="hidden" id="editSopId" />
     <div class="form-row">
       <label class="field">Nama Menu / SOP
-        <input type="text" id="sopName" placeholder="Contoh: Es Kopi Pandan" />
+        <input type="text" id="sopName" placeholder="Contoh: Coffee Pandan Latte" />
       </label>
       <label class="field">Kategori
         <select id="sopCat">
-          <option value="Kopi">Kopi</option>
-          <option value="Non-Kopi">Non-Kopi</option>
+          <option value="Coffee Series">Coffee Series</option>
+          <option value="Non Coffee">Non Coffee</option>
+          <option value="Snack Series">Snack Series</option>
           <option value="Ekstraksi">Ekstraksi Biang</option>
         </select>
       </label>
@@ -1213,7 +1483,7 @@
 
 <!-- MODAL: STOCK -->
 <div class="modal-backdrop" id="stockModal">
-  <div class="modal">
+  <div class="modal"><div class="sheet-handle"></div>
     <div class="modal-head">
       <h3 id="stockModalTitle">Tambah Barang Stok Baru</h3>
       <button class="btn btn-light btn-sm" onclick="closeModal('stockModal')">✕</button>
@@ -1221,22 +1491,15 @@
     <input type="hidden" id="editStockId" />
     <div class="form-row">
       <label class="field">Nama Barang
-        <input type="text" id="stName" placeholder="Contoh: Bubuk Taro Premium" />
+        <input type="text" id="stName" placeholder="Contoh: Dimsum Ayam Udang" />
       </label>
       <label class="field">Kategori
-        <select id="stCat">
-          <option value="Biji Kopi">Biji Kopi</option>
-          <option value="Susu & Dairy">Susu & Dairy</option>
-          <option value="Sirup & Bubuk">Sirup & Bubuk</option>
-          <option value="Gula & Es">Gula & Es</option>
-          <option value="Kemasan">Kemasan</option>
-          <option value="Operasional">Operasional</option>
-        </select>
+        <select id="stCat"></select>
       </label>
     </div>
     <div class="form-row">
       <label class="field">Satuan Ukur
-        <input type="text" id="stUnit" placeholder="gram / ml / pcs / bal" value="gram" />
+        <input type="text" id="stUnit" placeholder="gram / ml / pcs / porsi" value="gram" />
       </label>
       <label class="field">Harga per Satuan (Rp)
         <input type="number" id="stPrice" value="100" step="1" />
@@ -1262,14 +1525,14 @@
 
 <!-- MODAL: KANBAN -->
 <div class="modal-backdrop" id="kanbanModal">
-  <div class="modal">
+  <div class="modal"><div class="sheet-handle"></div>
     <div class="modal-head">
       <h3>Tambah Kartu Pengembangan</h3>
       <button class="btn btn-light btn-sm" onclick="closeModal('kanbanModal')">✕</button>
     </div>
     <div class="form-row">
       <label class="field">Judul Tugas
-        <input type="text" id="kbTitle" placeholder="Contoh: Promo Bundling Kopi + Roti" />
+        <input type="text" id="kbTitle" placeholder="Contoh: Promo Bundling Coffee Setara + Dimsum" />
       </label>
       <label class="field">Kategori
         <select id="kbCat">
@@ -1291,6 +1554,107 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<!-- ANDROID FLOATING POS CHECKOUT BAR -->
+<div class="android-floating-cart" id="androidFloatingCartBar" onclick="scrollToPosCart()">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="background:rgba(255,255,255,0.22);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;" id="androidCartBadge">0 Item</span>
+    <span style="font-size:15px;font-weight:800;" id="androidCartTotal">Rp 0</span>
+  </div>
+  <span style="font-size:12.5px;font-weight:700;">Lihat Keranjang & Bayar ↓</span>
+</div>
+
+<!-- ANDROID MATERIAL 3 BOTTOM NAVIGATION BAR -->
+<nav class="android-bottom-nav" aria-label="Navigasi Utama Android">
+  <button type="button" class="android-nav-item active" data-nav="pos" onclick="switchTab('pos')">
+    <div class="android-nav-pill">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    </div>
+    <span>Kasir</span>
+  </button>
+  <button type="button" class="android-nav-item" data-nav="profit" onclick="switchTab('profit')">
+    <div class="android-nav-pill">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    </div>
+    <span>Laba</span>
+  </button>
+  <button type="button" class="android-nav-item" data-nav="sop" onclick="switchTab('sop')">
+    <div class="android-nav-pill">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </div>
+    <span>SOP</span>
+  </button>
+  <button type="button" class="android-nav-item" data-nav="stock" onclick="switchTab('stock')">
+    <div class="android-nav-pill">
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+    </div>
+    <span>Stok</span>
+  </button>
+  <button type="button" class="android-nav-item" data-nav="more" onclick="openAndroidMoreSheet()">
+    <div class="android-nav-pill">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    </div>
+    <span>Menu</span>
+  </button>
+</nav>
+
+<!-- ANDROID BOTTOM SHEET: MORE MODULES & OWNER TOOLS -->
+<div class="modal-backdrop" id="androidMoreSheet" onclick="if(event.target===this) closeModal('androidMoreSheet')">
+  <div class="modal">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div>
+        <h3 style="font-size:16px;color:var(--primary);">Menu & Fitur Aplikasi</h3>
+        <div style="font-size:11.5px;color:var(--muted);" id="sheetUserSummary">Akun Aktif</div>
+      </div>
+      <button class="btn btn-light btn-sm" onclick="closeModal('androidMoreSheet')">✕</button>
+    </div>
+
+    <div class="app-launcher-grid">
+      <button type="button" class="launcher-tile owner-only" onclick="selectMoreMenuTab('hpp')">
+        <div class="launcher-icon">🧮</div>
+        <span>HPP & Harga Member</span>
+      </button>
+      <button type="button" class="launcher-tile owner-only" onclick="selectMoreMenuTab('kanban')">
+        <div class="launcher-icon">📋</div>
+        <span>Kanban Ekspansi</span>
+      </button>
+      <button type="button" class="launcher-tile owner-only" onclick="selectMoreMenuTab('sim')">
+        <div class="launcher-icon">📈</div>
+        <span>Simulasi & ROI</span>
+      </button>
+      <button type="button" class="launcher-tile owner-only" onclick="closeModal('androidMoreSheet'); openAccountModal();">
+        <div class="launcher-icon">👥</div>
+        <span>Manajemen Akun</span>
+      </button>
+      <button type="button" class="launcher-tile owner-only" onclick="closeModal('androidMoreSheet'); exportToExcelXlsx();">
+        <div class="launcher-icon" style="background:var(--green-soft);">📊</div>
+        <span>Ekspor Excel (.xlsx)</span>
+      </button>
+      <button type="button" class="launcher-tile owner-only" onclick="closeModal('androidMoreSheet'); openCloudModal();">
+        <div class="launcher-icon" style="background:var(--blue-soft);">🔥</div>
+        <span>Cloud Sync</span>
+      </button>
+      <button type="button" class="launcher-tile" onclick="closeModal('androidMoreSheet'); sendClosingReportToWhatsApp();">
+        <div class="launcher-icon" style="background:var(--green-soft);">📲</div>
+        <span>WA Tutup Kasir</span>
+      </button>
+      <button type="button" class="launcher-tile owner-only" onclick="closeModal('androidMoreSheet'); exportBackup();">
+        <div class="launcher-icon">⬇</div>
+        <span>Backup JSON</span>
+      </button>
+      <label class="launcher-tile owner-only" style="margin:0;">
+        <div class="launcher-icon">⬆</div>
+        <span>Impor JSON</span>
+        <input type="file" accept=".json" style="display:none" onchange="closeModal('androidMoreSheet'); importBackup(event);" />
+      </label>
+    </div>
+
+    <button type="button" class="btn btn-dark" style="width:100%;" onclick="closeModal('androidMoreSheet'); lockScreen();">
+      🔒 Kunci Layar / Ganti Akun PIN
+    </button>
+  </div>
+</div>
+
 
 <script>
 // =========================================================
@@ -1331,64 +1695,119 @@ function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 // =========================================================
-// 2. DEFAULT DATA, ACCOUNTS & RECIPE BOM
+// 2. SETARA COFFEE OFFICIAL MENU (19 ITEMS + LITERAN), STOCK & SOP
 // =========================================================
+const DEFAULT_MENU_CATEGORIES = ['Coffee Series', 'Non Coffee', 'Snack Series', 'Botol 1L'];
+const DEFAULT_STOCK_CATEGORIES = ['Biji Kopi', 'Susu & Dairy', 'Sirup & Bubuk', 'Gula & Es', 'Snack & Frozen', 'Kemasan', 'Operasional'];
+
 const DEFAULT_MENUS = [
+  // COFFEE SERIES (1-9)
   {
-    id: 'm1', name: 'Americano', price: 13000, memberPrice: 11500, hppBawah: 4264, hppAtas: 5033, custom: false,
-    bom: [
-      { stockId: 'st2', qty: 35 }, { stockId: 'st1', qty: 10 }, { stockId: 'st9', qty: 10 },
-      { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }
-    ]
+    id: 'm1', name: 'Americano', category: 'Coffee Series', price: 15000, memberPrice: 13500,
+    hppBawah: 4264, hppAtas: 5033, signature: false, noCupCost: false,
+    bom: [{ stockId: 'st2', qty: 35 }, { stockId: 'st1', qty: 10 }, { stockId: 'st9', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
   },
   {
-    id: 'm2', name: 'Flavored Latte (Hazelnut/Caramel/Butterscotch)', price: 20000, memberPrice: 18000, hppBawah: 7275, hppAtas: 9083, custom: false,
-    bom: [
-      { stockId: 'st1', qty: 25 }, { stockId: 'st2', qty: 10 }, { stockId: 'st3', qty: 65 },
-      { stockId: 'st6', qty: 15 }, { stockId: 'st5', qty: 15 }, { stockId: 'st9', qty: 10 },
-      { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }
-    ]
+    id: 'm2', name: 'Cappucino', category: 'Coffee Series', price: 18000, memberPrice: 16000,
+    hppBawah: 5233, hppAtas: 6598, signature: false, noCupCost: false,
+    bom: [{ stockId: 'st1', qty: 25 }, { stockId: 'st2', qty: 10 }, { stockId: 'st3', qty: 100 }, { stockId: 'st9', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
   },
   {
-    id: 'm3', name: 'Kopi Susu Gula Aren', price: 20000, memberPrice: 18000, hppBawah: 7275, hppAtas: 8498, custom: false,
-    bom: [
-      { stockId: 'st1', qty: 25 }, { stockId: 'st2', qty: 10 }, { stockId: 'st3', qty: 65 },
-      { stockId: 'st7', qty: 15 }, { stockId: 'st5', qty: 15 }, { stockId: 'st9', qty: 10 },
-      { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }
-    ]
+    id: 'm3', name: 'Coffee Setara', category: 'Coffee Series', price: 20000, memberPrice: 18000,
+    hppBawah: 5645, hppAtas: 6768, signature: true, noCupCost: false,
+    bom: [{ stockId: 'st1', qty: 45 }, { stockId: 'st3', qty: 65 }, { stockId: 'st5', qty: 15 }, { stockId: 'st4', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
   },
   {
-    id: 'm4', name: 'Cappuccino', price: 18000, memberPrice: 16000, hppBawah: 5570, hppAtas: 6958, custom: false,
-    bom: [
-      { stockId: 'st1', qty: 25 }, { stockId: 'st2', qty: 10 }, { stockId: 'st3', qty: 100 },
-      { stockId: 'st9', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }
-    ]
+    id: 'm4', name: 'Kopi Gula Aren', category: 'Coffee Series', price: 20000, memberPrice: 18000,
+    hppBawah: 6938, hppAtas: 8138, signature: true, noCupCost: false,
+    bom: [{ stockId: 'st1', qty: 25 }, { stockId: 'st2', qty: 10 }, { stockId: 'st3', qty: 65 }, { stockId: 'st7', qty: 15 }, { stockId: 'st5', qty: 15 }, { stockId: 'st9', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
   },
   {
-    id: 'm5', name: 'Kopi Setara (Signature)', price: 20000, memberPrice: 18000, hppBawah: 5645, hppAtas: 6768, custom: false,
-    bom: [
-      { stockId: 'st1', qty: 45 }, { stockId: 'st3', qty: 65 }, { stockId: 'st5', qty: 15 },
-      { stockId: 'st4', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }
-    ]
+    id: 'm5', name: 'Butterscotch', category: 'Coffee Series', price: 23000, memberPrice: 20500,
+    hppBawah: 6938, hppAtas: 8723, signature: true, noCupCost: false,
+    bom: [{ stockId: 'st1', qty: 25 }, { stockId: 'st2', qty: 10 }, { stockId: 'st3', qty: 65 }, { stockId: 'st6', qty: 15 }, { stockId: 'st5', qty: 15 }, { stockId: 'st9', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
   },
   {
-    id: 'm6', name: 'Non-Kopi (Matcha / Blue / Coklat)', price: 20000, memberPrice: 18000, hppBawah: 6032, hppAtas: 7114, custom: false,
-    bom: [
-      { stockId: 'st8', qty: 12 }, { stockId: 'st3', qty: 70 }, { stockId: 'st5', qty: 15 },
-      { stockId: 'st4', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }
-    ]
+    id: 'm6', name: 'Hazelnut Coffee', category: 'Coffee Series', price: 20000, memberPrice: 18000,
+    hppBawah: 6938, hppAtas: 8723, signature: false, noCupCost: false,
+    bom: [{ stockId: 'st1', qty: 25 }, { stockId: 'st2', qty: 10 }, { stockId: 'st3', qty: 65 }, { stockId: 'st6', qty: 15 }, { stockId: 'st5', qty: 15 }, { stockId: 'st9', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
+  },
+  {
+    id: 'm7', name: 'Coffee Pandan Latte', category: 'Coffee Series', price: 20000, memberPrice: 18000,
+    hppBawah: 6938, hppAtas: 8723, signature: false, noCupCost: false,
+    bom: [{ stockId: 'st1', qty: 25 }, { stockId: 'st2', qty: 10 }, { stockId: 'st3', qty: 65 }, { stockId: 'st6', qty: 15 }, { stockId: 'st5', qty: 15 }, { stockId: 'st9', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
+  },
+  {
+    id: 'm8', name: 'Caramel', category: 'Coffee Series', price: 20000, memberPrice: 18000,
+    hppBawah: 6938, hppAtas: 8723, signature: true, noCupCost: false,
+    bom: [{ stockId: 'st1', qty: 25 }, { stockId: 'st2', qty: 10 }, { stockId: 'st3', qty: 65 }, { stockId: 'st6', qty: 15 }, { stockId: 'st5', qty: 15 }, { stockId: 'st9', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
+  },
+  {
+    id: 'm9', name: 'Extra Shot', category: 'Coffee Series', price: 3000, memberPrice: 2500,
+    hppBawah: 1181, hppAtas: 1260, signature: false, noCupCost: true,
+    bom: [{ stockId: 'st1', qty: 35 }]
+  },
+
+  // NON COFFEE (1-4)
+  {
+    id: 'm10', name: 'Matcha', category: 'Non Coffee', price: 23000, memberPrice: 20500,
+    hppBawah: 6022, hppAtas: 7103, signature: true, noCupCost: false,
+    bom: [{ stockId: 'st8', qty: 12 }, { stockId: 'st3', qty: 70 }, { stockId: 'st5', qty: 15 }, { stockId: 'st4', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
+  },
+  {
+    id: 'm11', name: 'Blue Matcha', category: 'Non Coffee', price: 23000, memberPrice: 20500,
+    hppBawah: 6022, hppAtas: 7103, signature: true, noCupCost: false,
+    bom: [{ stockId: 'st8', qty: 12 }, { stockId: 'st3', qty: 70 }, { stockId: 'st5', qty: 15 }, { stockId: 'st4', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
+  },
+  {
+    id: 'm12', name: 'Chocolate', category: 'Non Coffee', price: 20000, memberPrice: 18000,
+    hppBawah: 6022, hppAtas: 7103, signature: false, noCupCost: false,
+    bom: [{ stockId: 'st8', qty: 12 }, { stockId: 'st3', qty: 70 }, { stockId: 'st5', qty: 15 }, { stockId: 'st4', qty: 10 }, { stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
+  },
+  {
+    id: 'm13', name: 'Air Mineral', category: 'Non Coffee', price: 7000, memberPrice: 6500,
+    hppBawah: 3000, hppAtas: 3500, signature: false, noCupCost: true,
+    bom: [{ stockId: 'st14', qty: 1 }]
+  },
+
+  // SNACK SERIES (1-6)
+  {
+    id: 'm14', name: 'Dimsum Ori (3pcs)', category: 'Snack Series', price: 15000, memberPrice: 13500,
+    hppBawah: 9000, hppAtas: 9500, signature: false, noCupCost: true,
+    bom: [{ stockId: 'st15', qty: 1 }]
+  },
+  {
+    id: 'm15', name: 'Dimsum Keju (3pcs)', category: 'Snack Series', price: 18000, memberPrice: 16000,
+    hppBawah: 10800, hppAtas: 11500, signature: false, noCupCost: true,
+    bom: [{ stockId: 'st16', qty: 1 }]
+  },
+  {
+    id: 'm16', name: 'Dimsum Keju Mentai (3pcs)', category: 'Snack Series', price: 23000, memberPrice: 20500,
+    hppBawah: 13800, hppAtas: 14500, signature: true, noCupCost: true,
+    bom: [{ stockId: 'st16', qty: 1 }, { stockId: 'st17', qty: 1 }]
+  },
+  {
+    id: 'm17', name: 'Dimsum Ori Mentai (3pcs)', category: 'Snack Series', price: 20000, memberPrice: 18000,
+    hppBawah: 12000, hppAtas: 12500, signature: true, noCupCost: true,
+    bom: [{ stockId: 'st15', qty: 1 }, { stockId: 'st17', qty: 1 }]
+  },
+  {
+    id: 'm18', name: 'Barongko', category: 'Snack Series', price: 10000, memberPrice: 9000,
+    hppBawah: 6000, hppAtas: 6500, signature: true, noCupCost: true,
+    bom: [{ stockId: 'st18', qty: 1 }]
+  },
+  {
+    id: 'm19', name: 'Mix Platter', category: 'Snack Series', price: 18000, memberPrice: 16000,
+    hppBawah: 10800, hppAtas: 11500, signature: true, noCupCost: true,
+    bom: [{ stockId: 'st19', qty: 1 }]
+  },
+
+  // BOTOL 1L (Kemasan Literan)
+  {
+    id: 'm20', name: 'Coffee Setara 1 Liter', category: 'Botol 1L', price: 65000, memberPrice: 58000,
+    hppBawah: 18644, hppAtas: 22500, signature: true, noCupCost: true,
+    bom: [{ stockId: 'st1', qty: 180 }, { stockId: 'st3', qty: 260 }, { stockId: 'st5', qty: 60 }, { stockId: 'st4', qty: 40 }]
   }
-];
-
-const LITERAN_BOM = [
-  { stockId: 'st1', qty: 180 }, { stockId: 'st3', qty: 260 },
-  { stockId: 'st5', qty: 60 }, { stockId: 'st4', qty: 40 }
-];
-
-const DEFAULT_ACCOUNTS = [
-  { id: 'acc-owner', name: 'Owner Utama', role: 'owner', shift: 'Full Day', pin: '0000', active: true },
-  { id: 'acc-k1', name: 'Kasir Shift Pagi', role: 'kasir', shift: 'Shift Pagi', pin: '1234', active: true },
-  { id: 'acc-k2', name: 'Kasir Shift Sore', role: 'kasir', shift: 'Shift Sore', pin: '5678', active: true }
 ];
 
 const DEFAULT_SOPS = [
@@ -1398,29 +1817,34 @@ const DEFAULT_SOPS = [
     steps: '1. Isi tabung bawah air panas di bawah katup pengaman.\n2. Masukkan bubuk kopi, ratakan & tekan ringan.\n3. Masak api kecil hingga keluar biang 50-70 ml, lalu matikan api.'
   },
   {
-    id: 's1', name: 'Americano', cat: 'Kopi',
+    id: 's1', name: 'Americano', cat: 'Coffee Series',
     ings: [{ name: 'Biang Arabica', qty: 35, unit: 'ml' }, { name: 'Biang Robusta', qty: 10, unit: 'ml' }, { name: 'Air Mineral', qty: 100, unit: 'ml' }, { name: 'Gula Cair (opsional)', qty: 10, unit: 'gr' }],
     steps: '1. Tuang air mineral dan es batu ke dalam cup.\n2. Tambahkan biang kopi Arabica & Robusta di atasnya.'
   },
   {
-    id: 's2', name: 'Minuman Rasa (Latte / Gula Aren)', cat: 'Kopi',
-    ings: [{ name: 'Biang Robusta', qty: 25, unit: 'ml' }, { name: 'Biang Arabica', qty: 10, unit: 'ml' }, { name: 'Susu UHT', qty: 65, unit: 'ml' }, { name: 'Sirup Varian / Aren', qty: 15, unit: 'ml' }, { name: 'Creamer Bubuk', qty: 15, unit: 'gr' }, { name: 'Air Hangat', qty: 15, unit: 'ml' }, { name: 'Gula Cair', qty: 10, unit: 'gr' }],
-    steps: '1. Larutkan creamer dengan air hangat, tambahkan sirup dan susu UHT.\n2. Masukkan es batu secukupnya lalu tuang biang kopi.'
-  },
-  {
-    id: 's3', name: 'Cappuccino', cat: 'Kopi',
+    id: 's2', name: 'Cappucino', cat: 'Coffee Series',
     ings: [{ name: 'Biang Robusta', qty: 25, unit: 'ml' }, { name: 'Biang Arabica', qty: 10, unit: 'ml' }, { name: 'Susu UHT (frothed)', qty: 100, unit: 'ml' }, { name: 'Gula Cair', qty: 10, unit: 'gr' }],
     steps: '1. Mixer susu UHT hingga berbusa lembut.\n2. Masukkan biang kopi dan es batu ke cup, lalu tuang susu berbuih.'
   },
   {
-    id: 's4', name: 'Kopi Setara (Signature)', cat: 'Kopi',
+    id: 's3', name: 'Coffee Setara ★', cat: 'Coffee Series',
     ings: [{ name: 'Biang Robusta', qty: 45, unit: 'ml' }, { name: 'Susu UHT', qty: 65, unit: 'ml' }, { name: 'Creamer Bubuk', qty: 15, unit: 'gr' }, { name: 'SKM', qty: 10, unit: 'gr' }],
     steps: '1. Mixer susu UHT, creamer, dan SKM hingga mengembang.\n2. Masukkan biang Robusta dan es batu ke cup, tuang campuran susu.'
   },
   {
-    id: 's5', name: 'Non-Kopi (Matcha / Blue / Coklat)', cat: 'Non-Kopi',
-    ings: [{ name: 'Bubuk Matcha / Blue / Coklat', qty: 12, unit: 'gr' }, { name: 'Air Panas (pelarut)', qty: 20, unit: 'ml' }, { name: 'Air Mineral', qty: 20, unit: 'ml' }, { name: 'Susu UHT', qty: 70, unit: 'ml' }, { name: 'Creamer Bubuk', qty: 15, unit: 'gr' }, { name: 'SKM', qty: 10, unit: 'gr' }],
+    id: 's4', name: 'Flavored Coffee (Aren / Butterscotch / Hazelnut / Pandan / Caramel)', cat: 'Coffee Series',
+    ings: [{ name: 'Biang Robusta', qty: 25, unit: 'ml' }, { name: 'Biang Arabica', qty: 10, unit: 'ml' }, { name: 'Susu UHT', qty: 65, unit: 'ml' }, { name: 'Sirup Varian / Aren / Pandan', qty: 15, unit: 'ml' }, { name: 'Creamer Bubuk', qty: 15, unit: 'gr' }, { name: 'Air Hangat', qty: 15, unit: 'ml' }, { name: 'Gula Cair', qty: 10, unit: 'gr' }],
+    steps: '1. Larutkan creamer dengan air hangat, tambahkan sirup dan susu UHT.\n2. Masukkan es batu secukupnya lalu tuang biang kopi.'
+  },
+  {
+    id: 's5', name: 'Non Coffee (Matcha / Blue Matcha / Chocolate)', cat: 'Non Coffee',
+    ings: [{ name: 'Bubuk Matcha / Blue Matcha / Chocolate', qty: 12, unit: 'gr' }, { name: 'Air Panas (pelarut)', qty: 20, unit: 'ml' }, { name: 'Air Mineral', qty: 20, unit: 'ml' }, { name: 'Susu UHT', qty: 70, unit: 'ml' }, { name: 'Creamer Bubuk', qty: 15, unit: 'gr' }, { name: 'SKM', qty: 10, unit: 'gr' }],
     steps: '1. Larutkan bubuk rasa dengan air panas di gelas terpisah.\n2. Mixer UHT, creamer, SKM, dan air mineral di cup, beri es batu, tuang larutan rasa.'
+  },
+  {
+    id: 's6', name: 'Penyajian Dimsum Mentai & Mix Platter', cat: 'Snack Series',
+    ings: [{ name: 'Dimsum Ori / Keju / Mix Platter', qty: 1, unit: 'porsi' }, { name: 'Saus Mentai (untuk varian Mentai)', qty: 1, unit: 'porsi' }],
+    steps: '1. Kukus dimsum 8-10 menit hingga matang merata (goreng Mix Platter hingga keemasan).\n2. Untuk varian Mentai, beri topping saus mentai lalu torch 10 detik sebelum disajikan.'
   }
 ];
 
@@ -1430,32 +1854,43 @@ const DEFAULT_STOCK = [
   { id: 'st3', name: 'Susu UHT Full Cream', cat: 'Susu & Dairy', unit: 'ml', price: 19, start: 4750, inQty: 0, end: 4750, min: 1000 },
   { id: 'st4', name: 'Susu Kental Manis (SKM)', cat: 'Susu & Dairy', unit: 'gr', price: 43.75, start: 1120, inQty: 0, end: 1120, min: 300 },
   { id: 'st5', name: 'Powder Creamer', cat: 'Susu & Dairy', unit: 'gr', price: 48, start: 1000, inQty: 0, end: 1000, min: 250 },
-  { id: 'st6', name: 'Sirup Hazelnut/Caramel/Butterscotch', cat: 'Sirup & Bubuk', unit: 'ml', price: 110, start: 1540, inQty: 0, end: 1540, min: 300 },
+  { id: 'st6', name: 'Sirup Butterscotch / Hazelnut / Caramel / Pandan', cat: 'Sirup & Bubuk', unit: 'ml', price: 110, start: 2000, inQty: 0, end: 2000, min: 400 },
   { id: 'st7', name: 'Sirup Gula Aren', cat: 'Sirup & Bubuk', unit: 'ml', price: 110, start: 1000, inQty: 0, end: 1000, min: 250 },
-  { id: 'st8', name: 'Bubuk Matcha / Blue / Coklat', cat: 'Sirup & Bubuk', unit: 'gr', price: 150, start: 1000, inQty: 0, end: 1000, min: 250 },
+  { id: 'st8', name: 'Bubuk Matcha / Blue Matcha / Chocolate', cat: 'Sirup & Bubuk', unit: 'gr', price: 150, start: 1200, inQty: 0, end: 1200, min: 300 },
   { id: 'st9', name: 'Gula Cair', cat: 'Gula & Es', unit: 'gr', price: 18, start: 2000, inQty: 0, end: 2000, min: 500 },
   { id: 'st10', name: 'Es Batu Kristal', cat: 'Gula & Es', unit: 'porsi', price: 466, start: 80, inQty: 0, end: 80, min: 15 },
   { id: 'st11', name: 'Set Cup + Tutup + Sedotan + Kertas', cat: 'Kemasan', unit: 'set', price: 1268, start: 200, inQty: 0, end: 200, min: 50 },
   { id: 'st12', name: 'Plastik Kresek Takeaway', cat: 'Kemasan', unit: 'pcs', price: 250, start: 200, inQty: 0, end: 200, min: 50 },
-  { id: 'st13', name: 'Gas LPG 3kg', cat: 'Operasional', unit: 'tabung', price: 30000, start: 3, inQty: 0, end: 3, min: 1 }
+  { id: 'st13', name: 'Gas LPG 3kg', cat: 'Operasional', unit: 'tabung', price: 30000, start: 3, inQty: 0, end: 3, min: 1 },
+  { id: 'st14', name: 'Air Mineral Botol 600ml', cat: 'Non Coffee', unit: 'botol', price: 3000, start: 48, inQty: 0, end: 48, min: 12 },
+  { id: 'st15', name: 'Dimsum Ori (Pack 3pcs)', cat: 'Snack & Frozen', unit: 'porsi', price: 9000, start: 30, inQty: 0, end: 30, min: 8 },
+  { id: 'st16', name: 'Dimsum Keju (Pack 3pcs)', cat: 'Snack & Frozen', unit: 'porsi', price: 10800, start: 30, inQty: 0, end: 30, min: 8 },
+  { id: 'st17', name: 'Topping Saus Mentai', cat: 'Snack & Frozen', unit: 'porsi', price: 3000, start: 40, inQty: 0, end: 40, min: 10 },
+  { id: 'st18', name: 'Kue Barongko', cat: 'Snack & Frozen', unit: 'pcs', price: 6000, start: 25, inQty: 0, end: 25, min: 6 },
+  { id: 'st19', name: 'Paket Mix Platter', cat: 'Snack & Frozen', unit: 'porsi', price: 10800, start: 25, inQty: 0, end: 25, min: 6 }
+];
+
+const DEFAULT_ACCOUNTS = [
+  { id: 'acc-owner', name: 'Owner Utama', role: 'owner', shift: 'Full Day', pin: '0000', active: true },
+  { id: 'acc-k1', name: 'Kasir Shift Pagi', role: 'kasir', shift: 'Shift Pagi', pin: '1234', active: true },
+  { id: 'acc-k2', name: 'Kasir Shift Sore', role: 'kasir', shift: 'Shift Sore', pin: '5678', active: true }
 ];
 
 const DEFAULT_KANBAN = [
-  { id: 'k1', status: 'done', cat: 'Operasional', title: 'Standarisasi Satuan Resep (ml & gr)', desc: 'Mengubah satuan mg menjadi ml/gr agar takaran barista akurat.' },
+  { id: 'k1', status: 'done', cat: 'Produk', title: 'Selaraskan 19 Menu Setara Coffee di POS', desc: 'Coffee Series (9), Non Coffee (4), dan Snack Series (6) siap transaksi.' },
   { id: 'k2', status: 'doing', cat: 'Keuangan', title: 'Kunci Kontrak Agen Bahan Baku (Tarif Bawah)', desc: 'Hemat Rp 1.272/cup atau +Rp 992.160/bulan pada volume 780 cup.' },
   { id: 'k3', status: 'doing', cat: 'Operasional', title: 'Terapkan Batch Brewing Biang Moka Pot', desc: 'Siapkan biang sebelum jam ramai agar siap melayani 45-60 cup/hari.' },
-  { id: 'k4', status: 'review', cat: 'Produk', title: 'Uji Coba Kemasan Kopi Setara 1 Liter', desc: 'Harga jual Rp 65.000 (margin Rp 46.356/botol) untuk segmen kos & kantor.' },
-  { id: 'k5', status: 'backlog', cat: 'Produk', title: 'Kerja Sama Konsinyasi Pastry & Snack Sore', desc: 'Margin Rp 6.000/porsi tanpa risiko stok mati untuk bundling jam sepi.' },
-  { id: 'k6', status: 'backlog', cat: 'Pemasaran', title: 'Buka Akun GoFood & GrabFood (Mark-up 25%)', desc: 'Gunakan harga khusus online Rp 25.000-27.000 agar margin tetap utuh.' }
+  { id: 'k4', status: 'review', cat: 'Produk', title: 'Bundling Coffee Setara + Dimsum Mentai', desc: 'Paket hemat menu signature ★ untuk menaikkan nilai transaksi.' },
+  { id: 'k5', status: 'backlog', cat: 'Pemasaran', title: 'Buka Akun GoFood & GrabFood (Mark-up 25%)', desc: 'Gunakan harga khusus online agar margin tetap utuh setelah komisi.' }
 ];
 
 const DEFAULT_CHECKLIST = [
-  { id: 'c1', text: 'Cek kebersihan Moka Pot, karet seal, dan meja bar sebelum buka', done: true },
+  { id: 'c1', text: 'Cek kebersihan Moka Pot, steamer dimsum, dan meja bar sebelum buka', done: true },
   { id: 'c2', text: 'Ekstraksi biang kopi kloter pagi (Robusta & Arabica) sesuai takaran', done: true },
-  { id: 'c3', text: 'Cek ketersediaan es batu kristal, susu UHT, dan paket cup + kresek', done: false },
+  { id: 'c3', text: 'Cek ketersediaan es batu, UHT, air mineral, dimsum, barongko & cup', done: false },
   { id: 'c4', text: 'Catat modal uang kembalian awal di laci kasir', done: false },
   { id: 'c5', text: 'Catat seluruh pesanan lewat POS Kasir Cepat', done: false },
-  { id: 'c6', text: 'Cek fisik Stok Akhir & jalankan Tutup Buku Harian', done: false },
+  { id: 'c6', text: 'Catat barang rusak/defecta (jika ada) & cek fisik Stok Akhir', done: false },
   { id: 'c7', text: 'Kirim Laporan Tutup Kasir ke WhatsApp Owner', done: false },
   { id: 'c8', text: 'Matikan kompor/gas, cabut listrik non-chiller, dan kunci layar PIN', done: false }
 ];
@@ -1463,14 +1898,14 @@ const DEFAULT_CHECKLIST = [
 function getSampleProfits() {
   const today = new Date();
   const samples = [];
-  const counts = [26, 31, 29, 35];
+  const counts = [28, 32, 30, 36];
   for (let i = 4; i >= 1; i--) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
     const iso = d.toISOString().slice(0, 10);
     const totalCups = counts[4 - i];
-    const rev = totalCups * 18500 + (i % 2 === 0 ? 65000 : 0) + 60000;
-    const hpp = totalCups * 6097 + (i % 2 === 0 ? 18644 : 0) + 36000;
+    const rev = totalCups * 19500;
+    const hpp = totalCups * 6800;
     const opex = Math.round(4075000 / 26);
     samples.push({
       id: 'sample-' + iso,
@@ -1478,9 +1913,7 @@ function getSampleProfits() {
       recordedBy: 'Kasir Shift Sore',
       workDays: 26,
       channel: 'offline',
-      cups: { m1: 5, m2: 6, m3: 6, m4: 5, m5: totalCups - 26, m6: 4 },
-      literan: i % 2 === 0 ? 1 : 0,
-      snack: 4,
+      cups: { m1: 5, m2: 5, m3: 8, m4: 6, m10: 4, m16: totalCups - 28 },
       discountTotal: 0,
       petty: 10000,
       totalCups,
@@ -1495,24 +1928,58 @@ function getSampleProfits() {
 }
 
 // =========================================================
-// 3. APPLICATION STATE & ACCOUNT MANAGEMENT
+// 3. APPLICATION STATE & MIGRATION TO SETARA COFFEE MENU
 // =========================================================
+const MENU_SYNC_TAG = 'setara-coffee-v7';
+let savedMenus = storage.get('ks_menus', null);
+let savedStock = storage.get('ks_stock', null);
+let savedSops = storage.get('ks_sops', null);
+let savedStoreProfile = storage.get('ks_store_profile', {
+  storeName: 'Setara Coffee',
+  ownerWhatsapp: '',
+  pinEnabled: true,
+  pinCustomized: false
+});
+
+// Auto-sync official 19-item Setara Coffee menu & stock items on first upgrade to v7 while keeping custom user additions
+if (storage.get('ks_menu_version', '') !== MENU_SYNC_TAG) {
+  const customMenus = Array.isArray(savedMenus) ? savedMenus.filter(m => m.custom) : [];
+  savedMenus = [...DEFAULT_MENUS, ...customMenus];
+  storage.set('ks_menus', savedMenus);
+
+  if (Array.isArray(savedStock)) {
+    const existingIds = new Set(savedStock.map(s => s.id));
+    DEFAULT_STOCK.forEach(ds => {
+      if (!existingIds.has(ds.id)) savedStock.push(ds);
+    });
+    storage.set('ks_stock', savedStock);
+  } else {
+    savedStock = DEFAULT_STOCK;
+  }
+
+  savedSops = DEFAULT_SOPS;
+  storage.set('ks_sops', savedSops);
+  if (!savedStoreProfile.storeName || savedStoreProfile.storeName === 'Kopi Setara') {
+    savedStoreProfile.storeName = 'Setara Coffee';
+    storage.set('ks_store_profile', savedStoreProfile);
+  }
+  storage.set('ks_menu_version', MENU_SYNC_TAG);
+}
+
 let state = {
-  storeProfile: storage.get('ks_store_profile', {
-    storeName: 'Kopi Setara',
-    ownerWhatsapp: '',
-    pinEnabled: true,
-    pinCustomized: false
-  }),
+  storeProfile: savedStoreProfile,
   accounts: storage.get('ks_accounts', DEFAULT_ACCOUNTS),
   loginLogs: storage.get('ks_login_logs', []),
+  menuCategories: storage.get('ks_menu_cats', DEFAULT_MENU_CATEGORIES),
+  stockCategories: storage.get('ks_stock_cats', DEFAULT_STOCK_CATEGORIES),
   tier: storage.get('ks_tier', 'bawah'),
   chkKresek: storage.get('ks_chk_kresek', true),
   chkGalon: storage.get('ks_chk_galon', true),
-  menus: storage.get('ks_menus', DEFAULT_MENUS),
-  sops: storage.get('ks_sops', DEFAULT_SOPS),
-  stock: storage.get('ks_stock', DEFAULT_STOCK),
+  menus: savedMenus || DEFAULT_MENUS,
+  sops: savedSops || DEFAULT_SOPS,
+  stock: savedStock || DEFAULT_STOCK,
   stockLogs: storage.get('ks_stock_logs', []),
+  defectaLogs: storage.get('ks_defecta_logs', []),
   kanban: storage.get('ks_kanban', DEFAULT_KANBAN),
   checklist: storage.get('ks_checklist', DEFAULT_CHECKLIST),
   profits: storage.get('ks_profits', getSampleProfits()),
@@ -1521,10 +1988,8 @@ let state = {
 };
 
 state.menus.forEach(m => {
-  if (!Array.isArray(m.bom)) {
-    const def = DEFAULT_MENUS.find(d => d.id === m.id);
-    m.bom = def ? JSON.parse(JSON.stringify(def.bom)) : [{ stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }];
-  }
+  if (!m.category) m.category = 'Coffee Series';
+  if (!Array.isArray(m.bom)) m.bom = [];
   if (typeof m.memberPrice !== 'number' || isNaN(m.memberPrice)) {
     m.memberPrice = Math.round((m.price * 0.9) / 500) * 500;
   }
@@ -1536,7 +2001,8 @@ let currentUser = state.storeProfile.pinEnabled
 let selectedLoginAccId = '';
 let pinBuffer = '';
 let posCart = {};
-let posDiscountType = 'nominal'; // 'nominal' | 'percent'
+let posSelectedCategory = 'ALL';
+let posDiscountType = 'nominal';
 let lastReceiptText = '';
 let lastReceiptWaPhone = '';
 
@@ -1548,6 +2014,8 @@ function saveLocalOnly() {
   storage.set('ks_store_profile', state.storeProfile);
   storage.set('ks_accounts', state.accounts);
   storage.set('ks_login_logs', state.loginLogs);
+  storage.set('ks_menu_cats', state.menuCategories);
+  storage.set('ks_stock_cats', state.stockCategories);
   storage.set('ks_tier', state.tier);
   storage.set('ks_chk_kresek', state.chkKresek);
   storage.set('ks_chk_galon', state.chkGalon);
@@ -1555,6 +2023,7 @@ function saveLocalOnly() {
   storage.set('ks_sops', state.sops);
   storage.set('ks_stock', state.stock);
   storage.set('ks_stock_logs', state.stockLogs);
+  storage.set('ks_defecta_logs', state.defectaLogs);
   storage.set('ks_kanban', state.kanban);
   storage.set('ks_checklist', state.checklist);
   storage.set('ks_profits', state.profits);
@@ -1681,7 +2150,7 @@ document.addEventListener('keydown', (e) => {
 
 function applyRolePermissions() {
   const isOwner = isOwnerRole();
-  const sName = state.storeProfile.storeName || 'Kopi Setara';
+  const sName = state.storeProfile.storeName || 'Setara Coffee';
   document.getElementById('headerStoreName').textContent = sName + ' OS';
   document.getElementById('loginStoreTitle').textContent = sName + ' OS';
 
@@ -1725,7 +2194,7 @@ function applyRolePermissions() {
 
 function openAccountModal() {
   if (!isOwnerRole()) return showToast('Manajemen Akun khusus Owner');
-  document.getElementById('cfgStoreName').value = state.storeProfile.storeName || 'Kopi Setara';
+  document.getElementById('cfgStoreName').value = state.storeProfile.storeName || 'Setara Coffee';
   document.getElementById('cfgOwnerWa').value = state.storeProfile.ownerWhatsapp || '';
   document.getElementById('cfgPinEnabled').checked = !!state.storeProfile.pinEnabled;
   resetAccForm();
@@ -1734,7 +2203,7 @@ function openAccountModal() {
 }
 
 function saveStoreProfile() {
-  const sName = document.getElementById('cfgStoreName').value.trim() || 'Kopi Setara';
+  const sName = document.getElementById('cfgStoreName').value.trim() || 'Setara Coffee';
   const waRaw = document.getElementById('cfgOwnerWa').value.replace(/[^0-9]/g, '');
   const pinEn = document.getElementById('cfgPinEnabled').checked;
   state.storeProfile.storeName = sName;
@@ -1844,13 +2313,99 @@ function deleteUserAccount(id) {
 }
 
 // =========================================================
-// 5. TAB 0: KASIR CEPAT (POS TAP MENU, MEMBER, DISKON & STRUK)
+// 5. CATEGORY MANAGEMENT (MENU & STOCK)
+// =========================================================
+function renderCategorySelectors() {
+  const menuCats = state.menuCategories || DEFAULT_MENU_CATEGORIES;
+  const stockCats = state.stockCategories || DEFAULT_STOCK_CATEGORIES;
+
+  // POS Category Pills
+  const posPills = document.getElementById('posCategoryPills');
+  if (posPills) {
+    const allCats = ['ALL', ...menuCats];
+    posPills.innerHTML = allCats.map(c => `
+      <button type="button" class="btn btn-sm ${posSelectedCategory === c ? 'btn-dark' : 'btn-light'}" onclick="setPosCategory('${c}')">
+        ${c === 'ALL' ? 'Semua Menu (' + state.menus.length + ')' : c}
+      </button>
+    `).join('');
+  }
+
+  // HPP filter & Add Menu select
+  const hppFilter = document.getElementById('hppCatFilter');
+  if (hppFilter) {
+    const cur = hppFilter.value || 'ALL';
+    hppFilter.innerHTML = '<option value="ALL">Semua Kategori</option>' +
+      menuCats.map(c => `<option value="${c}" ${c === cur ? 'selected' : ''}>${c}</option>`).join('');
+  }
+
+  const newMenuCat = document.getElementById('newMenuCat');
+  if (newMenuCat) {
+    const cur = newMenuCat.value;
+    newMenuCat.innerHTML = menuCats.map(c => `<option value="${c}" ${c === cur ? 'selected' : ''}>${c}</option>`).join('');
+  }
+
+  // Stock filter & Add/Edit Stock select
+  const stockFilter = document.getElementById('stockCatFilter');
+  if (stockFilter) {
+    const cur = stockFilter.value || 'ALL';
+    stockFilter.innerHTML = '<option value="ALL">Semua Kategori</option>' +
+      stockCats.map(c => `<option value="${c}" ${c === cur ? 'selected' : ''}>${c}</option>`).join('');
+  }
+
+  const stCat = document.getElementById('stCat');
+  if (stCat) {
+    const cur = stCat.value;
+    stCat.innerHTML = stockCats.map(c => `<option value="${c}" ${c === cur ? 'selected' : ''}>${c}</option>`).join('');
+  }
+}
+
+function setPosCategory(cat) {
+  posSelectedCategory = cat;
+  renderCategorySelectors();
+  renderPosMenuGrid();
+}
+
+function addMenuCategory() {
+  if (!isOwnerRole()) return showToast('Hanya Owner yang dapat menambah kategori');
+  const inp = document.getElementById('customMenuCatInput');
+  const name = inp.value.trim();
+  if (!name) return showToast('Masukkan nama kategori menu baru');
+  if (state.menuCategories.some(c => c.toLowerCase() === name.toLowerCase())) {
+    return showToast('Kategori menu tersebut sudah ada');
+  }
+  state.menuCategories.push(name);
+  inp.value = '';
+  syncModule('hpp');
+  renderCategorySelectors();
+  document.getElementById('newMenuCat').value = name;
+  showToast('Kategori menu "' + name + '" ditambahkan!');
+}
+
+function addStockCategory() {
+  if (!isOwnerRole()) return showToast('Hanya Owner yang dapat menambah kategori stok');
+  const inp = document.getElementById('customStockCatInput');
+  const name = inp.value.trim();
+  if (!name) return showToast('Masukkan nama kategori stok baru');
+  if (state.stockCategories.some(c => c.toLowerCase() === name.toLowerCase())) {
+    return showToast('Kategori stok tersebut sudah ada');
+  }
+  state.stockCategories.push(name);
+  inp.value = '';
+  syncModule('stock');
+  renderCategorySelectors();
+  document.getElementById('stockCatFilter').value = name;
+  renderStock();
+  showToast('Kategori stok "' + name + '" ditambahkan!');
+}
+
+// =========================================================
+// 6. TAB 0: KASIR CEPAT (POS TAP MENU, MEMBER, DISKON & STRUK)
 // =========================================================
 function getPosCatalog() {
   const channel = document.getElementById('posChannel')?.value || 'offline';
   const commRate = channel === 'online20' ? 0.20 : (channel === 'online25' ? 0.25 : 0);
 
-  const items = state.menus.map(m => {
+  return state.menus.map(m => {
     const normalPrice = m.price;
     const memberPrice = typeof m.memberPrice === 'number' ? m.memberPrice : Math.round((m.price * 0.9) / 500) * 500;
     let activePrice = normalPrice;
@@ -1860,32 +2415,12 @@ function getPosCatalog() {
     return {
       id: m.id,
       name: m.name,
+      category: m.category || 'Coffee Series',
+      signature: !!m.signature,
       normalPrice,
-      price: activePrice,
-      type: 'cup',
-      tag: channel === 'member' ? '⭐ Member' : 'Minuman Cup'
+      price: activePrice
     };
   });
-
-  items.push({
-    id: 'extra-literan',
-    name: 'Kopi Setara 1 Liter',
-    normalPrice: 65000,
-    price: channel === 'member' ? 58000 : (commRate > 0 ? Math.ceil((65000 / (1 - commRate)) / 500) * 500 : 65000),
-    type: 'literan',
-    tag: channel === 'member' ? '⭐ Member 1L' : 'Botol 1L'
-  });
-
-  items.push({
-    id: 'extra-snack',
-    name: 'Snack / Pastry Sore',
-    normalPrice: 15000,
-    price: channel === 'member' ? 13500 : (commRate > 0 ? Math.ceil((15000 / (1 - commRate)) / 500) * 500 : 15000),
-    type: 'snack',
-    tag: channel === 'member' ? '⭐ Member Snack' : 'Konsinyasi'
-  });
-
-  return items;
 }
 
 function onPosChannelChange() {
@@ -1897,19 +2432,22 @@ function renderPosMenuGrid() {
   const grid = document.getElementById('posMenuGrid');
   const channel = document.getElementById('posChannel')?.value || 'offline';
   const isMember = channel === 'member';
-  const catalog = getPosCatalog();
+  const catalog = getPosCatalog().filter(item =>
+    posSelectedCategory === 'ALL' || item.category === posSelectedCategory
+  );
 
   grid.innerHTML = catalog.map(item => {
     const inCart = posCart[item.id] || 0;
     const showStrike = isMember && item.price < item.normalPrice;
+    const starBadge = item.signature ? ' <span style="color:#d97706;">★</span>' : '';
     return `
       <button type="button" class="pos-tile ${isMember ? 'member-mode' : ''}" onclick="addToPosCart('${item.id}')">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <span class="pos-tile-tag">${item.tag}</span>
+            <span class="pos-tile-tag">${item.category}</span>
             ${inCart > 0 ? `<span class="badge ${isMember ? 'badge-purple' : 'badge-green'}">${inCart}x</span>` : ''}
           </div>
-          <div class="pos-tile-title">${item.name}</div>
+          <div class="pos-tile-title">${item.name}${starBadge}</div>
         </div>
         <div class="pos-tile-price">
           ${rp(item.price)}
@@ -1917,7 +2455,7 @@ function renderPosMenuGrid() {
         </div>
       </button>
     `;
-  }).join('');
+  }).join('') || '<p style="color:var(--muted);font-size:13px;">Tidak ada menu pada kategori ini.</p>';
 }
 
 function setPosDiscountType(type) {
@@ -2073,6 +2611,7 @@ function renderPosCart() {
 
   document.getElementById('posTotalDisplay').textContent = rp(total);
   updatePosChange();
+  updateAndroidFloatingCart(lines, total);
 }
 
 function setExactCash() {
@@ -2109,7 +2648,7 @@ function getChannelLabel(ch) {
   if (ch === 'member') return 'Harga Member';
   if (ch === 'online20') return 'Online (20%)';
   if (ch === 'online25') return 'Online (25%)';
-  return 'Toko / Normal';
+  return 'Harga Normal';
 }
 
 function checkoutPosOrder() {
@@ -2131,19 +2670,15 @@ function checkoutPosOrder() {
 
   const today = new Date().toISOString().slice(0, 10);
   const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  const orderNo = 'KS-' + String(Date.now()).slice(-5);
+  const orderNo = 'SC-' + String(Date.now()).slice(-5);
   const cashierName = currentUser ? currentUser.name : 'Kasir';
 
   const cupsMap = {};
-  let litQty = 0;
-  let snackQty = 0;
   lines.forEach(l => {
-    if (l.type === 'cup') cupsMap[l.id] = (cupsMap[l.id] || 0) + l.qty;
-    if (l.type === 'literan') litQty += l.qty;
-    if (l.type === 'snack') snackQty += l.qty;
+    cupsMap[l.id] = (cupsMap[l.id] || 0) + l.qty;
   });
 
-  const reqStock = computeRequiredStockDeduction(cupsMap, litQty);
+  const reqStock = computeRequiredStockDeduction(cupsMap);
   const appliedStock = applyStockDeduction(reqStock);
 
   const order = {
@@ -2169,9 +2704,7 @@ function checkoutPosOrder() {
   };
 
   state.posOrders.unshift(order);
-
-  // Merge into today's daily profit entry automatically (net of member & discount!)
-  mergePosOrderIntoDailyProfit(order, cupsMap, litQty, snackQty, 1);
+  mergePosOrderIntoDailyProfit(order, cupsMap, 1);
 
   syncModule('pos');
   syncModule('profits');
@@ -2183,10 +2716,10 @@ function checkoutPosOrder() {
 
   openOrderReceiptModal(order);
   clearPosCart();
-  showToast('✔ Transaksi ' + orderNo + ' berhasil tercatat di struk & omzet!');
+  showToast('✔ Transaksi ' + orderNo + ' berhasil tercatat & stok terpotong!');
 }
 
-function mergePosOrderIntoDailyProfit(order, cupsMap, litQty, snackQty, direction = 1) {
+function mergePosOrderIntoDailyProfit(order, cupsMap, direction = 1) {
   const date = order.date;
   const workDays = Number(document.getElementById('pWorkDays')?.value) || 26;
   const opexDaily = Math.round(4075000 / workDays);
@@ -2200,8 +2733,6 @@ function mergePosOrderIntoDailyProfit(order, cupsMap, litQty, snackQty, directio
       workDays,
       channel: order.channel,
       cups: {},
-      literan: 0,
-      snack: 0,
       discountTotal: 0,
       petty: 0,
       totalCups: 0,
@@ -2217,8 +2748,6 @@ function mergePosOrderIntoDailyProfit(order, cupsMap, litQty, snackQty, directio
   Object.entries(cupsMap).forEach(([mid, q]) => {
     entry.cups[mid] = Math.max(0, (entry.cups[mid] || 0) + direction * q);
   });
-  entry.literan = Math.max(0, (entry.literan || 0) + direction * litQty);
-  entry.snack = Math.max(0, (entry.snack || 0) + direction * snackQty);
   entry.recordedBy = order.cashier;
 
   const totalOrderSavings = (order.memberSavings || 0) + (order.discountAmount || 0);
@@ -2232,7 +2761,6 @@ function mergePosOrderIntoDailyProfit(order, cupsMap, litQty, snackQty, directio
     totalCups += q;
     hpp += q * getMenuHpp(m);
   });
-  hpp += entry.literan * 18644 + entry.snack * 9000;
 
   const netOrderRev = order.total * (1 - commRate);
   entry.totalCups = totalCups;
@@ -2250,20 +2778,17 @@ function mergePosOrderIntoDailyProfit(order, cupsMap, litQty, snackQty, directio
   state.profits.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-function voidPosOrder(orderId) {
+function deletePosOrder(orderId) {
   const idx = state.posOrders.findIndex(o => o.id === orderId);
   if (idx < 0) return;
   const order = state.posOrders[idx];
   if (order.stockDeducted) restoreStockFromMap(order.stockDeducted);
 
   const cupsMap = {};
-  let litQty = 0, snackQty = 0;
   (order.lines || []).forEach(l => {
-    if (l.type === 'cup') cupsMap[l.id] = (cupsMap[l.id] || 0) + l.qty;
-    if (l.type === 'literan') litQty += l.qty;
-    if (l.type === 'snack') snackQty += l.qty;
+    cupsMap[l.id] = (cupsMap[l.id] || 0) + l.qty;
   });
-  mergePosOrderIntoDailyProfit(order, cupsMap, litQty, snackQty, -1);
+  mergePosOrderIntoDailyProfit(order, cupsMap, -1);
 
   state.posOrders.splice(idx, 1);
   syncModule('pos');
@@ -2272,7 +2797,7 @@ function voidPosOrder(orderId) {
   renderPosOrders();
   renderStock();
   renderProfitDashboard();
-  showToast('Transaksi ' + order.orderNo + ' dibatalkan & omzet/stok dipulihkan');
+  showToast('Transaksi ' + order.orderNo + ' dihapus & stok/omzet dipulihkan');
 }
 
 function renderPosOrders() {
@@ -2293,11 +2818,11 @@ function renderPosOrders() {
         <td>${o.customer}</td>
         <td>${tierBadge} ${discBadge}</td>
         <td>${o.method}</td>
-        <td>${(o.lines || []).map(l => `${l.qty}x ${l.name.split('(')[0].trim()}`).join(', ')}</td>
+        <td>${(o.lines || []).map(l => `${l.qty}x ${l.name}`).join(', ')}</td>
         <td class="num"><strong>${rp(o.total)}</strong></td>
-        <td>
+        <td style="white-space:nowrap;">
           <button class="btn btn-light btn-sm" onclick="reopenOrderReceipt('${o.id}')">🖨 Struk</button>
-          ${isOwnerRole() ? `<button class="btn btn-red btn-sm" onclick="voidPosOrder('${o.id}')">Batal</button>` : ''}
+          <button class="btn btn-red btn-sm" onclick="deletePosOrder('${o.id}')" title="Hapus Transaksi">✕</button>
         </td>
       </tr>
     `;
@@ -2310,8 +2835,8 @@ function reopenOrderReceipt(orderId) {
 }
 
 function openOrderReceiptModal(order) {
-  const sName = (state.storeProfile.storeName || 'KOPI SETARA').toUpperCase();
-  const itemLines = order.lines.map(l => `${l.qty}x ${l.name.split('(')[0].trim()}\n   ${rp(l.price)}  ->  ${rp(l.sub)}`).join('\n');
+  const sName = (state.storeProfile.storeName || 'SETARA COFFEE').toUpperCase();
+  const itemLines = order.lines.map(l => `${l.qty}x ${l.name}\n   ${rp(l.price)}  ->  ${rp(l.sub)}`).join('\n');
 
   const subVal = typeof order.subtotal === 'number' ? order.subtotal : order.total;
   let discountLines = `Subtotal : ${rp(subVal)}\n`;
@@ -2326,6 +2851,7 @@ function openOrderReceiptModal(order) {
 
   const txt = `================================
        ${sName}
+      IG: @Coffee.Setara_
 ================================
 No Struk : ${order.orderNo}
 Waktu    : ${order.date} ${order.time}
@@ -2341,7 +2867,7 @@ Bayar    : ${rp(order.cashReceived)}
 Kembalian: ${rp(order.change)}
 ================================
 Terima kasih telah memesan di
-${state.storeProfile.storeName || 'Kopi Setara'}!`;
+${state.storeProfile.storeName || 'Setara Coffee'}!`;
 
   lastReceiptText = txt;
   lastReceiptWaPhone = '';
@@ -2351,11 +2877,11 @@ ${state.storeProfile.storeName || 'Kopi Setara'}!`;
 }
 
 // =========================================================
-// 6. WHATSAPP & PRINT CLOSING REPORT (TUTUP KASIR)
+// 7. WHATSAPP & PRINT CLOSING REPORT (TUTUP KASIR)
 // =========================================================
 function buildClosingReportText() {
   const date = document.getElementById('pDate').value || new Date().toISOString().slice(0, 10);
-  const sName = state.storeProfile.storeName || 'Kopi Setara';
+  const sName = state.storeProfile.storeName || 'Setara Coffee';
   const cashier = currentUser ? `${currentUser.name} (${currentUser.shift || currentUser.role})` : 'Kasir';
 
   const savedEntry = state.profits.find(p => p.date === date);
@@ -2371,13 +2897,18 @@ function buildClosingReportText() {
   const cupsMap = savedEntry ? (savedEntry.cups || {}) : calc.cupsMap;
   const menuBreakdown = state.menus.map(m => {
     const q = cupsMap[m.id] || 0;
-    return q > 0 ? `- ${m.name.split('(')[0].trim()}: ${q} cup` : '';
+    return q > 0 ? `- ${m.name}: ${q}x` : '';
   }).filter(Boolean).join('\n');
 
   const lowStocks = state.stock.filter(s => s.end <= s.min);
   const lowStockLines = lowStocks.length
     ? lowStocks.map(s => `! ${s.name}: sisa ${s.end} ${s.unit} (min ${s.min})`).join('\n')
     : '- Semua stok bahan dalam batas aman';
+
+  const todayDefecta = state.defectaLogs.filter(d => d.date === date);
+  const defectaLines = todayDefecta.length
+    ? todayDefecta.map(d => `! ${d.stockName}: -${d.qty} ${d.unit} (${d.reason})`).join('\n')
+    : '- Tidak ada barang rusak/defecta';
 
   const petty = savedEntry ? (savedEntry.petty || 0) : calc.petty;
   const discTot = savedEntry ? (savedEntry.discountTotal || 0) : calc.discountTotal;
@@ -2388,15 +2919,16 @@ Tanggal : ${date}
 Kasir   : ${cashier}
 --------------------------------
 *RINGKASAN PENJUALAN*
-Total Cup Terjual : ${calc.totalCups} cup
-${menuBreakdown ? menuBreakdown + '\n' : ''}- Kopi Literan 1L  : ${calc.literan || 0} botol
-- Snack Konsinyasi: ${calc.snack || 0} porsi
-
+Total Item Terjual : ${calc.totalCups} porsi/cup
+${menuBreakdown ? menuBreakdown + '\n' : ''}
 *REKAP KAS & OMZET*
 Total Diskon/Member: ${rp(discTot)}
 Total Omzet Bersih : ${rp(calc.rev)}
 ${todayOrders.length ? `- Pembayaran Tunai : ${rp(cashSum)}\n- QRIS / Transfer  : ${rp(nonCashSum)}\n` : ''}Pengeluaran Kas    : ${rp(petty)}
 *Setoran Tunai Laci : ${rp(netCashDrawer)}*
+--------------------------------
+*CATATAN BARANG RUSAK / DEFECTA*
+${defectaLines}
 --------------------------------
 *PERINGATAN STOK MENIPIS*
 ${lowStockLines}
@@ -2439,7 +2971,7 @@ function copyReceiptText() {
 }
 
 // =========================================================
-// 7. PURE-JS MULTI-SHEET EXCEL (.XLSX) EXPORTER (ZERO CDN)
+// 8. PURE-JS MULTI-SHEET EXCEL (.XLSX) EXPORTER
 // =========================================================
 function xmlEsc(val) {
   return String(val ?? '')
@@ -2565,9 +3097,9 @@ function createZipStored(files) {
 function exportToExcelXlsx() {
   if (!isOwnerRole()) return showToast('Ekspor Excel (.xlsx) khusus Owner');
 
-  const s1 = [['Tanggal', 'Dicatat Oleh', 'Total Cup', 'Literan 1L', 'Snack', 'Total Diskon/Member (Rp)', 'Omzet Bersih (Rp)', 'Total HPP (Rp)', 'OpEx Harian (Rp)', 'Kas Kecil (Rp)', 'Keuntungan Bersih (Rp)']];
+  const s1 = [['Tanggal', 'Dicatat Oleh', 'Total Item', 'Total Diskon/Member (Rp)', 'Omzet Bersih (Rp)', 'Total HPP (Rp)', 'OpEx Harian (Rp)', 'Kas Kecil (Rp)', 'Keuntungan Bersih (Rp)']];
   state.profits.forEach(p => {
-    s1.push([p.date, p.recordedBy || '-', p.totalCups, p.literan || 0, p.snack || 0, p.discountTotal || 0, p.rev, p.hpp, p.opexDaily, p.petty || 0, p.netProfit]);
+    s1.push([p.date, p.recordedBy || '-', p.totalCups, p.discountTotal || 0, p.rev, p.hpp, p.opexDaily, p.petty || 0, p.netProfit]);
   });
 
   const s2 = [['Tanggal', 'Waktu', 'No Struk', 'Kasir', 'Pelanggan', 'Tier Harga', 'Metode Bayar', 'Detail Pesanan', 'Subtotal (Rp)', 'Hemat Member (Rp)', 'Diskon Tambahan (Rp)', 'Total Akhir (Rp)']];
@@ -2576,37 +3108,33 @@ function exportToExcelXlsx() {
     s2.push([o.date, o.time, o.orderNo, o.cashier, o.customer, getChannelLabel(o.channel), o.method, itemsStr, o.subtotal || o.total, o.memberSavings || 0, o.discountAmount || 0, o.total]);
   });
 
-  const s3 = [['Nama Menu', 'Harga Normal (Rp)', 'Harga Member (Rp)', 'HPP Tarif Bawah (Rp)', 'HPP Tarif Atas (Rp)', 'Margin Normal (%)', 'Margin Member (%)', 'Harga Online 20% (Rp)', 'Harga Online 25% (Rp)']];
+  const s3 = [['Nama Menu', 'Kategori', 'Best Seller', 'Harga Normal (Rp)', 'Harga Member (Rp)', 'HPP (Rp)', 'Margin Normal (%)', 'Online 20% (Rp)', 'Online 25% (Rp)']];
   state.menus.forEach(m => {
+    const hpp = getMenuHpp(m);
     const memP = m.memberPrice || Math.round((m.price * 0.9) / 500) * 500;
-    const pctNorm = Number((((m.price - m.hppBawah) / m.price) * 100).toFixed(1));
-    const pctMem = Number((((memP - m.hppBawah) / memP) * 100).toFixed(1));
+    const pctNorm = Number((((m.price - hpp) / m.price) * 100).toFixed(1));
     const on20 = Math.ceil((m.price / 0.80) / 500) * 500;
     const on25 = Math.ceil((m.price / 0.75) / 500) * 500;
-    s3.push([m.name, m.price, memP, m.hppBawah, m.hppAtas, pctNorm, pctMem, on20, on25]);
+    s3.push([m.name, m.category || '-', m.signature ? 'Ya' : 'Tidak', m.price, memP, hpp, pctNorm, on20, on25]);
   });
 
-  const s4 = [['Nama Barang', 'Kategori', 'Satuan', 'Harga Satuan (Rp)', 'Stok Awal', 'Masuk', 'Stok Akhir', 'Terpakai', 'Nilai Aset Akhir (Rp)', 'Batas Minimum', 'Status']];
+  const s4 = [['Nama Barang', 'Kategori', 'Satuan', 'Harga Satuan (Rp)', 'Stok Awal', 'Masuk', 'Stok Akhir', 'Terpakai', 'Nilai Aset Akhir (Rp)', 'Status']];
   state.stock.forEach(st => {
     const used = Math.max(0, (st.start + st.inQty) - st.end);
-    s4.push([st.name, st.cat, st.unit, st.price, st.start, st.inQty, st.end, used, Math.round(st.end * st.price), st.min, st.end <= st.min ? 'Restock' : 'Aman']);
+    s4.push([st.name, st.cat, st.unit, st.price, st.start, st.inQty, st.end, used, Math.round(st.end * st.price), st.end <= st.min ? 'Restock' : 'Aman']);
   });
 
-  const s5 = [['Tipe Data', 'Nama / Judul', 'Kategori / Peran', 'Detail / Shift', 'Keterangan']];
-  state.sops.forEach(sp => {
-    const ingStr = sp.ings.map(i => `${i.qty} ${i.unit} ${i.name}`).join(', ');
-    s5.push(['SOP Resep', sp.name, sp.cat, ingStr, sp.steps.replace(/\n/g, ' ')]);
-  });
-  state.accounts.forEach(ac => {
-    s5.push(['Akun Pengguna', ac.name, ac.role.toUpperCase(), ac.shift, ac.active ? 'Aktif' : 'Nonaktif']);
+  const s5 = [['Tanggal', 'Waktu', 'Nama Barang', 'Jumlah Rusak', 'Satuan', 'Nilai Kerugian (Rp)', 'Alasan', 'Catatan', 'Dicatat Oleh']];
+  state.defectaLogs.forEach(d => {
+    s5.push([d.date, d.time, d.stockName, d.qty, d.unit, d.lossValue, d.reason, d.note || '-', d.recordedBy || '-']);
   });
 
   const sheets = [
     { name: 'Keuntungan Harian', rows: s1 },
     { name: 'Transaksi POS', rows: s2 },
-    { name: 'HPP dan Menu', rows: s3 },
+    { name: 'Menu Setara Coffee', rows: s3 },
     { name: 'Stok dan Opname', rows: s4 },
-    { name: 'SOP dan Akun', rows: s5 }
+    { name: 'Barang Rusak Defecta', rows: s5 }
   ];
 
   const files = [
@@ -2653,20 +3181,20 @@ function exportToExcelXlsx() {
   const xlsxBlob = createZipStored(files);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(xlsxBlob);
-  const slug = (state.storeProfile.storeName || 'Kopi_Setara').replace(/\s+/g, '_');
+  const slug = (state.storeProfile.storeName || 'Setara_Coffee').replace(/\s+/g, '_');
   a.download = `Laporan_${slug}_${new Date().toISOString().slice(0, 10)}.xlsx`;
   a.click();
   showToast('📊 File Excel (.xlsx) 5 sheet berhasil diunduh!');
 }
 
 // =========================================================
-// 8. FIREBASE FIRESTORE REAL-TIME SYNC ENGINE (7 MODULES)
+// 9. FIREBASE FIRESTORE REAL-TIME SYNC ENGINE (7 MODULES)
 // =========================================================
 let fbDb = null;
 let fbUnsubs = [];
 let fbSdkLoaded = false;
 let cloudSettings = storage.get('ks_firebase_settings', {
-  storeId: 'kopi-setara-utama',
+  storeId: 'setara-coffee-utama',
   deviceName: 'Perangkat Kasir / HP',
   config: null
 });
@@ -2706,9 +3234,12 @@ function getModulePayload(mod) {
   };
   if (mod === 'pos') return { posOrders: state.posOrders.slice(0, 200), ...meta };
   if (mod === 'profits') return { profits: state.profits, ...meta };
-  if (mod === 'stock') return { stock: state.stock, stockLogs: state.stockLogs, ...meta };
+  if (mod === 'stock') return {
+    stock: state.stock, stockLogs: state.stockLogs,
+    defectaLogs: state.defectaLogs, stockCategories: state.stockCategories, ...meta
+  };
   if (mod === 'hpp') return {
-    menus: state.menus, tier: state.tier,
+    menus: state.menus, menuCategories: state.menuCategories, tier: state.tier,
     chkKresek: state.chkKresek, chkGalon: state.chkGalon, ...meta
   };
   if (mod === 'kanban') return { kanban: state.kanban, ...meta };
@@ -2758,22 +3289,27 @@ function applyRemoteModule(mod, data) {
   } else if (mod === 'stock' && Array.isArray(data.stock)) {
     state.stock = data.stock;
     if (Array.isArray(data.stockLogs)) state.stockLogs = data.stockLogs;
+    if (Array.isArray(data.defectaLogs)) state.defectaLogs = data.defectaLogs;
+    if (Array.isArray(data.stockCategories)) state.stockCategories = data.stockCategories;
     saveLocalOnly();
+    renderCategorySelectors();
     renderStock();
-    showToast('☁ Data stok diperbarui dari ' + sender);
+    showToast('☁ Data stok & defecta diperbarui dari ' + sender);
   } else if (mod === 'hpp' && Array.isArray(data.menus)) {
     state.menus = data.menus;
+    if (Array.isArray(data.menuCategories)) state.menuCategories = data.menuCategories;
     if (data.tier) state.tier = data.tier;
     if (typeof data.chkKresek === 'boolean') state.chkKresek = data.chkKresek;
     if (typeof data.chkGalon === 'boolean') state.chkGalon = data.chkGalon;
     saveLocalOnly();
+    renderCategorySelectors();
     renderPosMenuGrid();
     renderPosCart();
     renderHpp();
     renderDailyMenuInputs();
     calcLiveProfit();
     renderSim();
-    showToast('☁ Daftar menu & harga member diperbarui dari ' + sender);
+    showToast('☁ Daftar menu diperbarui dari ' + sender);
   } else if (mod === 'kanban' && Array.isArray(data.kanban)) {
     state.kanban = data.kanban;
     saveLocalOnly();
@@ -2799,15 +3335,15 @@ async function initFirebaseSync() {
   fbUnsubs = [];
 
   if (!cloudSettings || !cloudSettings.config || !cloudSettings.config.projectId) {
-    setSyncBadge('', 'Mode Lokal (Klik Sync)');
+    setSyncBadge('', 'Lokal');
     return;
   }
 
   try {
-    setSyncBadge('syncing', 'Menghubungkan Cloud...');
+    setSyncBadge('syncing', 'Menghubungkan...');
     await ensureFirebaseSdk();
 
-    const appName = 'kopiSetaraApp';
+    const appName = 'setaraCoffeeApp';
     let app = firebase.apps.find(a => a.name === appName);
     if (app) await app.delete();
     app = firebase.initializeApp(cloudSettings.config, appName);
@@ -2815,7 +3351,7 @@ async function initFirebaseSync() {
 
     try { await fbDb.enablePersistence({ synchronizeTabs: true }); } catch (e) {}
 
-    const storeId = (cloudSettings.storeId || 'kopi-setara-utama').trim();
+    const storeId = (cloudSettings.storeId || 'setara-coffee-utama').trim();
     const mods = ['pos', 'profits', 'stock', 'hpp', 'kanban', 'sop', 'security'];
 
     for (const mod of mods) {
@@ -2823,19 +3359,19 @@ async function initFirebaseSync() {
       const unsub = ref.onSnapshot(
         (snap) => {
           const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          setSyncBadge('online', 'Cloud Sync • ' + nowTime);
+          setSyncBadge('online', 'Sync • ' + nowTime);
           if (!snap.exists) {
             ref.set(getModulePayload(mod), { merge: true }).catch(() => {});
           } else {
             applyRemoteModule(mod, snap.data());
           }
         },
-        () => setSyncBadge('error', 'Cek Rules Firestore')
+        () => setSyncBadge('error', 'Cek Rules')
       );
       fbUnsubs.push(unsub);
     }
   } catch (err) {
-    setSyncBadge('offline', 'Offline (Tersimpan Lokal)');
+    setSyncBadge('offline', 'Offline');
   }
 }
 
@@ -2862,7 +3398,7 @@ function parseFirebaseInput(raw) {
 
 function openCloudModal() {
   if (!isOwnerRole()) return showToast('Pengaturan Cloud khusus Owner');
-  document.getElementById('fbStoreId').value = cloudSettings.storeId || 'kopi-setara-utama';
+  document.getElementById('fbStoreId').value = cloudSettings.storeId || 'setara-coffee-utama';
   document.getElementById('fbDeviceName').value = cloudSettings.deviceName || '';
   document.getElementById('fbConfigInput').value = cloudSettings.config
     ? JSON.stringify(cloudSettings.config, null, 2)
@@ -2871,13 +3407,13 @@ function openCloudModal() {
   if (cloudSettings.config && cloudSettings.config.projectId) {
     banner.innerHTML = `Status: <strong style="color:var(--green);">Terhubung ke Proyek "${cloudSettings.config.projectId}"</strong> | Store ID: <code class="inline">${cloudSettings.storeId}</code>`;
   } else {
-    banner.innerHTML = `Status: <strong>Belum terhubung ke Firebase</strong>. Data saat ini hanya tersimpan di browser perangkat ini.`;
+    banner.innerHTML = `Status: <strong>Belum terhubung ke Firebase</strong>. Data saat ini tersimpan di memori perangkat ini.`;
   }
   openModal('cloudModal');
 }
 
 async function saveAndConnectFirebase() {
-  const storeIdInp = document.getElementById('fbStoreId').value.trim() || 'kopi-setara-utama';
+  const storeIdInp = document.getElementById('fbStoreId').value.trim() || 'setara-coffee-utama';
   const deviceNameInp = document.getElementById('fbDeviceName').value.trim() || 'Perangkat ' + DEVICE_ID.slice(-4);
   const rawCfg = document.getElementById('fbConfigInput').value;
   try {
@@ -2914,13 +3450,13 @@ function disconnectFirebase() {
   fbDb = null;
   cloudSettings.config = null;
   storage.set('ks_firebase_settings', cloudSettings);
-  setSyncBadge('', 'Mode Lokal (Klik Sync)');
+  setSyncBadge('', 'Lokal');
   closeModal('cloudModal');
   showToast('Koneksi Cloud Sync diputuskan');
 }
 
 // =========================================================
-// 9. NAVIGATION & HELPERS
+// 10. NAVIGATION & HPP HELPER
 // =========================================================
 function switchTab(tabName) {
   if (!isOwnerRole() && ['hpp', 'kanban', 'sim'].includes(tabName)) {
@@ -2929,6 +3465,10 @@ function switchTab(tabName) {
   }
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+  updateAndroidBottomNav(tabName);
+  const summary = getPosCartSummary();
+  updateAndroidFloatingCart(summary.lines, summary.total);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 document.getElementById('navTabs').addEventListener('click', (e) => {
@@ -2938,24 +3478,25 @@ document.getElementById('navTabs').addEventListener('click', (e) => {
 
 function getMenuHpp(m) {
   const base = state.tier === 'bawah' ? m.hppBawah : m.hppAtas;
+  if (m.noCupCost) return base;
   const kresek = state.chkKresek ? 250 : 0;
   const galon = state.chkGalon ? 26 : 0;
   return base + kresek + galon;
 }
 
 // =========================================================
-// 10. TAB 1: KEUNTUNGAN HARIAN + AUTO POTONG STOK
+// 11. TAB 1: KEUNTUNGAN HARIAN + AUTO POTONG STOK
 // =========================================================
 function renderDailyMenuInputs(prefill = {}) {
   const box = document.getElementById('dailyMenuInputs');
   box.innerHTML = state.menus.map(m => `
-    <label class="field">${m.name.split('(')[0].trim()} (${rp(m.price)})
+    <label class="field">${m.name} (${rp(m.price)})
       <input type="number" class="daily-cup-inp" data-mid="${m.id}" min="0" value="${prefill[m.id] ?? 0}" oninput="calcLiveProfit()" />
     </label>
   `).join('');
 }
 
-function computeRequiredStockDeduction(cupsMap, litQty) {
+function computeRequiredStockDeduction(cupsMap) {
   const req = {};
   const addReq = (stockId, amount) => {
     if (!stockId || amount <= 0) return;
@@ -2967,12 +3508,9 @@ function computeRequiredStockDeduction(cupsMap, litQty) {
     const menu = state.menus.find(m => m.id === mid);
     if (!menu) return;
     (menu.bom || []).forEach(b => addReq(b.stockId, b.qty * qty));
-    if (state.chkKresek) addReq('st12', 1 * qty);
+    if (state.chkKresek && !menu.noCupCost) addReq('st12', 1 * qty);
   });
 
-  if (litQty > 0) {
-    LITERAN_BOM.forEach(b => addReq(b.stockId, b.qty * litQty));
-  }
   return req;
 }
 
@@ -2997,13 +3535,8 @@ function calcLiveProfit() {
     hpp += qty * getMenuHpp(m);
   });
 
-  const lit = Math.max(0, Number(document.getElementById('pLiteran').value) || 0);
-  const snack = Math.max(0, Number(document.getElementById('pSnack').value) || 0);
   const discountTotal = Math.max(0, Number(document.getElementById('pDiscountTotal').value) || 0);
   const petty = Math.max(0, Number(document.getElementById('pPetty').value) || 0);
-
-  grossRev += lit * 65000 + snack * 15000;
-  hpp += lit * 18644 + snack * 9000;
 
   const rev = Math.max(0, grossRev - discountTotal);
   const gross = rev - hpp;
@@ -3011,7 +3544,7 @@ function calcLiveProfit() {
 
   document.getElementById('liveProfitBox').innerHTML = `
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;">
-      <div>Total Terjual: <strong>${totalCups} cup</strong>${lit ? ` + ${lit}L` : ''}${snack ? ` + ${snack} snack` : ''}</div>
+      <div>Total Terjual: <strong>${totalCups} item</strong></div>
       <div>Diskon/Member: <strong>-${rp(discountTotal)}</strong></div>
       <div>Omzet Bersih: <strong>${rp(rev)}</strong></div>
       <div>Total HPP: <strong>${isOwner ? rp(hpp) : '••••••'}</strong></div>
@@ -3026,7 +3559,7 @@ function calcLiveProfit() {
   if (!autoDeduct) {
     previewEl.innerHTML = `<span style="color:var(--muted);">Pemotongan stok otomatis dinonaktifkan untuk entri ini.</span>`;
   } else {
-    const reqMap = computeRequiredStockDeduction(cupsMap, lit);
+    const reqMap = computeRequiredStockDeduction(cupsMap);
     const parts = Object.entries(reqMap).map(([sid, amt]) => {
       const item = state.stock.find(s => s.id === sid);
       if (!item) return '';
@@ -3034,10 +3567,10 @@ function calcLiveProfit() {
       const willExhaust = item.end < amt;
       return `<span style="${willExhaust ? 'color:var(--red);font-weight:700;' : ''}">${shortName}: <strong>-${amt.toLocaleString('id-ID')} ${item.unit}</strong>${willExhaust ? ' (Stok Kurang!)' : ''}</span>`;
     }).filter(Boolean);
-    previewEl.innerHTML = parts.length ? parts.join(' &nbsp;•&nbsp; ') : 'Belum ada cup/literan yang diinput.';
+    previewEl.innerHTML = parts.length ? parts.join(' &nbsp;•&nbsp; ') : 'Belum ada item terjual yang diinput.';
   }
 
-  return { workDays, channel, cupsMap, totalCups, discountTotal, rev, hpp, opexDaily, petty, lit, snack, net };
+  return { workDays, channel, cupsMap, totalCups, discountTotal, rev, hpp, opexDaily, petty, net };
 }
 
 function restoreStockFromMap(deductedMap) {
@@ -3077,7 +3610,7 @@ function saveDailyProfit() {
 
   let appliedMap = null;
   if (autoDeduct) {
-    const reqMap = computeRequiredStockDeduction(calc.cupsMap, calc.lit);
+    const reqMap = computeRequiredStockDeduction(calc.cupsMap);
     appliedMap = applyStockDeduction(reqMap);
     stockChanged = true;
 
@@ -3095,8 +3628,6 @@ function saveDailyProfit() {
     workDays: calc.workDays,
     channel: calc.channel,
     cups: calc.cupsMap,
-    literan: calc.lit,
-    snack: calc.snack,
     discountTotal: calc.discountTotal,
     petty: calc.petty,
     totalCups: calc.totalCups,
@@ -3127,8 +3658,6 @@ function editProfitEntry(date) {
   document.getElementById('pDate').value = p.date;
   document.getElementById('pWorkDays').value = String(p.workDays || 26);
   document.getElementById('pChannel').value = p.channel || 'offline';
-  document.getElementById('pLiteran').value = p.literan || 0;
-  document.getElementById('pSnack').value = p.snack || 0;
   document.getElementById('pDiscountTotal').value = p.discountTotal || 0;
   document.getElementById('pPetty').value = p.petty || 0;
   document.getElementById('chkAutoDeductStock').checked = p.stockDeducted !== null;
@@ -3155,8 +3684,6 @@ function deleteProfitEntry(date) {
 
 function resetDailyForm() {
   document.getElementById('pDate').value = new Date().toISOString().slice(0, 10);
-  document.getElementById('pLiteran').value = 0;
-  document.getElementById('pSnack').value = 0;
   document.getElementById('pDiscountTotal').value = 0;
   document.getElementById('pPetty').value = 0;
   document.getElementById('chkAutoDeductStock').checked = true;
@@ -3182,12 +3709,12 @@ function renderProfitDashboard() {
     <div class="kpi">
       <div class="kpi-label">Omzet Bersih Terakhir</div>
       <div class="kpi-val">${rp(latest.rev)}</div>
-      <div class="kpi-note">${latest.totalCups || 0} cup | Diskon ${rp(latest.discountTotal || 0)}</div>
+      <div class="kpi-note">${latest.totalCups || 0} item | Diskon ${rp(latest.discountTotal || 0)}</div>
     </div>
     <div class="kpi accent">
       <div class="kpi-label">Rata-Rata Laba / Hari</div>
       <div class="kpi-val">${isOwner ? rp(avgNet) : '🔒 ••••••'}</div>
-      <div class="kpi-note">Rata-rata ${avgCups.toFixed(1)} cup/hari</div>
+      <div class="kpi-note">Rata-rata ${avgCups.toFixed(1)} item/hari</div>
     </div>
     <div class="kpi green">
       <div class="kpi-label">Akumulasi Laba Tercatat</div>
@@ -3201,7 +3728,7 @@ function renderProfitDashboard() {
     <tr>
       <td><strong>${p.date}</strong></td>
       <td>${p.recordedBy || '-'}</td>
-      <td class="num">${p.totalCups} cup</td>
+      <td class="num">${p.totalCups} item</td>
       <td class="num" style="color:var(--red);">${(p.discountTotal || 0) > 0 ? '-' + rp(p.discountTotal) : 'Rp 0'}</td>
       <td class="num"><strong>${rp(p.rev)}</strong></td>
       <td class="num">${isOwner ? rp(p.hpp) : '••••••'}</td>
@@ -3209,9 +3736,9 @@ function renderProfitDashboard() {
       <td class="num" style="font-weight:700;color:${!isOwner ? 'var(--muted)' : (p.netProfit >= 0 ? 'var(--green)' : 'var(--red)')};">
         ${isOwner ? rp(p.netProfit) : '🔒 ••••••'}
       </td>
-      <td>
+      <td style="white-space:nowrap;">
         <button class="btn btn-light btn-sm" onclick="editProfitEntry('${p.date}')">✎</button>
-        ${isOwner ? `<button class="btn btn-red btn-sm" onclick="deleteProfitEntry('${p.date}')">✕</button>` : ''}
+        <button class="btn btn-red btn-sm" onclick="deleteProfitEntry('${p.date}')" title="Hapus Riwayat">✕</button>
       </td>
     </tr>
   `).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Belum ada data keuntungan harian.</td></tr>';
@@ -3262,20 +3789,20 @@ function renderProfitDashboard() {
 
 function exportProfitCSV() {
   if (!isOwnerRole()) return showToast('Ekspor laporan keuangan khusus Owner');
-  const rows = [['Tanggal', 'Dicatat Oleh', 'Kanal', 'Total Cup', 'Literan', 'Snack', 'Diskon_Member', 'Omzet_Bersih', 'HPP', 'OpEx_Harian', 'Kas_Kecil', 'Laba_Bersih']];
+  const rows = [['Tanggal', 'Dicatat Oleh', 'Kanal', 'Total_Item', 'Diskon_Member', 'Omzet_Bersih', 'HPP', 'OpEx_Harian', 'Kas_Kecil', 'Laba_Bersih']];
   state.profits.forEach(p => {
-    rows.push([p.date, p.recordedBy || '-', p.channel, p.totalCups, p.literan || 0, p.snack || 0, p.discountTotal || 0, p.rev, p.hpp, p.opexDaily, p.petty || 0, p.netProfit]);
+    rows.push([p.date, p.recordedBy || '-', p.channel, p.totalCups, p.discountTotal || 0, p.rev, p.hpp, p.opexDaily, p.petty || 0, p.netProfit]);
   });
   const csv = rows.map(r => r.join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'keuntungan_harian_kopi_setara.csv';
+  a.download = 'keuntungan_harian_setara_coffee.csv';
   a.click();
 }
 
 // =========================================================
-// 11. TAB 2: HPP, HARGA MEMBER & MENU BOM (OWNER ONLY)
+// 12. TAB 2: HPP, HARGA MEMBER & MENU BOM (OWNER ONLY)
 // =========================================================
 function setTier(t) {
   state.tier = t;
@@ -3315,42 +3842,56 @@ function applyGlobalMemberDiscount(pct) {
   showToast(`⭐ Harga member seluruh menu diatur ke diskon ${pct}%!`);
 }
 
+function resetToSetaraMenu() {
+  state.menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
+  state.menuCategories = [...DEFAULT_MENU_CATEGORIES];
+  syncModule('hpp');
+  renderCategorySelectors();
+  renderPosMenuGrid();
+  renderHpp();
+  renderDailyMenuInputs();
+  calcLiveProfit();
+  renderSim();
+  showToast('🔄 Daftar 19 menu Setara Coffee berhasil dimuat ulang!');
+}
+
 function renderHpp() {
   document.getElementById('tierBawahBtn').classList.toggle('active', state.tier === 'bawah');
   document.getElementById('tierAtasBtn').classList.toggle('active', state.tier === 'atas');
   document.getElementById('chkKresek').checked = !!state.chkKresek;
   document.getElementById('chkGalon').checked = !!state.chkGalon;
 
+  const catFilter = document.getElementById('hppCatFilter')?.value || 'ALL';
+  const filteredMenus = state.menus.filter(m => catFilter === 'ALL' || m.category === catFilter);
+
   const tbody = document.getElementById('hppTableBody');
-  tbody.innerHTML = state.menus.map(m => {
+  tbody.innerHTML = filteredMenus.map(m => {
     const hpp = getMenuHpp(m);
     const gm = m.price - hpp;
-    const pct = (gm / m.price) * 100;
+    const pct = m.price > 0 ? (gm / m.price) * 100 : 0;
     const memP = typeof m.memberPrice === 'number' ? m.memberPrice : Math.round((m.price * 0.9) / 500) * 500;
-    const memGm = memP - hpp;
-    const memPct = memP > 0 ? (memGm / memP) * 100 : 0;
     const on20 = Math.ceil((m.price / 0.80) / 500) * 500;
     const on25 = Math.ceil((m.price / 0.75) / 500) * 500;
     const bomCount = (m.bom || []).length;
     return `
       <tr>
-        <td><strong>${m.name}</strong></td>
+        <td><strong>${m.name}</strong>${m.signature ? ' <span style="color:#d97706;">★</span>' : ''}</td>
+        <td><span class="badge badge-blue">${m.category || 'Coffee Series'}</span></td>
         <td class="num">${rp(m.price)}</td>
         <td class="num">
-          <input type="number" step="500" style="width:86px;text-align:right;font-weight:700;color:var(--purple);" value="${memP}" onchange="updateMenuMemberPrice('${m.id}', this.value)" />
+          <input type="number" step="500" style="width:82px;text-align:right;font-weight:700;color:var(--purple);" value="${memP}" onchange="updateMenuMemberPrice('${m.id}', this.value)" />
         </td>
         <td class="num">${rp(hpp)}</td>
         <td class="num"><span class="badge ${pct >= 60 ? 'badge-green' : 'badge-amber'}">${pct.toFixed(1)}%</span></td>
-        <td class="num"><span class="badge ${memPct >= 55 ? 'badge-purple' : 'badge-amber'}">${memPct.toFixed(1)}%</span></td>
         <td class="num">${rp(on20)}</td>
         <td class="num">${rp(on25)}</td>
-        <td>
+        <td style="white-space:nowrap;">
           <button class="btn btn-light btn-sm" onclick="openBomModal('${m.id}')">🧪 Stok (${bomCount})</button>
-          ${m.custom ? `<button class="btn btn-red btn-sm" onclick="deleteMenu('${m.id}')">✕</button>` : ''}
+          <button class="btn btn-red btn-sm" onclick="deleteMenu('${m.id}')" title="Hapus Menu">✕</button>
         </td>
       </tr>
     `;
-  }).join('');
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Tidak ada menu pada kategori ini.</td></tr>';
 }
 
 function openBomModal(menuId) {
@@ -3365,7 +3906,7 @@ function openBomModal(menuId) {
   openModal('bomModal');
 }
 
-function addBomRow(selectedId = 'st1', qty = 10) {
+function addBomRow(selectedId = 'st1', qty = 1) {
   const wrap = document.getElementById('bomRowsWrap');
   const row = document.createElement('div');
   row.className = 'form-row bom-row';
@@ -3374,7 +3915,7 @@ function addBomRow(selectedId = 'st1', qty = 10) {
   row.innerHTML = `
     <select class="bom-sid">${options}</select>
     <div style="display:flex;gap:6px;">
-      <input type="number" step="0.5" min="0" value="${qty}" class="bom-qty" placeholder="Takaran per cup" />
+      <input type="number" step="0.5" min="0" value="${qty}" class="bom-qty" placeholder="Takaran per porsi" />
       <button type="button" class="btn btn-red btn-sm" onclick="this.closest('.bom-row').remove()">✕</button>
     </div>
   `;
@@ -3401,18 +3942,26 @@ function saveMenuBom() {
 
 function addMenu() {
   const name = document.getElementById('newMenuName').value.trim();
+  const category = document.getElementById('newMenuCat').value || 'Coffee Series';
   const price = Number(document.getElementById('newMenuPrice').value) || 0;
   const memberPrice = Number(document.getElementById('newMenuMemberPrice').value) || Math.round((price * 0.9) / 500) * 500;
   const hppBawah = Number(document.getElementById('newMenuHppB').value) || 0;
   const hppAtas = Number(document.getElementById('newMenuHppA').value) || 0;
+  const signature = document.getElementById('newMenuSig').checked;
+  const noCupCost = document.getElementById('newMenuNoCup').checked || category === 'Snack Series';
+
   if (!name || price <= 0) return showToast('Lengkapi nama dan harga menu');
   const newId = 'm-' + Date.now();
   state.menus.push({
-    id: newId, name, price, memberPrice, hppBawah, hppAtas, custom: true,
-    bom: [{ stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
+    id: newId, name, category, price, memberPrice, hppBawah, hppAtas,
+    signature, noCupCost, custom: true,
+    bom: noCupCost ? [] : [{ stockId: 'st10', qty: 1 }, { stockId: 'st11', qty: 1 }]
   });
   syncModule('hpp');
   document.getElementById('newMenuName').value = '';
+  document.getElementById('newMenuSig').checked = false;
+  document.getElementById('newMenuNoCup').checked = false;
+  renderCategorySelectors();
   renderPosMenuGrid();
   renderHpp();
   renderDailyMenuInputs();
@@ -3423,16 +3972,20 @@ function addMenu() {
 
 function deleteMenu(id) {
   state.menus = state.menus.filter(m => m.id !== id);
+  delete posCart[id];
   syncModule('hpp');
+  renderCategorySelectors();
   renderPosMenuGrid();
+  renderPosCart();
   renderHpp();
   renderDailyMenuInputs();
   calcLiveProfit();
   renderSim();
+  showToast('Menu dihapus');
 }
 
 // =========================================================
-// 12. TAB 3: KANBAN EKSPANSI
+// 13. TAB 3: KANBAN EKSPANSI
 // =========================================================
 const KANBAN_COLS = [
   { id: 'backlog', label: 'Rencana / Backlog' },
@@ -3487,6 +4040,7 @@ function deleteKanban(id) {
   state.kanban = state.kanban.filter(c => c.id !== id);
   syncModule('kanban');
   renderKanban();
+  showToast('Kartu Kanban dihapus');
 }
 
 function openKanbanModal() {
@@ -3508,7 +4062,7 @@ function saveKanbanCard() {
 }
 
 // =========================================================
-// 13. TAB 4: SOP & CHECKLIST
+// 14. TAB 4: SOP & CHECKLIST
 // =========================================================
 function setBatch(mult, btn) {
   state.batch = mult;
@@ -3610,6 +4164,7 @@ function deleteSop(id) {
   state.sops = state.sops.filter(s => s.id !== id);
   syncModule('sop');
   renderSop();
+  showToast('SOP dihapus');
 }
 
 function renderChecklist() {
@@ -3638,12 +4193,12 @@ function resetChecklist() {
 }
 
 // =========================================================
-// 14. TAB 5: STOK & OPNAME
+// 15. TAB 5: STOK, OPNAME & MODUL DEFECTA / BARANG RUSAK
 // =========================================================
 function renderStock() {
   const isOwner = isOwnerRole();
   const q = (document.getElementById('stockSearch').value || '').toLowerCase();
-  const cat = document.getElementById('stockCatFilter').value;
+  const cat = document.getElementById('stockCatFilter').value || 'ALL';
   const lowOnly = document.getElementById('stockLowOnly').checked;
 
   let lowCount = 0, assetVal = 0, usedVal = 0;
@@ -3658,7 +4213,7 @@ function renderStock() {
     <div class="kpi"><div class="kpi-label">Total Jenis Barang</div><div class="kpi-val">${state.stock.length} item</div></div>
     <div class="kpi ${lowCount > 0 ? 'red' : 'green'}"><div class="kpi-label">Perlu Restock</div><div class="kpi-val">${lowCount} item</div></div>
     <div class="kpi accent"><div class="kpi-label">Nilai Aset Stok Akhir</div><div class="kpi-val">${isOwner ? rp(assetVal) : '🔒 ••••••'}</div></div>
-    <div class="kpi"><div class="kpi-label">Estimasi Terpakai Hari Ini</div><div class="kpi-val">${isOwner ? rp(usedVal) : '🔒 ••••••'}</div></div>
+    <div class="kpi"><div class="kpi-label">Estimasi Terpakai</div><div class="kpi-val">${isOwner ? rp(usedVal) : '🔒 ••••••'}</div></div>
   `;
 
   const filtered = state.stock.filter(item => {
@@ -3677,22 +4232,109 @@ function renderStock() {
         <td>${item.cat}</td>
         <td class="num">${isOwner ? rp(item.price) + '/' + item.unit : '••••••'}</td>
         <td class="num">${item.start}</td>
-        <td class="num"><input type="number" style="width:74px;text-align:right;" value="${item.inQty}" onchange="updateStockNum('${item.id}','inQty',this.value)" /></td>
-        <td class="num"><input type="number" style="width:80px;text-align:right;" value="${item.end}" onchange="updateStockNum('${item.id}','end',this.value)" /></td>
+        <td class="num"><input type="number" style="width:70px;text-align:right;" value="${item.inQty}" onchange="updateStockNum('${item.id}','inQty',this.value)" /></td>
+        <td class="num"><input type="number" style="width:76px;text-align:right;" value="${item.end}" onchange="updateStockNum('${item.id}','end',this.value)" /></td>
         <td class="num"><strong>${used} ${item.unit}</strong></td>
         <td><span class="badge ${isLow ? 'badge-red' : 'badge-green'}">${isLow ? 'Restock' : 'Aman'}</span></td>
-        <td class="owner-only ${!isOwner ? 'locked-hide' : ''}">
-          <button class="btn btn-light btn-sm" onclick="openStockModal('${item.id}')">✎</button>
-          <button class="btn btn-red btn-sm" onclick="deleteStockItem('${item.id}')">✕</button>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-light btn-sm owner-only ${!isOwner ? 'locked-hide' : ''}" onclick="openStockModal('${item.id}')">✎</button>
+          <button class="btn btn-red btn-sm" onclick="deleteStockItem('${item.id}')" title="Hapus Barang">✕</button>
         </td>
       </tr>
     `;
-  }).join('');
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Tidak ada barang stok yang cocok.</td></tr>';
+
+  // Populate Defecta stock dropdown & render defecta history
+  renderDefectaSection();
 
   const logsBox = document.getElementById('stockLogsBox');
   logsBox.innerHTML = state.stockLogs.length
     ? state.stockLogs.map(l => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${l.date}</strong> — Biaya terpakai: <strong>${isOwner ? rp(l.usedCost) : '••••••'}</strong> | Nilai sisa: ${isOwner ? rp(l.endAsset) : '••••••'}</div>`).join('')
     : '<p style="color:var(--muted);">Belum ada riwayat tutup buku harian.</p>';
+}
+
+function renderDefectaSection() {
+  const isOwner = isOwnerRole();
+  const sel = document.getElementById('defectaStockId');
+  if (sel) {
+    const curVal = sel.value;
+    sel.innerHTML = state.stock.map(s =>
+      `<option value="${s.id}" ${s.id === curVal ? 'selected' : ''}>${s.name} (Sisa: ${s.end} ${s.unit})</option>`
+    ).join('');
+  }
+
+  const totalLoss = state.defectaLogs.reduce((sum, d) => sum + (Number(d.lossValue) || 0), 0);
+  const badge = document.getElementById('defectaTotalLossBadge');
+  if (badge) {
+    badge.textContent = isOwner ? `Total Kerugian: ${rp(totalLoss)}` : `Total Catatan: ${state.defectaLogs.length} item`;
+  }
+
+  const tbody = document.getElementById('defectaTableBody');
+  if (tbody) {
+    tbody.innerHTML = state.defectaLogs.map(d => `
+      <tr>
+        <td><strong>${d.date}</strong> <span style="font-size:11px;color:var(--muted);">${d.time}</span></td>
+        <td><strong>${d.stockName}</strong></td>
+        <td class="num" style="color:var(--red);font-weight:700;">-${d.qty} ${d.unit}</td>
+        <td class="num">${isOwner ? rp(d.lossValue) : '••••••'}</td>
+        <td><span class="badge badge-amber">${d.reason}</span> ${d.note ? `<span style="font-size:11.5px;color:var(--muted);">(${d.note})</span>` : ''}</td>
+        <td>${d.recordedBy || '-'}</td>
+        <td><button class="btn btn-red btn-sm" onclick="deleteDefecta('${d.id}')" title="Hapus & Kembalikan Stok">✕</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Belum ada catatan barang rusak / defecta.</td></tr>';
+  }
+}
+
+function recordDefecta() {
+  const stockId = document.getElementById('defectaStockId').value;
+  const qty = Math.max(0, Number(document.getElementById('defectaQty').value) || 0);
+  const reason = document.getElementById('defectaReason').value;
+  const note = document.getElementById('defectaNote').value.trim();
+
+  const item = state.stock.find(s => s.id === stockId);
+  if (!item) return showToast('Pilih barang stok terlebih dahulu');
+  if (qty <= 0) return showToast('Jumlah rusak harus lebih dari 0');
+  if (item.end < qty) return showToast(`Stok ${item.name} hanya tersisa ${item.end} ${item.unit}`);
+
+  item.end = Math.max(0, Math.round((item.end - qty) * 100) / 100);
+  const lossValue = Math.round(qty * item.price);
+  const now = new Date();
+
+  state.defectaLogs.unshift({
+    id: 'def-' + Date.now(),
+    date: now.toISOString().slice(0, 10),
+    time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+    stockId: item.id,
+    stockName: item.name,
+    unit: item.unit,
+    qty,
+    lossValue,
+    reason,
+    note,
+    recordedBy: currentUser ? currentUser.name : 'Kasir'
+  });
+
+  document.getElementById('defectaQty').value = 1;
+  document.getElementById('defectaNote').value = '';
+  syncModule('stock');
+  renderStock();
+  calcLiveProfit();
+  showToast(`⚠ Defecta ${item.name} (-${qty} ${item.unit}) dicatat & stok dipotong!`);
+}
+
+function deleteDefecta(id) {
+  const idx = state.defectaLogs.findIndex(d => d.id === id);
+  if (idx < 0) return;
+  const log = state.defectaLogs[idx];
+  const item = state.stock.find(s => s.id === log.stockId);
+  if (item) {
+    item.end = Math.round((item.end + Number(log.qty)) * 100) / 100;
+  }
+  state.defectaLogs.splice(idx, 1);
+  syncModule('stock');
+  renderStock();
+  calcLiveProfit();
+  showToast('Catatan defecta dihapus & stok dikembalikan');
 }
 
 function updateStockNum(id, field, val) {
@@ -3706,6 +4348,7 @@ function updateStockNum(id, field, val) {
 
 function openStockModal(id = '') {
   if (!isOwnerRole()) return showToast('Hanya Owner yang dapat menambah/mengedit item stok');
+  renderCategorySelectors();
   document.getElementById('editStockId').value = id;
   if (id) {
     const item = state.stock.find(x => x.id === id);
@@ -3753,10 +4396,10 @@ function saveStockItem() {
 }
 
 function deleteStockItem(id) {
-  if (!isOwnerRole()) return;
   state.stock = state.stock.filter(x => x.id !== id);
   syncModule('stock');
   renderStock();
+  showToast('Barang stok dihapus');
 }
 
 function closeDailyStockBook() {
@@ -3787,7 +4430,7 @@ function calcBiangAudit() {
 }
 
 // =========================================================
-// 15. TAB 6: SIMULASI & ROI (OWNER ONLY)
+// 16. TAB 6: SIMULASI & ROI (OWNER ONLY)
 // =========================================================
 function renderSim() {
   const cups = Number(document.getElementById('simCups').value);
@@ -3801,11 +4444,12 @@ function renderSim() {
   document.getElementById('lblSimLit').textContent = lit + ' botol';
   document.getElementById('lblSimSnack').textContent = snack + ' porsi';
 
-  const avgPrice = state.menus.reduce((s, m) => s + m.price, 0) / state.menus.length;
-  const avgHpp = state.menus.reduce((s, m) => s + getMenuHpp(m), 0) / state.menus.length;
+  const drinkMenus = state.menus.filter(m => !m.noCupCost);
+  const avgPrice = drinkMenus.length ? drinkMenus.reduce((s, m) => s + m.price, 0) / drinkMenus.length : 19500;
+  const avgHpp = drinkMenus.length ? drinkMenus.reduce((s, m) => s + getMenuHpp(m), 0) / drinkMenus.length : 6200;
 
-  const dailyRev = cups * avgPrice + lit * 65000 + snack * 15000;
-  const dailyHpp = cups * avgHpp + lit * 18644 + snack * 9000;
+  const dailyRev = cups * avgPrice + lit * 65000 + snack * 18000;
+  const dailyHpp = cups * avgHpp + lit * 18644 + snack * 10800;
   const monthlyRev = dailyRev * days;
   const monthlyHpp = dailyHpp * days;
   const monthlyOpex = 4075000 + 20000;
@@ -3856,15 +4500,65 @@ function renderSim() {
 }
 
 // =========================================================
-// 16. BACKUP EXPORT / IMPORT & INIT
+// 17. ANDROID NAVIGATION, FLOATING CART & BACKUP
 // =========================================================
+function openAndroidMoreSheet() {
+  const isOwner = isOwnerRole();
+  document.querySelectorAll('#androidMoreSheet .owner-only').forEach(el => {
+    el.classList.toggle('locked-hide', !isOwner);
+  });
+  const accInfo = document.getElementById('sheetUserSummary');
+  if (accInfo) {
+    accInfo.textContent = currentUser
+      ? `${currentUser.name} (${currentUser.role.toUpperCase()} • ${currentUser.shift || '-'})`
+      : 'Belum login';
+  }
+  openModal('androidMoreSheet');
+}
+
+function selectMoreMenuTab(tabName) {
+  closeModal('androidMoreSheet');
+  switchTab(tabName);
+}
+
+function updateAndroidBottomNav(tabName) {
+  const primaryTabs = ['pos', 'profit', 'sop', 'stock'];
+  document.querySelectorAll('.android-nav-item').forEach(btn => {
+    const target = btn.dataset.nav;
+    if (primaryTabs.includes(tabName)) {
+      btn.classList.toggle('active', target === tabName);
+    } else {
+      btn.classList.toggle('active', target === 'more');
+    }
+  });
+}
+
+function scrollToPosCart() {
+  const el = document.getElementById('posCheckoutCard');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function updateAndroidFloatingCart(lines, total) {
+  const bar = document.getElementById('androidFloatingCartBar');
+  if (!bar) return;
+  const activeTab = document.querySelector('.panel.active')?.id;
+  const totalQty = lines.reduce((s, l) => s + l.qty, 0);
+  if (activeTab === 'tab-pos' && totalQty > 0) {
+    document.getElementById('androidCartBadge').textContent = totalQty + ' Item';
+    document.getElementById('androidCartTotal').textContent = rp(total);
+    bar.classList.add('visible');
+  } else {
+    bar.classList.remove('visible');
+  }
+}
+
 function exportBackup() {
   if (!isOwnerRole()) return showToast('Backup database khusus Owner');
   const payload = { state, cloudSettings };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'backup_kopi_setara_os_' + new Date().toISOString().slice(0, 10) + '.json';
+  a.download = 'backup_setara_coffee_os_' + new Date().toISOString().slice(0, 10) + '.json';
   a.click();
   showToast('File backup JSON berhasil diunduh');
 }
@@ -3897,6 +4591,12 @@ function importBackup(e) {
   reader.readAsText(file);
 }
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
 function initAll() {
   document.getElementById('pDate').value = new Date().toISOString().slice(0, 10);
   document.getElementById('pinDefaultHint').style.display = state.storeProfile.pinCustomized ? 'none' : 'block';
@@ -3907,6 +4607,7 @@ function initAll() {
   } else {
     renderPinDots();
   }
+  renderCategorySelectors();
   renderQuickDiscountButtons();
   renderPosMenuGrid();
   renderPosCart();
