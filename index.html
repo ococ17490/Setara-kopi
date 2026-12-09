@@ -875,16 +875,37 @@
     </div>
   </section>
 
-  <!-- TAB 1: KEUNTUNGAN HARIAN & TUTUP KASIR -->
+  <!-- TAB 1: KEUNTUNGAN HARIAN & TUTUP KASIR (TERINTEGRASI TAB 2 HPP) -->
   <section id="tab-profit" class="panel">
     <div class="grid-4" id="profitKpis"></div>
+
+    <!-- BANNER SINKRONISASI PARAMETER HPP DARI TAB 2 -->
+    <div class="card" style="padding:11px 14px;background:var(--surface-alt);border-color:#d8c7b4;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="font-size:12.5px;" id="tab1HppSyncStatus">
+          🔗 <strong>Sinkron Tab 2 (HPP):</strong> Memuat tarif...
+        </div>
+        <div class="owner-only" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <div class="pill-group">
+            <button type="button" class="pill-btn active" id="t1TierBawahBtn" onclick="setTier('bawah')">Tarif Bawah</button>
+            <button type="button" class="pill-btn" id="t1TierAtasBtn" onclick="setTier('atas')">Tarif Atas</button>
+          </div>
+          <button type="button" class="btn btn-light btn-sm" onclick="recalculateAllHistoryFromTab2()" title="Terapkan tarif HPP Tab 2 terbaru ke seluruh riwayat harian">
+            🔄 Sync Ulang HPP Riwayat
+          </button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="switchTab('hpp')">
+            ⚙ Kelola HPP & Menu (Tab 2)
+          </button>
+        </div>
+      </div>
+    </div>
 
     <div class="grid-2">
       <div class="card">
         <div class="card-header">
           <div>
             <div class="card-title">Rekap Penjualan Harian & Tutup Kasir</div>
-            <div class="card-sub">Terisi otomatis dari transaksi POS atau input rekap manual</div>
+            <div class="card-sub">Harga & HPP per menu otomatis mengikuti pengaturan Tab 2</div>
           </div>
           <span class="badge badge-amber" id="editingDateBadge">Hari Ini</span>
         </div>
@@ -899,21 +920,25 @@
               <option value="30">30 Hari (OpEx Rp 135.833/hari)</option>
             </select>
           </label>
-          <label class="field">Kanal Penjualan Manual
-            <select id="pChannel" onchange="calcLiveProfit()">
-              <option value="offline">Offline / Kasir Toko (0% Komisi)</option>
-              <option value="online20">Online Delivery (Komisi 20%)</option>
-              <option value="online25">Online Delivery (Komisi 25%)</option>
+          <label class="field">Tier Harga Penjualan (Sinkron Tab 2)
+            <select id="pChannel" onchange="onTab1ChannelChange()">
+              <option value="offline">🏷 Harga Normal (Tab 2)</option>
+              <option value="member">⭐ Harga Member (Tab 2)</option>
+              <option value="online20">🛵 Online Delivery (Komisi 20%)</option>
+              <option value="online25">🛵 Online Delivery (Komisi 25%)</option>
             </select>
           </label>
         </div>
 
-        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Jumlah Terjual per Item Menu:</div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:10px 0 6px;">
+          <span style="font-size:12px;font-weight:700;color:var(--primary);">Jumlah Terjual per Item Menu (Harga & HPP Tab 2):</span>
+          <div id="tab1CategoryPills" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+        </div>
         <div class="form-row" id="dailyMenuInputs"></div>
 
-        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Diskon & Kas Kecil Harian:</div>
+        <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Diskon Tambahan & Kas Kecil Harian:</div>
         <div class="form-row">
-          <label class="field">Total Diskon / Member (Rp)
+          <label class="field">Total Diskon / Voucher (Rp)
             <input type="number" id="pDiscountTotal" min="0" step="500" value="0" oninput="calcLiveProfit()" />
           </label>
           <label class="field">Pengeluaran Kas Kecil (Rp)
@@ -958,7 +983,7 @@
       <div class="card-header">
         <div>
           <div class="card-title">Riwayat Penjualan & Keuntungan Per Hari</div>
-          <div class="card-sub">Klik Edit untuk memuat data atau ✕ untuk menghapus entri</div>
+          <div class="card-sub">Klik 📊 untuk rincian HPP per menu, ✎ untuk edit, atau ✕ untuk hapus</div>
         </div>
       </div>
       <div class="table-wrap">
@@ -982,13 +1007,15 @@
     </div>
   </section>
 
-  <!-- TAB 2: HPP, HARGA MEMBER & KELOLA MENU (OWNER ONLY) -->
+  <!-- TAB 2: HPP, HARGA MEMBER & PERFORMA MENU (TERINTEGRASI TAB 1) -->
   <section id="tab-hpp" class="panel">
+    <div class="grid-4" id="hppSalesKpis"></div>
+
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">Daftar Menu, HPP & Harga Member — Setara Coffee</div>
-          <div class="card-sub">Selaras dengan daftar menu fisik Coffee Series, Non Coffee & Snack Series</div>
+          <div class="card-title">Master Menu, HPP & Kontribusi Laba (Sinkron Tab 1 & POS)</div>
+          <div class="card-sub">Edit harga atau HPP langsung di tabel — Tab 1 & POS otomatis terbarui</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <select id="hppCatFilter" onchange="renderHpp()" style="width:auto;"></select>
@@ -998,12 +1025,12 @@
           </div>
           <button class="btn btn-light btn-sm" onclick="applyGlobalMemberDiscount(10)">⭐ Member -10%</button>
           <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;">
-            <input type="checkbox" id="chkKresek" checked onchange="onHppOptionChange()" /> +Kresek
+            <input type="checkbox" id="chkKresek" checked onchange="onHppOptionChange()" /> +Kresek Rp 250
           </label>
           <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;">
-            <input type="checkbox" id="chkGalon" checked onchange="onHppOptionChange()" /> +Galon
+            <input type="checkbox" id="chkGalon" checked onchange="onHppOptionChange()" /> +Galon Rp 26
           </label>
-          <button class="btn btn-light btn-sm" onclick="resetToSetaraMenu()" title="Kembalikan 19 menu standar Setara Coffee">🔄 Reset Menu Setara</button>
+          <button class="btn btn-light btn-sm" onclick="resetToSetaraMenu()" title="Kembalikan 19 menu standar Setara Coffee">🔄 Reset Menu</button>
         </div>
       </div>
 
@@ -1015,10 +1042,10 @@
               <th>Kategori</th>
               <th class="num">Harga Normal</th>
               <th class="num">Harga Member</th>
-              <th class="num">HPP</th>
+              <th class="num">HPP Aktif</th>
               <th class="num">Margin</th>
-              <th class="num">Online 20%</th>
-              <th class="num">Online 25%</th>
+              <th class="num">Terjual (Tab 1)</th>
+              <th class="num">Total Laba Kotor</th>
               <th>Resep Stok & Hapus</th>
             </tr>
           </thead>
@@ -2186,6 +2213,8 @@ function applyRolePermissions() {
     switchTab('pos');
   }
 
+  syncTab1HppBadge();
+  renderDailyMenuInputs(getCurrentDailyInputsMap());
   calcLiveProfit();
   renderProfitDashboard();
   renderSop();
@@ -3456,8 +3485,10 @@ function disconnectFirebase() {
 }
 
 // =========================================================
-// 10. NAVIGATION & HPP HELPER
+// 10. NAVIGATION & HPP HELPER (SHARED BETWEEN TAB 1 & TAB 2)
 // =========================================================
+let tab1SelectedCategory = 'ALL';
+
 function switchTab(tabName) {
   if (!isOwnerRole() && ['hpp', 'kanban', 'sim'].includes(tabName)) {
     showToast('🔒 Menu ini khusus Owner — ganti akun ke Owner');
@@ -3465,6 +3496,14 @@ function switchTab(tabName) {
   }
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+  if (tabName === 'profit') {
+    syncTab1HppBadge();
+    renderDailyMenuInputs(getCurrentDailyInputsMap());
+    calcLiveProfit();
+    renderProfitDashboard();
+  } else if (tabName === 'hpp') {
+    renderHpp();
+  }
   updateAndroidBottomNav(tabName);
   const summary = getPosCartSummary();
   updateAndroidFloatingCart(summary.lines, summary.total);
@@ -3484,16 +3523,120 @@ function getMenuHpp(m) {
   return base + kresek + galon;
 }
 
+function getEffectiveMenuUnitPrice(m, channel) {
+  const normalPrice = m.price;
+  const memberPrice = typeof m.memberPrice === 'number' ? m.memberPrice : Math.round((m.price * 0.9) / 500) * 500;
+  if (channel === 'member') return memberPrice;
+  if (channel === 'online20') {
+    const onlinePrice = Math.ceil((normalPrice / 0.80) / 500) * 500;
+    return onlinePrice * 0.80;
+  }
+  if (channel === 'online25') {
+    const onlinePrice = Math.ceil((normalPrice / 0.75) / 500) * 500;
+    return onlinePrice * 0.75;
+  }
+  return normalPrice;
+}
+
+function syncTab1HppBadge() {
+  const el = document.getElementById('tab1HppSyncStatus');
+  if (el) {
+    const tierLabel = state.tier === 'bawah' ? 'Tarif Bawah (Hemat)' : 'Tarif Atas (Konservatif)';
+    const kresekLabel = state.chkKresek ? '+Kresek Rp 250' : 'Tanpa Kresek';
+    const galonLabel = state.chkGalon ? '+Galon Rp 26' : 'Tanpa Galon';
+    el.innerHTML = `🔗 <strong>Sinkron Tab 2 (HPP):</strong> <span class="badge badge-amber">${tierLabel}</span> • <span class="badge badge-blue">${kresekLabel}</span> • <span class="badge badge-blue">${galonLabel}</span>`;
+  }
+  const b1 = document.getElementById('t1TierBawahBtn');
+  const b2 = document.getElementById('t1TierAtasBtn');
+  if (b1) b1.classList.toggle('active', state.tier === 'bawah');
+  if (b2) b2.classList.toggle('active', state.tier === 'atas');
+}
+
+function getMenuSalesStatsFromTab1() {
+  const stats = {};
+  state.menus.forEach(m => {
+    stats[m.id] = { qty: 0, rev: 0, hppTotal: 0, grossProfit: 0 };
+  });
+
+  state.profits.forEach(p => {
+    const cups = p.cups || {};
+    const ch = p.channel || 'offline';
+    Object.entries(cups).forEach(([mid, rawQty]) => {
+      const qty = Math.max(0, Number(rawQty) || 0);
+      if (qty <= 0) return;
+      const m = state.menus.find(x => x.id === mid);
+      if (!m) return;
+      if (!stats[mid]) stats[mid] = { qty: 0, rev: 0, hppTotal: 0, grossProfit: 0 };
+      const unitPrice = getEffectiveMenuUnitPrice(m, ch);
+      const unitHpp = getMenuHpp(m);
+      const rev = qty * unitPrice;
+      const hppTot = qty * unitHpp;
+      stats[mid].qty += qty;
+      stats[mid].rev += rev;
+      stats[mid].hppTotal += hppTot;
+      stats[mid].grossProfit += (rev - hppTot);
+    });
+  });
+  return stats;
+}
+
 // =========================================================
 // 11. TAB 1: KEUNTUNGAN HARIAN + AUTO POTONG STOK
 // =========================================================
-function renderDailyMenuInputs(prefill = {}) {
-  const box = document.getElementById('dailyMenuInputs');
-  box.innerHTML = state.menus.map(m => `
-    <label class="field">${m.name} (${rp(m.price)})
-      <input type="number" class="daily-cup-inp" data-mid="${m.id}" min="0" value="${prefill[m.id] ?? 0}" oninput="calcLiveProfit()" />
-    </label>
+function getCurrentDailyInputsMap() {
+  const map = {};
+  document.querySelectorAll('.daily-cup-inp').forEach(inp => {
+    map[inp.dataset.mid] = Math.max(0, Number(inp.value) || 0);
+  });
+  return map;
+}
+
+function setTab1Category(cat) {
+  const currentMap = getCurrentDailyInputsMap();
+  tab1SelectedCategory = cat;
+  renderDailyMenuInputs(currentMap);
+}
+
+function renderTab1CategoryPills() {
+  const wrap = document.getElementById('tab1CategoryPills');
+  if (!wrap) return;
+  const cats = ['ALL', ...(state.menuCategories || DEFAULT_MENU_CATEGORIES)];
+  wrap.innerHTML = cats.map(c => `
+    <button type="button" class="btn btn-sm ${tab1SelectedCategory === c ? 'btn-dark' : 'btn-light'}" style="padding:3px 8px;min-height:26px;font-size:11px;" onclick="setTab1Category('${c}')">
+      ${c === 'ALL' ? 'Semua' : c}
+    </button>
   `).join('');
+}
+
+function renderDailyMenuInputs(prefill = {}) {
+  renderTab1CategoryPills();
+  const isOwner = isOwnerRole();
+  const channel = document.getElementById('pChannel')?.value || 'offline';
+  const box = document.getElementById('dailyMenuInputs');
+  if (!box) return;
+
+  box.innerHTML = state.menus.map(m => {
+    const unitPrice = getEffectiveMenuUnitPrice(m, channel);
+    const unitHpp = getMenuHpp(m);
+    const unitGm = unitPrice - unitHpp;
+    const isHidden = tab1SelectedCategory !== 'ALL' && (m.category || 'Coffee Series') !== tab1SelectedCategory;
+    const subMeta = isOwner
+      ? `Jual ${rp(unitPrice)} • HPP ${rp(unitHpp)} (Laba +${rp(unitGm)})`
+      : `Harga: ${rp(unitPrice)}`;
+    return `
+      <label class="field" style="${isHidden ? 'display:none;' : ''}">
+        <span>${m.name}</span>
+        <span style="font-size:10.5px;font-weight:500;color:var(--muted);">${subMeta}</span>
+        <input type="number" class="daily-cup-inp" data-mid="${m.id}" min="0" value="${prefill[m.id] ?? 0}" oninput="calcLiveProfit()" />
+      </label>
+    `;
+  }).join('');
+}
+
+function onTab1ChannelChange() {
+  const currentMap = getCurrentDailyInputsMap();
+  renderDailyMenuInputs(currentMap);
+  calcLiveProfit();
 }
 
 function computeRequiredStockDeduction(cupsMap) {
@@ -3515,10 +3658,10 @@ function computeRequiredStockDeduction(cupsMap) {
 }
 
 function calcLiveProfit() {
+  syncTab1HppBadge();
   const isOwner = isOwnerRole();
   const workDays = Number(document.getElementById('pWorkDays').value) || 26;
   const channel = document.getElementById('pChannel').value;
-  const commRate = channel === 'online20' ? 0.20 : (channel === 'online25' ? 0.25 : 0);
   const opexDaily = Math.round(4075000 / workDays);
 
   let totalCups = 0, grossRev = 0, hpp = 0;
@@ -3528,10 +3671,9 @@ function calcLiveProfit() {
     cupsMap[inp.dataset.mid] = qty;
     const m = state.menus.find(x => x.id === inp.dataset.mid);
     if (!m) return;
-    const effectivePrice = commRate > 0 ? Math.ceil((m.price / (1 - commRate)) / 500) * 500 : m.price;
-    const netPriceAfterComm = effectivePrice * (1 - commRate);
+    const unitPrice = getEffectiveMenuUnitPrice(m, channel);
     totalCups += qty;
-    grossRev += qty * netPriceAfterComm;
+    grossRev += qty * unitPrice;
     hpp += qty * getMenuHpp(m);
   });
 
@@ -3545,9 +3687,9 @@ function calcLiveProfit() {
   document.getElementById('liveProfitBox').innerHTML = `
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;">
       <div>Total Terjual: <strong>${totalCups} item</strong></div>
-      <div>Diskon/Member: <strong>-${rp(discountTotal)}</strong></div>
+      <div>Diskon/Voucher: <strong>-${rp(discountTotal)}</strong></div>
       <div>Omzet Bersih: <strong>${rp(rev)}</strong></div>
-      <div>Total HPP: <strong>${isOwner ? rp(hpp) : '••••••'}</strong></div>
+      <div>Total HPP (Tab 2): <strong>${isOwner ? rp(hpp) : '••••••'}</strong></div>
       <div style="font-size:15px;color:${!isOwner ? 'var(--primary)' : (net >= 0 ? 'var(--green)' : 'var(--red)')};">
         Estimasi Laba Bersih: <strong>${isOwner ? rp(net) : '•••••• (Mode Owner)'}</strong>
       </div>
@@ -3573,24 +3715,77 @@ function calcLiveProfit() {
   return { workDays, channel, cupsMap, totalCups, discountTotal, rev, hpp, opexDaily, petty, net };
 }
 
-function restoreStockFromMap(deductedMap) {
-  if (!deductedMap || typeof deductedMap !== 'object') return;
-  Object.entries(deductedMap).forEach(([sid, amt]) => {
-    const item = state.stock.find(s => s.id === sid);
-    if (item) item.end = Math.round((item.end + Number(amt)) * 100) / 100;
+function recalculateAllHistoryFromTab2() {
+  if (!isOwnerRole()) return showToast('Hanya Owner yang dapat menyinkronkan ulang HPP riwayat');
+  if (!state.profits.length) return showToast('Belum ada data riwayat harian');
+
+  state.profits.forEach(p => {
+    const cups = p.cups || {};
+    let totalItems = 0;
+    let newHpp = 0;
+    Object.entries(cups).forEach(([mid, rawQty]) => {
+      const qty = Math.max(0, Number(rawQty) || 0);
+      if (qty <= 0) return;
+      const m = state.menus.find(x => x.id === mid);
+      if (!m) return;
+      totalItems += qty;
+      newHpp += qty * getMenuHpp(m);
+    });
+    if (totalItems > 0) {
+      p.totalCups = totalItems;
+      p.hpp = Math.round(newHpp);
+      const opex = p.opexDaily || Math.round(4075000 / (p.workDays || 26));
+      p.netProfit = Math.round((p.rev || 0) - p.hpp - opex - (p.petty || 0));
+    }
   });
+
+  syncModule('profits');
+  renderProfitDashboard();
+  renderHpp();
+  showToast('✔ Seluruh riwayat Tab 1 diperbarui mengikuti tarif HPP Tab 2!');
 }
 
-function applyStockDeduction(reqMap) {
-  const actualDeducted = {};
-  Object.entries(reqMap).forEach(([sid, amt]) => {
-    const item = state.stock.find(s => s.id === sid);
-    if (!item || amt <= 0) return;
-    const deduct = Math.min(item.end, amt);
-    item.end = Math.max(0, Math.round((item.end - deduct) * 100) / 100);
-    if (deduct > 0) actualDeducted[sid] = deduct;
+function openDayProfitBreakdown(date) {
+  const p = state.profits.find(x => x.date === date);
+  if (!p) return;
+  const isOwner = isOwnerRole();
+  const ch = p.channel || 'offline';
+  const lines = [];
+  let sumRev = 0, sumHpp = 0;
+
+  Object.entries(p.cups || {}).forEach(([mid, rawQty]) => {
+    const qty = Math.max(0, Number(rawQty) || 0);
+    if (qty <= 0) return;
+    const m = state.menus.find(x => x.id === mid);
+    const name = m ? m.name : mid;
+    const uPrice = m ? getEffectiveMenuUnitPrice(m, ch) : 0;
+    const uHpp = m ? getMenuHpp(m) : 0;
+    const r = qty * uPrice;
+    const h = qty * uHpp;
+    sumRev += r;
+    sumHpp += h;
+    lines.push(`${qty}x ${name}\n   Omzet: ${rp(r)}${isOwner ? ` | HPP: ${rp(h)} | Laba: +${rp(r - h)}` : ''}`);
   });
-  return actualDeducted;
+
+  const txt = `================================
+RINCIAN HPP & LABA PER MENU
+Tanggal : ${p.date}
+Tier    : ${getChannelLabel(ch)}
+Pencatat: ${p.recordedBy || '-'}
+--------------------------------
+${lines.length ? lines.join('\n') : '(Tidak ada rincian item per menu)'}
+--------------------------------
+Total Item   : ${p.totalCups} porsi/cup
+Diskon/Promo : -${rp(p.discountTotal || 0)}
+Omzet Bersih : ${rp(p.rev)}
+${isOwner ? `Total HPP    : ${rp(p.hpp)}\nOpEx + Kas   : ${rp((p.opexDaily || 0) + (p.petty || 0))}\nLaba Bersih  : ${rp(p.netProfit)}` : ''}
+================================`;
+
+  lastReceiptText = txt;
+  lastReceiptWaPhone = state.storeProfile.ownerWhatsapp || '';
+  document.getElementById('receiptModalTitle').textContent = '📊 Rincian Menu & HPP — ' + p.date;
+  document.getElementById('receiptPaperContent').textContent = txt;
+  openModal('receiptModal');
 }
 
 function saveDailyProfit() {
@@ -3648,8 +3843,9 @@ function saveDailyProfit() {
     renderStock();
   }
   renderProfitDashboard();
+  renderHpp();
   calcLiveProfit();
-  showToast('✔ Rekap harian ' + date + ' tersimpan!');
+  showToast('✔ Rekap harian ' + date + ' tersimpan & tersinkron ke Tab 2!');
 }
 
 function editProfitEntry(date) {
@@ -3661,6 +3857,7 @@ function editProfitEntry(date) {
   document.getElementById('pDiscountTotal').value = p.discountTotal || 0;
   document.getElementById('pPetty').value = p.petty || 0;
   document.getElementById('chkAutoDeductStock').checked = p.stockDeducted !== null;
+  tab1SelectedCategory = 'ALL';
   renderDailyMenuInputs(p.cups || {});
   calcLiveProfit();
   document.getElementById('editingDateBadge').textContent = 'Mengedit: ' + p.date;
@@ -3678,6 +3875,7 @@ function deleteProfitEntry(date) {
   state.profits = state.profits.filter(x => x.date !== date);
   syncModule('profits');
   renderProfitDashboard();
+  renderHpp();
   calcLiveProfit();
   showToast('Catatan ' + date + ' dihapus & stok dipulihkan');
 }
@@ -3737,7 +3935,8 @@ function renderProfitDashboard() {
         ${isOwner ? rp(p.netProfit) : '🔒 ••••••'}
       </td>
       <td style="white-space:nowrap;">
-        <button class="btn btn-light btn-sm" onclick="editProfitEntry('${p.date}')">✎</button>
+        <button class="btn btn-light btn-sm" onclick="openDayProfitBreakdown('${p.date}')" title="Rincian Menu & HPP">📊</button>
+        <button class="btn btn-light btn-sm" onclick="editProfitEntry('${p.date}')" title="Edit">✎</button>
         <button class="btn btn-red btn-sm" onclick="deleteProfitEntry('${p.date}')" title="Hapus Riwayat">✕</button>
       </td>
     </tr>
@@ -3802,23 +4001,40 @@ function exportProfitCSV() {
 }
 
 // =========================================================
-// 12. TAB 2: HPP, HARGA MEMBER & MENU BOM (OWNER ONLY)
+// 12. TAB 2: HPP, HARGA MEMBER & PERFORMA MENU (SYNCED WITH TAB 1)
 // =========================================================
+function onHppParametersUpdated() {
+  const curInputs = getCurrentDailyInputsMap();
+  syncTab1HppBadge();
+  renderPosMenuGrid();
+  renderPosCart();
+  renderHpp();
+  renderDailyMenuInputs(curInputs);
+  calcLiveProfit();
+  renderSim();
+}
+
 function setTier(t) {
   state.tier = t;
   syncModule('hpp');
-  renderHpp();
-  calcLiveProfit();
-  renderSim();
+  onHppParametersUpdated();
+  showToast('Tarif HPP aktif diubah ke: ' + (t === 'bawah' ? 'Tarif Bawah' : 'Tarif Atas'));
 }
 
 function onHppOptionChange() {
   state.chkKresek = document.getElementById('chkKresek').checked;
   state.chkGalon = document.getElementById('chkGalon').checked;
   syncModule('hpp');
-  renderHpp();
-  calcLiveProfit();
-  renderSim();
+  onHppParametersUpdated();
+}
+
+function updateMenuNormalPrice(menuId, val) {
+  const m = state.menus.find(x => x.id === menuId);
+  if (!m) return;
+  m.price = Math.max(0, Number(val) || 0);
+  syncModule('hpp');
+  onHppParametersUpdated();
+  showToast('Harga normal ' + m.name + ' diperbarui di Tab 1, Tab 2 & POS');
 }
 
 function updateMenuMemberPrice(menuId, val) {
@@ -3826,9 +4042,21 @@ function updateMenuMemberPrice(menuId, val) {
   if (!m) return;
   m.memberPrice = Math.max(0, Number(val) || 0);
   syncModule('hpp');
-  renderHpp();
-  renderPosMenuGrid();
-  renderPosCart();
+  onHppParametersUpdated();
+  showToast('Harga member ' + m.name + ' diperbarui');
+}
+
+function updateMenuBaseHpp(menuId, val) {
+  const m = state.menus.find(x => x.id === menuId);
+  if (!m) return;
+  const inputTotalHpp = Math.max(0, Number(val) || 0);
+  const extraPkg = m.noCupCost ? 0 : ((state.chkKresek ? 250 : 0) + (state.chkGalon ? 26 : 0));
+  const baseVal = Math.max(0, inputTotalHpp - extraPkg);
+  if (state.tier === 'bawah') m.hppBawah = baseVal;
+  else m.hppAtas = baseVal;
+  syncModule('hpp');
+  onHppParametersUpdated();
+  showToast('HPP ' + m.name + ' diperbarui & disinkronkan ke Tab 1');
 }
 
 function applyGlobalMemberDiscount(pct) {
@@ -3836,9 +4064,7 @@ function applyGlobalMemberDiscount(pct) {
     m.memberPrice = Math.round((m.price * (1 - pct / 100)) / 500) * 500;
   });
   syncModule('hpp');
-  renderHpp();
-  renderPosMenuGrid();
-  renderPosCart();
+  onHppParametersUpdated();
   showToast(`⭐ Harga member seluruh menu diatur ke diskon ${pct}%!`);
 }
 
@@ -3847,11 +4073,7 @@ function resetToSetaraMenu() {
   state.menuCategories = [...DEFAULT_MENU_CATEGORIES];
   syncModule('hpp');
   renderCategorySelectors();
-  renderPosMenuGrid();
-  renderHpp();
-  renderDailyMenuInputs();
-  calcLiveProfit();
-  renderSim();
+  onHppParametersUpdated();
   showToast('🔄 Daftar 19 menu Setara Coffee berhasil dimuat ulang!');
 }
 
@@ -3860,6 +4082,48 @@ function renderHpp() {
   document.getElementById('tierAtasBtn').classList.toggle('active', state.tier === 'atas');
   document.getElementById('chkKresek').checked = !!state.chkKresek;
   document.getElementById('chkGalon').checked = !!state.chkGalon;
+
+  const salesStats = getMenuSalesStatsFromTab1();
+
+  // Compute Tab 2 KPI Summary Cards from Tab 1 sales data
+  let totalSoldUnits = 0;
+  let totalMenuGrossProfit = 0;
+  let topSeller = { name: '-', qty: 0 };
+  let topProfitMenu = { name: '-', gp: 0 };
+
+  state.menus.forEach(m => {
+    const st = salesStats[m.id] || { qty: 0, grossProfit: 0 };
+    totalSoldUnits += st.qty;
+    totalMenuGrossProfit += st.grossProfit;
+    if (st.qty > topSeller.qty) topSeller = { name: m.name, qty: st.qty };
+    if (st.grossProfit > topProfitMenu.gp) topProfitMenu = { name: m.name, gp: st.grossProfit };
+  });
+
+  const kpiWrap = document.getElementById('hppSalesKpis');
+  if (kpiWrap) {
+    kpiWrap.innerHTML = `
+      <div class="kpi">
+        <div class="kpi-label">Total Terjual (Data Tab 1)</div>
+        <div class="kpi-val">${totalSoldUnits.toLocaleString('id-ID')} item</div>
+        <div class="kpi-note">Dari ${state.profits.length} hari tercatat</div>
+      </div>
+      <div class="kpi accent">
+        <div class="kpi-label">Menu Terlaris (Volume)</div>
+        <div class="kpi-val" style="font-size:16px;">${topSeller.name}</div>
+        <div class="kpi-note">${topSeller.qty} porsi/cup terjual</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">Penyumbang Laba Terbesar</div>
+        <div class="kpi-val" style="font-size:16px;">${topProfitMenu.name}</div>
+        <div class="kpi-note">Laba kotor ${rp(topProfitMenu.gp)}</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">Total Kontribusi Laba Menu</div>
+        <div class="kpi-val">${rp(totalMenuGrossProfit)}</div>
+        <div class="kpi-note">Tarif: ${state.tier === 'bawah' ? 'Bawah' : 'Atas'}</div>
+      </div>
+    `;
+  }
 
   const catFilter = document.getElementById('hppCatFilter')?.value || 'ALL';
   const filteredMenus = state.menus.filter(m => catFilter === 'ALL' || m.category === catFilter);
@@ -3870,21 +4134,24 @@ function renderHpp() {
     const gm = m.price - hpp;
     const pct = m.price > 0 ? (gm / m.price) * 100 : 0;
     const memP = typeof m.memberPrice === 'number' ? m.memberPrice : Math.round((m.price * 0.9) / 500) * 500;
-    const on20 = Math.ceil((m.price / 0.80) / 500) * 500;
-    const on25 = Math.ceil((m.price / 0.75) / 500) * 500;
     const bomCount = (m.bom || []).length;
+    const st = salesStats[m.id] || { qty: 0, grossProfit: 0 };
     return `
       <tr>
         <td><strong>${m.name}</strong>${m.signature ? ' <span style="color:#d97706;">★</span>' : ''}</td>
         <td><span class="badge badge-blue">${m.category || 'Coffee Series'}</span></td>
-        <td class="num">${rp(m.price)}</td>
+        <td class="num">
+          <input type="number" step="500" style="width:82px;text-align:right;font-weight:700;" value="${m.price}" onchange="updateMenuNormalPrice('${m.id}', this.value)" />
+        </td>
         <td class="num">
           <input type="number" step="500" style="width:82px;text-align:right;font-weight:700;color:var(--purple);" value="${memP}" onchange="updateMenuMemberPrice('${m.id}', this.value)" />
         </td>
-        <td class="num">${rp(hpp)}</td>
+        <td class="num">
+          <input type="number" step="100" style="width:78px;text-align:right;color:var(--amber);font-weight:700;" value="${Math.round(hpp)}" onchange="updateMenuBaseHpp('${m.id}', this.value)" />
+        </td>
         <td class="num"><span class="badge ${pct >= 60 ? 'badge-green' : 'badge-amber'}">${pct.toFixed(1)}%</span></td>
-        <td class="num">${rp(on20)}</td>
-        <td class="num">${rp(on25)}</td>
+        <td class="num"><strong>${st.qty}x</strong></td>
+        <td class="num" style="color:var(--green);font-weight:700;">${rp(st.grossProfit)}</td>
         <td style="white-space:nowrap;">
           <button class="btn btn-light btn-sm" onclick="openBomModal('${m.id}')">🧪 Stok (${bomCount})</button>
           <button class="btn btn-red btn-sm" onclick="deleteMenu('${m.id}')" title="Hapus Menu">✕</button>
@@ -3962,11 +4229,7 @@ function addMenu() {
   document.getElementById('newMenuSig').checked = false;
   document.getElementById('newMenuNoCup').checked = false;
   renderCategorySelectors();
-  renderPosMenuGrid();
-  renderHpp();
-  renderDailyMenuInputs();
-  calcLiveProfit();
-  renderSim();
+  onHppParametersUpdated();
   openBomModal(newId);
 }
 
@@ -3975,15 +4238,11 @@ function deleteMenu(id) {
   delete posCart[id];
   syncModule('hpp');
   renderCategorySelectors();
-  renderPosMenuGrid();
-  renderPosCart();
-  renderHpp();
-  renderDailyMenuInputs();
-  calcLiveProfit();
-  renderSim();
-  showToast('Menu dihapus');
+  onHppParametersUpdated();
+  showToast('Menu dihapus & disinkronkan ke Tab 1 & POS');
 }
 
+// =========================================================
 // =========================================================
 // 13. TAB 3: KANBAN EKSPANSI
 // =========================================================
@@ -4614,6 +4873,8 @@ function initAll() {
   renderPosOrders();
   renderHpp();
   renderDailyMenuInputs();
+  syncTab1HppBadge();
+  renderDailyMenuInputs(getCurrentDailyInputsMap());
   calcLiveProfit();
   renderProfitDashboard();
   renderKanban();
