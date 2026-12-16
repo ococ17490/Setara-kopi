@@ -652,6 +652,11 @@
 </style>
 </head>
 <body>
+<noscript>
+  <div style="background:#c0392b;color:#fff;padding:14px 16px;text-align:center;font-weight:700;font-size:13.5px;position:sticky;top:0;z-index:9999;">
+    ⚠ JavaScript nonaktif! Jika Anda membuka file ini lewat "Penampil HTML / HTML Viewer" bawaan HP, tombol tidak akan berfungsi. Buka file ini menggunakan <u>Google Chrome</u> atau lewat link Netlify.
+  </div>
+</noscript>
 
 <!-- SCREEN: PIN LOCK & ACCOUNT SELECTION -->
 <div class="pin-overlay" id="pinLockScreen">
@@ -697,7 +702,7 @@
     <div class="brand">
       <div class="brand-badge">KS</div>
       <div class="brand-info">
-        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v14</span></h1>
+        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v15</span></h1>
         <div class="brand-sub-row">
           <button type="button" class="role-pill kasir" id="roleBadgeBtn" onclick="lockScreen()">
             <span id="roleBadgeText">Akun: Kasir</span>
@@ -1054,14 +1059,14 @@
 
       <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Modal Shift, Diskon/Member & Pengeluaran Harian:</div>
       <div class="form-row">
-        <label class="field">
-          <span style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <span>Modal Harian Buka Shift (Rp)</span>
-            <button type="button" class="btn btn-light btn-sm" style="padding:1px 7px;min-height:22px;font-size:10.5px;" onclick="openShiftModal(document.getElementById('pDate').value)">🔓 Atur Shift ↗</button>
-          </span>
+        <div class="field" style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <label for="pOpeningModal" style="cursor:pointer;">Modal Harian Buka Shift (Rp)</label>
+            <button type="button" class="btn btn-light btn-sm" style="padding:2px 8px;min-height:24px;font-size:10.5px;" onclick="openShiftModal(document.getElementById('pDate')?.value || '')">🔓 Atur Shift ↗</button>
+          </div>
           <input type="number" id="pOpeningModal" min="0" step="10000" value="0" oninput="calcLiveProfit()" />
           <span id="tab1ShiftModalNote" style="font-size:10.5px;color:var(--muted);">Uang kembalian awal laci saat buka shift</span>
-        </label>
+        </div>
         <label class="field">Total Diskon / Member (Rp)
           <input type="number" id="pDiscountTotal" min="0" step="500" value="0" oninput="calcLiveProfit()" />
         </label>
@@ -1864,7 +1869,7 @@
 </div>
 
 <!-- MODAL: MODAL HARIAN SAAT BUKA SHIFT -->
-<div class="modal-backdrop" id="shiftModal">
+<div class="modal-backdrop" id="shiftModal" style="z-index:250;" onclick="if(event.target===this) closeModal('shiftModal')">
   <div class="modal"><div class="sheet-handle"></div>
     <div class="modal-head">
       <div>
@@ -2092,8 +2097,18 @@ function showToast(msg) {
   t.style.display = 'block';
   setTimeout(() => { t.style.display = 'none'; }, 2700);
 }
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return showToast('Modal ' + id + ' tidak ditemukan');
+  el.classList.add('open');
+  el.style.display = 'flex';
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('open');
+  el.style.display = '';
+}
 
 // =========================================================
 // 2. SETARA COFFEE OFFICIAL MENU (19 ITEMS + LITERAN), STOCK & SOP
@@ -2422,6 +2437,12 @@ if (!Array.isArray(state.expenses)) {
   storage.set('ks_expenses', state.expenses);
 }
 
+
+if (!Array.isArray(state.shiftModals)) state.shiftModals = [];
+if (!Array.isArray(state.profits)) state.profits = [];
+if (!Array.isArray(state.posOrders)) state.posOrders = [];
+if (!Array.isArray(state.stock)) state.stock = DEFAULT_STOCK;
+if (!Array.isArray(state.menus)) state.menus = DEFAULT_MENUS;
 
 state.menus.forEach(m => {
   if (!m.category) m.category = 'Coffee Series';
@@ -6360,25 +6381,39 @@ function renderPosShiftBanner() {
 }
 
 function openShiftModal(targetDate = '', isAutoPrompt = false) {
-  const date = targetDate || document.getElementById('pDate')?.value || getLocalTodayISO();
-  document.getElementById('editShiftModalId').value = '';
-  document.getElementById('shfDate').value = date;
-  document.getElementById('shfShift').value = (currentUser && currentUser.shift && currentUser.shift !== '-')
-    ? currentUser.shift
-    : 'Shift Pagi';
-  document.getElementById('shfCashier').value = currentUser ? currentUser.name : 'Kasir';
+  try {
+    if (!Array.isArray(state.shiftModals)) state.shiftModals = [];
+    const date = (typeof targetDate === 'string' && targetDate) ? targetDate : (document.getElementById('pDate')?.value || getLocalTodayISO());
+    const editEl = document.getElementById('editShiftModalId');
+    const dateEl = document.getElementById('shfDate');
+    const shiftEl = document.getElementById('shfShift');
+    const cashierEl = document.getElementById('shfCashier');
+    const amountEl = document.getElementById('shfAmount');
+    const noteEl = document.getElementById('shfNote');
 
-  // Suggest last recorded modal amount as convenient default
-  const lastAmount = (state.shiftModals && state.shiftModals.length)
-    ? state.shiftModals[0].amount
-    : 200000;
-  document.getElementById('shfAmount').value = lastAmount;
-  document.getElementById('shfNote').value = '';
+    if (editEl) editEl.value = '';
+    if (dateEl) dateEl.value = date;
+    if (shiftEl) {
+      shiftEl.value = (currentUser && currentUser.shift && currentUser.shift !== '-')
+        ? currentUser.shift
+        : 'Shift Pagi';
+    }
+    if (cashierEl) cashierEl.value = currentUser ? currentUser.name : 'Kasir';
 
-  renderShiftModalHistory();
-  openModal('shiftModal');
-  if (isAutoPrompt) {
-    showToast('🔓 Silakan catat modal harian awal laci untuk memulai shift');
+    const lastAmount = state.shiftModals.length
+      ? (Number(state.shiftModals[0].amount) || 200000)
+      : 200000;
+    if (amountEl) amountEl.value = lastAmount;
+    if (noteEl) noteEl.value = '';
+
+    renderShiftModalHistory();
+    openModal('shiftModal');
+    if (isAutoPrompt) {
+      showToast('🔓 Silakan catat modal harian awal laci untuk memulai shift');
+    }
+  } catch (err) {
+    openModal('shiftModal');
+    showToast('Membuka form modal shift...');
   }
 }
 
@@ -6621,7 +6656,7 @@ if ('serviceWorker' in navigator) {
     window.location.reload();
   });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=14').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=15').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   });
