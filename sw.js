@@ -1,4 +1,4 @@
-const CACHE_NAME = 'setara-coffee-os-v14';
+const CACHE_NAME = 'setara-coffee-os-v15';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
