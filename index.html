@@ -697,7 +697,7 @@
     <div class="brand">
       <div class="brand-badge">KS</div>
       <div class="brand-info">
-        <h1><span id="headerStoreName">Setara Coffee OS</span></h1>
+        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v14</span></h1>
         <div class="brand-sub-row">
           <button type="button" class="role-pill kasir" id="roleBadgeBtn" onclick="lockScreen()">
             <span id="roleBadgeText">Akun: Kasir</span>
@@ -718,6 +718,7 @@
         <button class="btn btn-green btn-sm owner-only" onclick="exportToExcelXlsx()">📊 Excel</button>
         <button class="btn btn-primary btn-sm owner-only" onclick="openCloudModal()">🔥 Cloud</button>
         <button class="btn btn-outline btn-sm owner-only" onclick="exportBackup()">⬇ JSON</button>
+        <button class="btn btn-outline btn-sm" onclick="forceHardReloadApp()" title="Muat ulang versi terbaru aplikasi">🔄 Update</button>
       </div>
       <!-- Android native top-right quick icons -->
       <button type="button" class="android-icon-btn" onclick="lockScreen()" title="Kunci / Ganti Akun">🔒</button>
@@ -2036,9 +2037,14 @@
       </label>
     </div>
 
-    <button type="button" class="btn btn-dark" style="width:100%;" onclick="closeModal('androidMoreSheet'); lockScreen();">
-      🔒 Kunci Layar / Ganti Akun PIN
-    </button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" class="btn btn-dark" onclick="closeModal('androidMoreSheet'); lockScreen();">
+        🔒 Ganti Akun PIN
+      </button>
+      <button type="button" class="btn btn-light" onclick="closeModal('androidMoreSheet'); forceHardReloadApp();">
+        🔄 Muat Ulang Versi Baru
+      </button>
+    </div>
   </div>
 </div>
 
@@ -6592,9 +6598,32 @@ function importBackup(e) {
   reader.readAsText(file);
 }
 
+async function forceHardReloadApp() {
+  showToast('🔄 Memperbarui ke versi terbaru...');
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch (e) {}
+  window.location.href = window.location.pathname + '?v=' + Date.now();
+}
+
 if ('serviceWorker' in navigator) {
+  let swRefreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (swRefreshing) return;
+    swRefreshing = true;
+    window.location.reload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=14').then((reg) => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
   });
 }
 
@@ -6605,6 +6634,10 @@ function initAll() {
   if (!state.storeProfile.pinEnabled) {
     currentUser = state.accounts.find(a => a.role === 'owner' && a.active) || state.accounts[0];
     document.getElementById('pinLockScreen').classList.add('hidden');
+    const todayIso = getLocalTodayISO();
+    if (!(state.shiftModals || []).some(s => s.date === todayIso)) {
+      setTimeout(() => openShiftModal(todayIso, true), 400);
+    }
   } else {
     renderPinDots();
   }
