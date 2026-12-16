@@ -741,6 +741,18 @@
 <main>
   <!-- TAB 0: KASIR CEPAT (POS TAP MENU, KATEGORI, HARGA MEMBER, DISKON & KEMBALIAN) -->
   <section id="tab-pos" class="panel active">
+    <!-- BAR STATUS MODAL HARIAN & SALDO LACI SHIFT -->
+    <div class="card" style="padding:10px 14px;background:var(--surface);border-color:#d8c7b4;margin-bottom:12px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12.5px;" id="posShiftModalBanner">
+          <span>🔓 <strong>Modal Buka Shift:</strong> Memuat...</span>
+        </div>
+        <button type="button" class="btn btn-dark btn-sm" onclick="openShiftModal()">
+          🔓 Atur Modal Shift
+        </button>
+      </div>
+    </div>
+
     <div class="pos-layout">
       <div class="card" style="margin-bottom:0;">
         <div class="card-header">
@@ -1039,8 +1051,16 @@
       </div>
       <div class="form-row" id="dailyMenuInputs"></div>
 
-      <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Total Potongan Diskon/Member & Kas Kecil Harian:</div>
+      <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Modal Shift, Diskon/Member & Pengeluaran Harian:</div>
       <div class="form-row">
+        <label class="field">
+          <span style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <span>Modal Harian Buka Shift (Rp)</span>
+            <button type="button" class="btn btn-light btn-sm" style="padding:1px 7px;min-height:22px;font-size:10.5px;" onclick="openShiftModal(document.getElementById('pDate').value)">🔓 Atur Shift ↗</button>
+          </span>
+          <input type="number" id="pOpeningModal" min="0" step="10000" value="0" oninput="calcLiveProfit()" />
+          <span id="tab1ShiftModalNote" style="font-size:10.5px;color:var(--muted);">Uang kembalian awal laci saat buka shift</span>
+        </label>
         <label class="field">Total Diskon / Member (Rp)
           <input type="number" id="pDiscountTotal" min="0" step="500" value="0" oninput="calcLiveProfit()" />
         </label>
@@ -1842,6 +1862,76 @@
   </div>
 </div>
 
+<!-- MODAL: MODAL HARIAN SAAT BUKA SHIFT -->
+<div class="modal-backdrop" id="shiftModal">
+  <div class="modal"><div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div>
+        <h3>🔓 Modal Harian Saat Buka Shift</h3>
+        <div style="font-size:11.5px;color:var(--muted);">Catat uang kembalian awal di laci kasir sebelum transaksi dimulai</div>
+      </div>
+      <button class="btn btn-light btn-sm" onclick="closeModal('shiftModal')">✕</button>
+    </div>
+
+    <input type="hidden" id="editShiftModalId" />
+    <div class="form-row">
+      <label class="field">Tanggal Shift
+        <input type="date" id="shfDate" onchange="renderShiftModalHistory()" />
+      </label>
+      <label class="field">Jadwal Shift
+        <select id="shfShift">
+          <option value="Shift Pagi">Shift Pagi</option>
+          <option value="Shift Sore">Shift Sore</option>
+          <option value="Full Day">Full Day</option>
+        </select>
+      </label>
+      <label class="field">Kasir Bertugas
+        <input type="text" id="shfCashier" placeholder="Nama kasir" />
+      </label>
+    </div>
+
+    <label class="field" style="margin-bottom:8px;">Nominal Modal Awal Tunai di Laci (Rp)
+      <input type="number" id="shfAmount" min="0" step="5000" value="200000" style="font-size:16px;font-weight:800;color:var(--primary);" />
+    </label>
+
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+      <button type="button" class="btn btn-light btn-sm" onclick="setQuickShiftModal(100000)">Rp 100rb</button>
+      <button type="button" class="btn btn-light btn-sm" onclick="setQuickShiftModal(150000)">Rp 150rb</button>
+      <button type="button" class="btn btn-light btn-sm" onclick="setQuickShiftModal(200000)">Rp 200rb</button>
+      <button type="button" class="btn btn-light btn-sm" onclick="setQuickShiftModal(300000)">Rp 300rb</button>
+      <button type="button" class="btn btn-light btn-sm" onclick="setQuickShiftModal(500000)">Rp 500rb</button>
+    </div>
+
+    <label class="field" style="margin-bottom:12px;">Catatan Pecahan Uang / Keterangan
+      <input type="text" id="shfNote" placeholder="Contoh: Pecahan 10rb (10 lbr), 5rb (15 lbr), 2rb (12 lbr)" />
+    </label>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px;">
+      <button type="button" class="btn btn-light" onclick="closeModal('shiftModal')">Tutup</button>
+      <button type="button" class="btn btn-green" onclick="saveShiftModal()">💾 Simpan Modal Buka Shift</button>
+    </div>
+
+    <div style="border-top:1px dashed var(--border);padding-top:10px;">
+      <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:6px;">Riwayat Modal Shift pada Tanggal Dipilih:</div>
+      <div class="table-wrap">
+        <table style="font-size:12px;">
+          <thead>
+            <tr>
+              <th>Jam</th>
+              <th>Shift</th>
+              <th>Kasir</th>
+              <th class="num">Modal Awal</th>
+              <th>Catatan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="shiftModalHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <!-- ANDROID FLOATING POS CHECKOUT BAR -->
 <div class="android-floating-cart" id="androidFloatingCartBar" onclick="scrollToPosCart()">
@@ -1899,6 +1989,10 @@
     </div>
 
     <div class="app-launcher-grid">
+      <button type="button" class="launcher-tile" onclick="closeModal('androidMoreSheet'); openShiftModal();">
+        <div class="launcher-icon" style="background:var(--amber-soft);">🔓</div>
+        <span>Modal Buka Shift</span>
+      </button>
       <button type="button" class="launcher-tile" onclick="selectMoreMenuTab('expense')">
         <div class="launcher-icon" style="background:var(--red-soft);">💸</div>
         <span>Pengeluaran</span>
@@ -2284,6 +2378,7 @@ let state = {
   posOrders: storage.get('ks_pos_orders', []),
   expenseItems: storage.get('ks_expense_items', null),
   expenses: storage.get('ks_expenses', null),
+  shiftModals: storage.get('ks_shift_modals', []),
   batch: 1
 };
 
@@ -2365,6 +2460,7 @@ function saveLocalOnly() {
   storage.set('ks_pos_orders', state.posOrders);
   storage.set('ks_expense_items', state.expenseItems);
   storage.set('ks_expenses', state.expenses);
+  storage.set('ks_shift_modals', state.shiftModals);
 }
 
 // =========================================================
@@ -2451,6 +2547,11 @@ function submitPinLogin() {
 
     applyRolePermissions();
     showToast(`🔓 Selamat datang, ${matched.name} (${matched.role.toUpperCase()})`);
+    const todayIso = getLocalTodayISO();
+    const hasTodayShiftModal = (state.shiftModals || []).some(s => s.date === todayIso);
+    if (!hasTodayShiftModal) {
+      setTimeout(() => openShiftModal(todayIso, true), 320);
+    }
   } else {
     document.getElementById('pinErrorMsg').textContent = 'PIN tidak cocok dengan akun aktif!';
     const card = document.getElementById('pinBoxCard');
@@ -3050,6 +3151,7 @@ function checkoutPosOrder() {
   syncModule('stock');
 
   renderPosOrders();
+  renderPosShiftBanner();
   renderStock();
   renderProfitDashboard();
   if (document.getElementById('pDate')?.value === today && document.getElementById('chkAutoPullPos')?.checked) {
@@ -3137,6 +3239,7 @@ function deletePosOrder(orderId) {
   syncModule('profits');
   syncModule('stock');
   renderPosOrders();
+  renderPosShiftBanner();
   renderStock();
   renderProfitDashboard();
   if (document.getElementById('pDate')?.value === order.date && document.getElementById('chkAutoPullPos')?.checked) {
@@ -3263,23 +3366,38 @@ function buildClosingReportText() {
     ? todayExpenses.map(e => `- ${e.itemName} (${e.freq}): ${rp(e.amount)}`).join('\n')
     : '- Tidak ada rincian pengeluaran tercatat';
 
+  const shiftInfo = getDailyShiftModalInfo(date);
+  const openingModal = savedEntry && typeof savedEntry.openingModal === 'number'
+    ? savedEntry.openingModal
+    : shiftInfo.totalModal;
+  const shiftModalLines = shiftInfo.items.length
+    ? shiftInfo.items.map(s => `- ${s.shift} (${s.cashier}, ${s.time}): ${rp(s.amount)}`).join('\n') + '\n'
+    : '';
+
   const petty = savedEntry ? (savedEntry.petty || 0) : calc.petty;
   const discTot = savedEntry ? (savedEntry.discountTotal || 0) : calc.discountTotal;
-  const netCashDrawer = cashSum > 0 ? (cashSum - petty) : (calc.rev - petty);
+  const salesCashBase = todayOrders.length > 0 ? cashSum : calc.rev;
+  const netSalesCash = salesCashBase - petty;
+  const totalPhysicalDrawer = openingModal + salesCashBase - petty;
 
   return `*LAPORAN TUTUP KASIR — ${sName.toUpperCase()}*
 Tanggal : ${date}
 Kasir   : ${cashier}
 --------------------------------
+*MODAL HARIAN BUKA SHIFT*
+Modal Awal Laci    : ${rp(openingModal)}
+${shiftModalLines}--------------------------------
 *RINGKASAN PENJUALAN*
 Total Item Terjual : ${calc.totalCups} porsi/cup
 ${menuBreakdown ? menuBreakdown + '\n' : ''}
-*REKAP KAS & OMZET*
+*REKAP KAS, OMZET & FISIK LACI*
 Total Diskon/Member: ${rp(discTot)}
 Total Omzet Bersih : ${rp(calc.rev)}
 ${todayOrders.length ? `- Pembayaran Tunai : ${rp(cashSum)}\n- QRIS / Transfer  : ${rp(nonCashSum)}\n` : ''}Pengeluaran Harian : ${rp(petty)}
 ${expBreakdownLines}
-*Setoran Tunai Laci : ${rp(netCashDrawer)}*
+*Total Fisik Laci   : ${rp(totalPhysicalDrawer)}*
+_(Modal ${rp(openingModal)} + Tunai ${rp(salesCashBase)} - Keluar ${rp(petty)})_
+*Setoran Penjualan  : ${rp(netSalesCash)}*
 --------------------------------
 *CATATAN BARANG RUSAK / DEFECTA*
 ${defectaLines}
@@ -3451,9 +3569,10 @@ function createZipStored(files) {
 function exportToExcelXlsx() {
   if (!isOwnerRole()) return showToast('Ekspor Excel (.xlsx) khusus Owner');
 
-  const s1 = [['Tanggal', 'Dicatat Oleh', 'Total Item', 'Total Diskon/Member (Rp)', 'Omzet Bersih (Rp)', 'Total HPP (Rp)', 'OpEx Harian (Rp)', 'Kas Kecil (Rp)', 'Keuntungan Bersih (Rp)']];
+  const s1 = [['Tanggal', 'Dicatat Oleh', 'Modal Buka Shift (Rp)', 'Total Item', 'Total Diskon/Member (Rp)', 'Omzet Bersih (Rp)', 'Total HPP (Rp)', 'OpEx Harian (Rp)', 'Pengeluaran Harian (Rp)', 'Keuntungan Bersih (Rp)']];
   state.profits.forEach(p => {
-    s1.push([p.date, p.recordedBy || '-', p.totalCups, p.discountTotal || 0, p.rev, p.hpp, p.opexDaily, p.petty || 0, p.netProfit]);
+    const mShift = typeof p.openingModal === 'number' ? p.openingModal : getDailyShiftModalInfo(p.date).totalModal;
+    s1.push([p.date, p.recordedBy || '-', mShift, p.totalCups, p.discountTotal || 0, p.rev, p.hpp, p.opexDaily, p.petty || 0, p.netProfit]);
   });
 
   const s2 = [['Tanggal', 'Waktu', 'No Struk', 'Kasir', 'Pelanggan', 'Tier Harga', 'Metode Bayar', 'Detail Pesanan', 'Subtotal (Rp)', 'Hemat Member (Rp)', 'Diskon Tambahan (Rp)', 'Total Akhir (Rp)']];
@@ -3500,10 +3619,16 @@ function exportToExcelXlsx() {
     sExpenses.push([e.date, e.itemName, e.category, e.freq, e.qty || 1, e.unitPrice || e.amount, e.amount, e.source || '-', e.note || '-', e.recordedBy || '-']);
   });
 
+  const sShiftModals = [['Tanggal', 'Jam Buka', 'Shift', 'Kasir', 'Modal Awal (Rp)', 'Catatan']];
+  (state.shiftModals || []).forEach(sm => {
+    sShiftModals.push([sm.date, sm.time || '-', sm.shift || '-', sm.cashier || '-', sm.amount || 0, sm.note || '-']);
+  });
+
   const sheets = [
     { name: 'Keuntungan Harian', rows: s1 },
     { name: 'Rekap Mingguan', rows: sWeekly },
     { name: 'Rekap Bulanan', rows: sMonthly },
+    { name: 'Modal Buka Shift', rows: sShiftModals },
     { name: 'Pengeluaran', rows: sExpenses },
     { name: 'Transaksi POS', rows: s2 },
     { name: 'Menu Setara Coffee', rows: s3 },
@@ -3623,6 +3748,10 @@ function getModulePayload(mod) {
     expenseItems: state.expenseItems,
     ...meta
   };
+  if (mod === 'shifts') return {
+    shiftModals: state.shiftModals,
+    ...meta
+  };
   if (mod === 'security') return {
     storeProfile: state.storeProfile,
     accounts: state.accounts,
@@ -3648,7 +3777,7 @@ async function syncModule(mod) {
 
 async function forcePushAllToCloud() {
   if (!fbDb) return showToast('Hubungkan Firebase terlebih dahulu');
-  const mods = ['pos', 'profits', 'stock', 'hpp', 'kanban', 'sop', 'expenses', 'security'];
+  const mods = ['pos', 'profits', 'stock', 'hpp', 'kanban', 'sop', 'expenses', 'shifts', 'security'];
   for (const m of mods) await syncModule(m);
   showToast('Seluruh data lokal berhasil diunggah ke Cloud!');
 }
@@ -3703,6 +3832,14 @@ function applyRemoteModule(mod, data) {
     saveLocalOnly();
     renderSop();
     renderChecklist();
+  } else if (mod === 'shifts') {
+    if (Array.isArray(data.shiftModals)) state.shiftModals = data.shiftModals;
+    saveLocalOnly();
+    renderPosShiftBanner();
+    renderShiftModalHistory();
+    const curDate = document.getElementById('pDate')?.value;
+    if (curDate) loadDateIntoProfitForm(curDate, false);
+    showToast('☁ Data modal buka shift diperbarui dari ' + sender);
   } else if (mod === 'expenses') {
     if (Array.isArray(data.expenses)) state.expenses = data.expenses;
     if (Array.isArray(data.expenseItems)) state.expenseItems = data.expenseItems;
@@ -3744,7 +3881,7 @@ async function initFirebaseSync() {
     try { await fbDb.enablePersistence({ synchronizeTabs: true }); } catch (e) {}
 
     const storeId = (cloudSettings.storeId || 'setara-coffee-utama').trim();
-    const mods = ['pos', 'profits', 'stock', 'hpp', 'kanban', 'sop', 'expenses', 'security'];
+    const mods = ['pos', 'profits', 'stock', 'hpp', 'kanban', 'sop', 'expenses', 'shifts', 'security'];
 
     for (const mod of mods) {
       const ref = fbDb.collection('stores').doc(storeId).collection('modules').doc(mod);
@@ -4120,6 +4257,11 @@ function loadDateIntoProfitForm(date, notify = false) {
   const savedDisc = savedEntry ? (Number(savedEntry.discountTotal) || 0) : 0;
   const mergedDisc = Math.max(posSummary.totalDiscountAndMember, savedDisc);
 
+  const shiftInfo = getDailyShiftModalInfo(date);
+  const savedModal = savedEntry && typeof savedEntry.openingModal === 'number' ? savedEntry.openingModal : 0;
+  const openModalInp = document.getElementById('pOpeningModal');
+  if (openModalInp) openModalInp.value = shiftInfo.totalModal > 0 ? shiftInfo.totalModal : savedModal;
+
   const dayExpenseTotal = getDailyExpenseTotalForDate(date);
   const savedPetty = savedEntry ? (Number(savedEntry.petty) || 0) : 0;
   document.getElementById('pDiscountTotal').value = mergedDisc;
@@ -4250,8 +4392,25 @@ function calcLiveProfit() {
   const gross = rev - totalHpp;
   const net = gross - opexDaily - petty;
 
+  const openingModal = Math.max(0, Number(document.getElementById('pOpeningModal')?.value) || 0);
+  const shiftInfo = getDailyShiftModalInfo(date);
+  const shiftNoteEl = document.getElementById('tab1ShiftModalNote');
+  if (shiftNoteEl) {
+    if (shiftInfo.items.length > 0) {
+      shiftNoteEl.innerHTML = `<span style="color:var(--green);font-weight:700;">✔ ${shiftInfo.items.map(s => `${s.shift}: ${rp(s.amount)}`).join(' • ')}</span>`;
+    } else if (openingModal > 0) {
+      shiftNoteEl.textContent = 'Input modal manual pada form';
+    } else {
+      shiftNoteEl.textContent = 'Belum ada catatan modal buka shift tanggal ini';
+    }
+  }
+
+  const posCashOnly = posSummary.byMethod['Tunai'] || 0;
+  const estCashSales = posSummary.orderCount > 0 ? posCashOnly : rev;
+  const expectedDrawerCash = openingModal + estCashSales - petty;
+
   document.getElementById('liveProfitBox').innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;padding-bottom:8px;border-bottom:1px dashed #d8b894;margin-bottom:8px;">
       <div>Total Terjual: <strong>${totalCups} item</strong> <span style="font-size:11.5px;color:var(--muted);">(${posSummary.totalItems} POS + ${Math.max(0, totalCups - posSummary.totalItems)} Manual)</span></div>
       <div>Diskon/Member: <strong>-${rp(discountTotal)}</strong></div>
       <div>Omzet Bersih: <strong>${rp(rev)}</strong></div>
@@ -4259,6 +4418,12 @@ function calcLiveProfit() {
       <div style="font-size:15px;color:${!isOwner ? 'var(--primary)' : (net >= 0 ? 'var(--green)' : 'var(--red)')};">
         Estimasi Laba Bersih: <strong>${isOwner ? rp(net) : '•••••• (Mode Owner)'}</strong>
       </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;color:var(--primary);">
+      <span>🔓 Modal Buka Shift: <strong>${rp(openingModal)}</strong></span>
+      <span>💵 Penjualan Tunai: <strong>+${rp(estCashSales)}</strong></span>
+      <span>💸 Pengeluaran: <strong>-${rp(petty)}</strong></span>
+      <span style="color:var(--green);font-weight:800;">🏦 Total Uang Fisik di Laci: ${rp(expectedDrawerCash)}</span>
     </div>
   `;
 
@@ -4359,6 +4524,7 @@ function saveDailyProfit() {
     workDays: calc.workDays,
     channel: calc.channel,
     cups: calc.cupsMap,
+    openingModal: Math.max(0, Number(document.getElementById('pOpeningModal')?.value) || 0),
     discountTotal: calc.discountTotal,
     petty: calc.petty,
     totalCups: calc.totalCups,
@@ -5851,6 +6017,7 @@ function saveExpenseEntry() {
   syncModule('expenses');
   if (oldDate && oldDate !== date) syncExpenseTotalToProfitEntry(oldDate);
   syncExpenseTotalToProfitEntry(date);
+  renderPosShiftBanner();
   resetExpenseForm();
   renderExpenseDashboard();
   showToast(`✔ Pengeluaran "${itemName}" (${rp(amount)}) tersimpan & sinkron ke Laba!`);
@@ -5880,6 +6047,7 @@ function deleteExpenseEntry(id) {
   state.expenses.splice(idx, 1);
   syncModule('expenses');
   syncExpenseTotalToProfitEntry(target.date);
+  renderPosShiftBanner();
   renderExpenseDashboard();
   showToast(`Catatan pengeluaran "${target.itemName}" dihapus`);
 }
@@ -6146,6 +6314,193 @@ function exportExpenseCSV() {
 
 
 // =========================================================
+// 16C. FUNGSI MODAL HARIAN SAAT BUKA SHIFT
+// =========================================================
+function getDailyShiftModalInfo(date) {
+  const items = (state.shiftModals || []).filter(s => s.date === date);
+  const totalModal = items.reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+  return { items, totalModal };
+}
+
+function renderPosShiftBanner() {
+  const banner = document.getElementById('posShiftModalBanner');
+  if (!banner) return;
+  const today = getLocalTodayISO();
+  const shiftInfo = getDailyShiftModalInfo(today);
+  const posSummary = getPosSalesSummaryForDate(today);
+  const cashSales = posSummary.byMethod['Tunai'] || 0;
+  const cashExpenses = (state.expenses || [])
+    .filter(e => e.date === today && (e.source || 'Kas Laci Tunai') === 'Kas Laci Tunai')
+    .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const estDrawer = shiftInfo.totalModal + cashSales - cashExpenses;
+
+  if (!shiftInfo.items.length) {
+    banner.innerHTML = `
+      <span class="badge badge-amber">⚠ Belum Input Modal Shift</span>
+      <span>Catat uang kembalian awal di laci kasir saat buka shift hari ini (${today})</span>
+    `;
+    return;
+  }
+
+  const latest = shiftInfo.items[0];
+  const shiftSummaryText = shiftInfo.items.length > 1
+    ? `${shiftInfo.items.length} shift (${shiftInfo.items.map(s => `${s.shift} ${rp(s.amount)}`).join(' + ')})`
+    : `${latest.shift} • ${latest.cashier} (${latest.time})`;
+
+  banner.innerHTML = `
+    <span>🔓 <strong>Modal Buka Shift:</strong> <strong style="color:var(--primary);">${rp(shiftInfo.totalModal)}</strong> <span style="color:var(--muted);">(${shiftSummaryText})</span></span>
+    <span class="badge badge-green" style="font-size:11.5px;">💵 Estimasi Fisik Laci: ${rp(estDrawer)}</span>
+  `;
+}
+
+function openShiftModal(targetDate = '', isAutoPrompt = false) {
+  const date = targetDate || document.getElementById('pDate')?.value || getLocalTodayISO();
+  document.getElementById('editShiftModalId').value = '';
+  document.getElementById('shfDate').value = date;
+  document.getElementById('shfShift').value = (currentUser && currentUser.shift && currentUser.shift !== '-')
+    ? currentUser.shift
+    : 'Shift Pagi';
+  document.getElementById('shfCashier').value = currentUser ? currentUser.name : 'Kasir';
+
+  // Suggest last recorded modal amount as convenient default
+  const lastAmount = (state.shiftModals && state.shiftModals.length)
+    ? state.shiftModals[0].amount
+    : 200000;
+  document.getElementById('shfAmount').value = lastAmount;
+  document.getElementById('shfNote').value = '';
+
+  renderShiftModalHistory();
+  openModal('shiftModal');
+  if (isAutoPrompt) {
+    showToast('🔓 Silakan catat modal harian awal laci untuk memulai shift');
+  }
+}
+
+function setQuickShiftModal(val) {
+  document.getElementById('shfAmount').value = val;
+}
+
+function renderShiftModalHistory() {
+  const date = document.getElementById('shfDate')?.value || getLocalTodayISO();
+  const list = (state.shiftModals || []).filter(s => s.date === date);
+  const tbody = document.getElementById('shiftModalHistoryBody');
+  if (!tbody) return;
+
+  tbody.innerHTML = list.map(s => `
+    <tr>
+      <td>${s.time || '-'}</td>
+      <td><span class="badge badge-amber">${s.shift}</span></td>
+      <td>${s.cashier || '-'}</td>
+      <td class="num"><strong>${rp(s.amount)}</strong></td>
+      <td>${s.note || '-'}</td>
+      <td style="white-space:nowrap;">
+        <button type="button" class="btn btn-light btn-sm" onclick="editShiftModalEntry('${s.id}')">✎</button>
+        <button type="button" class="btn btn-red btn-sm" onclick="deleteShiftModalEntry('${s.id}')">✕</button>
+      </td>
+    </tr>
+  `).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Belum ada modal shift tercatat pada ${date}.</td></tr>`;
+}
+
+function editShiftModalEntry(id) {
+  const item = (state.shiftModals || []).find(s => s.id === id);
+  if (!item) return;
+  document.getElementById('editShiftModalId').value = item.id;
+  document.getElementById('shfDate').value = item.date;
+  document.getElementById('shfShift').value = item.shift || 'Shift Pagi';
+  document.getElementById('shfCashier').value = item.cashier || '';
+  document.getElementById('shfAmount').value = item.amount || 0;
+  document.getElementById('shfNote').value = item.note || '';
+}
+
+function saveShiftModal() {
+  const editId = document.getElementById('editShiftModalId').value;
+  const date = document.getElementById('shfDate').value || getLocalTodayISO();
+  const shift = document.getElementById('shfShift').value || 'Shift Pagi';
+  const cashier = document.getElementById('shfCashier').value.trim() || (currentUser ? currentUser.name : 'Kasir');
+  const amount = Math.max(0, Number(document.getElementById('shfAmount').value) || 0);
+  const note = document.getElementById('shfNote').value.trim();
+  const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+  if (!Array.isArray(state.shiftModals)) state.shiftModals = [];
+
+  if (editId) {
+    const idx = state.shiftModals.findIndex(s => s.id === editId);
+    if (idx >= 0) {
+      state.shiftModals[idx] = { ...state.shiftModals[idx], date, shift, cashier, amount, note };
+    }
+  } else {
+    // If same date + same shift already exists, update it cleanly to prevent accidental double-counting
+    const sameShiftIdx = state.shiftModals.findIndex(s => s.date === date && s.shift === shift);
+    if (sameShiftIdx >= 0) {
+      state.shiftModals[sameShiftIdx] = {
+        ...state.shiftModals[sameShiftIdx],
+        time: timeStr, cashier, amount, note
+      };
+    } else {
+      state.shiftModals.unshift({
+        id: 'shf-' + Date.now(),
+        date,
+        time: timeStr,
+        shift,
+        cashier,
+        amount,
+        note
+      });
+    }
+  }
+
+  // Automatically check off SOP checklist item c4 ("Catat modal uang kembalian awal di laci kasir")
+  const c4 = (state.checklist || []).find(c => c.id === 'c4');
+  if (c4 && !c4.done) {
+    c4.done = true;
+    syncModule('sop');
+    renderChecklist();
+  }
+
+  // Sync opening modal to saved profit entry if present
+  const totalDayModal = getDailyShiftModalInfo(date).totalModal;
+  const pEntry = state.profits.find(p => p.date === date);
+  if (pEntry) {
+    pEntry.openingModal = totalDayModal;
+    syncModule('profits');
+  }
+
+  syncModule('shifts');
+  renderPosShiftBanner();
+  renderShiftModalHistory();
+  if (document.getElementById('pDate')?.value === date) {
+    document.getElementById('pOpeningModal').value = totalDayModal;
+    calcLiveProfit();
+  }
+  closeModal('shiftModal');
+  showToast(`✔ Modal buka ${shift} (${rp(amount)}) berhasil dicatat!`);
+}
+
+function deleteShiftModalEntry(id) {
+  const idx = (state.shiftModals || []).findIndex(s => s.id === id);
+  if (idx < 0) return;
+  const targetDate = state.shiftModals[idx].date;
+  state.shiftModals.splice(idx, 1);
+
+  const totalDayModal = getDailyShiftModalInfo(targetDate).totalModal;
+  const pEntry = state.profits.find(p => p.date === targetDate);
+  if (pEntry) {
+    pEntry.openingModal = totalDayModal;
+    syncModule('profits');
+  }
+
+  syncModule('shifts');
+  renderPosShiftBanner();
+  renderShiftModalHistory();
+  if (document.getElementById('pDate')?.value === targetDate) {
+    document.getElementById('pOpeningModal').value = totalDayModal;
+    calcLiveProfit();
+  }
+  showToast('Catatan modal buka shift dihapus');
+}
+
+
+// =========================================================
 // 17. ANDROID NAVIGATION, FLOATING CART & BACKUP
 // =========================================================
 function openAndroidMoreSheet() {
@@ -6258,6 +6613,7 @@ function initAll() {
   renderPosMenuGrid();
   renderPosCart();
   renderPosOrders();
+  renderPosShiftBanner();
   renderHpp();
   syncTab1HppBadge();
   loadDateIntoProfitForm(document.getElementById('pDate').value, false);
