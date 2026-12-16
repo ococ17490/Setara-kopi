@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Kopi Setara OS" />
 <link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
 <title>Setara Coffee OS — Daftar Menu Lengkap, POS, Stok & Keuangan</title>
 <style>
   :root {
@@ -693,6 +695,12 @@
     <div class="pin-hint" id="pinDefaultHint">
       PIN Awal — Kasir Pagi: <strong>1234</strong> | Kasir Sore: <strong>5678</strong> | Owner: <strong>0000</strong>
     </div>
+
+    <div style="margin-top:12px;">
+      <button type="button" class="btn btn-light btn-sm" id="pinInstallAppBtn" style="width:100%;border-color:#d8b894;color:var(--primary);font-weight:700;" onclick="openInstallAppModal()">
+        📲 Install Aplikasi (Mode Online)
+      </button>
+    </div>
   </div>
 </div>
 
@@ -702,14 +710,18 @@
     <div class="brand">
       <div class="brand-badge">KS</div>
       <div class="brand-info">
-        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v15</span></h1>
+        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v17</span></h1>
         <div class="brand-sub-row">
           <button type="button" class="role-pill kasir" id="roleBadgeBtn" onclick="lockScreen()">
             <span id="roleBadgeText">Akun: Kasir</span>
           </button>
+          <span class="sync-pill online" id="netOnlinePill" title="Status Koneksi Internet">
+            <span class="sync-dot"></span>
+            <span id="netOnlineText">Online</span>
+          </span>
           <button type="button" class="sync-pill owner-only" id="syncStatusPill" onclick="openCloudModal()">
             <span class="sync-dot"></span>
-            <span id="syncStatusText">Lokal</span>
+            <span id="syncStatusText">Cloud</span>
           </button>
         </div>
       </div>
@@ -718,6 +730,7 @@
     <div class="header-actions">
       <!-- Desktop full buttons -->
       <div class="desktop-header-btns">
+        <button class="btn btn-primary btn-sm" id="desktopInstallAppBtn" onclick="openInstallAppModal()" title="Install Aplikasi Mode Online ke Perangkat">📲 Install App</button>
         <button class="btn btn-outline btn-sm" onclick="lockScreen()">🔒 Ganti Akun</button>
         <button class="btn btn-outline btn-sm owner-only" onclick="openAccountModal()">👥 Akun</button>
         <button class="btn btn-green btn-sm owner-only" onclick="exportToExcelXlsx()">📊 Excel</button>
@@ -726,6 +739,7 @@
         <button class="btn btn-outline btn-sm" onclick="forceHardReloadApp()" title="Muat ulang versi terbaru aplikasi">🔄 Update</button>
       </div>
       <!-- Android native top-right quick icons -->
+      <button type="button" class="android-icon-btn" id="mobileInstallAppBtn" onclick="openInstallAppModal()" title="Download / Install Aplikasi" style="background:rgba(200,125,50,0.45);border-color:#e5a967;">📲</button>
       <button type="button" class="android-icon-btn" onclick="lockScreen()" title="Kunci / Ganti Akun">🔒</button>
       <button type="button" class="android-icon-btn" onclick="openAndroidMoreSheet()" title="Menu Lainnya">⋮</button>
     </div>
@@ -743,6 +757,9 @@
     <button class="tab-btn" data-tab="expense" id="tabBtn-expense">7. Pengeluaran</button>
   </nav>
 </header>
+<div id="networkOfflineAlert" style="display:none;background:#c0392b;color:#fff;padding:8px 14px;text-align:center;font-size:12px;font-weight:700;position:sticky;top:58px;z-index:49;">
+  ⚠ Koneksi internet terputus — Aplikasi membutuhkan mode online untuk sinkronisasi real-time antar perangkat.
+</div>
 
 <main>
   <!-- TAB 0: KASIR CEPAT (POS TAP MENU, KATEGORI, HARGA MEMBER, DISKON & KEMBALIAN) -->
@@ -1938,6 +1955,56 @@
   </div>
 </div>
 
+<!-- MODAL: INSTALL APLIKASI (MODE ONLINE REAL-TIME) -->
+<div class="modal-backdrop" id="installAppModal" style="z-index:260;" onclick="if(event.target===this) closeModal('installAppModal')">
+  <div class="modal"><div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div>
+        <h3>📲 Install Aplikasi Setara Coffee OS (Mode Online)</h3>
+        <div style="font-size:11.5px;color:var(--muted);">Terpasang di layar utama & selalu terhubung real-time ke Cloud</div>
+      </div>
+      <button class="btn btn-light btn-sm" onclick="closeModal('installAppModal')">✕</button>
+    </div>
+
+    <div id="installStatusBanner" style="padding:11px 13px;border-radius:12px;background:var(--green-soft);border:1px solid #b7e4c7;font-size:12.5px;margin-bottom:14px;">
+      Memeriksa status aplikasi online...
+    </div>
+
+    <!-- OPSI 1: INSTALL KE LAYAR UTAMA (MODE ONLINE PWA) -->
+    <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:13px;margin-bottom:12px;">
+      <div style="font-size:13.5px;font-weight:800;color:var(--primary);margin-bottom:4px;">1. Pasang Ikon Aplikasi ke Layar Utama (Android / iOS / PC)</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        Aplikasi terbuka layar penuh tanpa bilah browser dan tetap berjalan dalam <strong>mode online</strong> sehingga kasir tablet & HP owner langsung tersinkronisasi otomatis.
+      </p>
+      <button type="button" class="btn btn-green" id="btnTriggerPwaInstall" style="width:100%;font-size:14px;" onclick="triggerPwaInstall()">
+        📲 Install Aplikasi ke Layar Utama
+      </button>
+
+      <div id="manualInstallStepsBox" style="margin-top:10px;padding:10px 12px;background:#fff;border:1px dashed var(--border);border-radius:10px;font-size:12px;line-height:1.6;">
+        <div style="font-weight:700;color:var(--primary);margin-bottom:4px;">Panduan Pasang Manual di Browser:</div>
+        <div>• <strong>Android (Google Chrome):</strong> Ketuk ikon titik tiga (<strong>⋮</strong>) di pojok kanan atas → pilih <strong>"Install aplikasi"</strong> atau <strong>"Tambahkan ke layar utama"</strong> → ketuk <strong>Install</strong>.</div>
+        <div>• <strong>iPhone / iPad (Safari):</strong> Ketuk tombol <strong>Bagikan (Share ⬆)</strong> di bawah layar → pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong> → ketuk <strong>Tambah</strong>.</div>
+        <div>• <strong>Laptop / PC (Chrome / Edge):</strong> Klik ikon <strong>Install (⊕ / 💻)</strong> di sisi kanan bilah alamat URL.</div>
+      </div>
+    </div>
+
+    <!-- OPSI 2: BUKA / BAGIKAN LINK APLIKASI ONLINE KE PERANGKAT KASIR LAIN -->
+    <div style="background:var(--blue-soft);border:1px solid #bfdbfe;border-radius:14px;padding:13px;">
+      <div style="font-size:13.5px;font-weight:800;color:#1e3a8a;margin-bottom:4px;">2. Pasang di Perangkat Kasir / HP Owner Lainnya (Mode Online)</div>
+      <p style="font-size:12px;color:#1e40af;margin-bottom:8px;">
+        Gunakan tautan aplikasi online resmi di bawah ini agar seluruh perangkat terhubung ke database Cloud yang sama:
+      </p>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input type="text" id="onlineAppUrlDisplay" readonly value="https://setara-kopi.netlify.app" style="font-size:12px;font-weight:700;color:var(--primary);background:#fff;" />
+        <button type="button" class="btn btn-dark btn-sm" onclick="copyOnlineAppLink()">📋 Salin Link</button>
+      </div>
+      <button type="button" class="btn btn-wa" style="width:100%;" onclick="shareOnlineAppToWhatsApp()">
+        📲 Kirim Link Install Aplikasi ke WhatsApp Perangkat Lain
+      </button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <!-- ANDROID FLOATING POS CHECKOUT BAR -->
 <div class="android-floating-cart" id="androidFloatingCartBar" onclick="scrollToPosCart()">
@@ -1995,6 +2062,10 @@
     </div>
 
     <div class="app-launcher-grid">
+      <button type="button" class="launcher-tile" onclick="closeModal('androidMoreSheet'); openInstallAppModal();" style="border-color:var(--accent);background:var(--accent-soft);">
+        <div class="launcher-icon" style="background:var(--accent);color:#fff;">📲</div>
+        <span>Install App (Online)</span>
+      </button>
       <button type="button" class="launcher-tile" onclick="closeModal('androidMoreSheet'); openShiftModal();">
         <div class="launcher-icon" style="background:var(--amber-soft);">🔓</div>
         <span>Modal Buka Shift</span>
@@ -6542,6 +6613,170 @@ function deleteShiftModalEntry(id) {
 
 
 // =========================================================
+// 16D. INSTALL APLIKASI (MODE ONLINE) & MONITOR KONEKSI
+// =========================================================
+const OFFICIAL_ONLINE_APP_URL = 'https://setara-kopi.netlify.app';
+let deferredInstallPrompt = null;
+
+function getOnlineAppUrl() {
+  if (window.location.protocol.startsWith('http')) {
+    return window.location.origin + window.location.pathname;
+  }
+  return OFFICIAL_ONLINE_APP_URL;
+}
+
+function isAppInstalledStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function updateNetworkOnlineStatus() {
+  const isOnline = navigator.onLine !== false;
+  const pill = document.getElementById('netOnlinePill');
+  const txt = document.getElementById('netOnlineText');
+  const alertBar = document.getElementById('networkOfflineAlert');
+
+  if (pill && txt) {
+    pill.className = 'sync-pill ' + (isOnline ? 'online' : 'error');
+    txt.textContent = isOnline ? 'Online' : 'Terputus';
+  }
+  if (alertBar) {
+    alertBar.style.display = isOnline ? 'none' : 'block';
+  }
+}
+
+window.addEventListener('online', () => {
+  updateNetworkOnlineStatus();
+  showToast('🟢 Kembali Online — menyinkronkan data ke Cloud...');
+  if (typeof fbDb !== 'undefined' && fbDb) {
+    forcePushAllToCloud().catch(() => {});
+  }
+});
+
+window.addEventListener('offline', () => {
+  updateNetworkOnlineStatus();
+  showToast('⚠ Koneksi internet terputus — periksa Wi-Fi / paket data');
+});
+
+function updateInstallAppButtonsState() {
+  const installed = isAppInstalledStandalone();
+  const deskBtn = document.getElementById('desktopInstallAppBtn');
+  const mobBtn = document.getElementById('mobileInstallAppBtn');
+  const pinBtn = document.getElementById('pinInstallAppBtn');
+  const urlInp = document.getElementById('onlineAppUrlDisplay');
+  if (urlInp) urlInp.value = getOnlineAppUrl();
+
+  if (installed) {
+    if (deskBtn) deskBtn.textContent = '✔ App Online';
+    if (mobBtn) mobBtn.style.display = 'none';
+    if (pinBtn) pinBtn.textContent = '✔ Aplikasi Terpasang (Mode Online)';
+  } else if (deferredInstallPrompt) {
+    if (deskBtn) deskBtn.textContent = '📲 Install App';
+    if (pinBtn) pinBtn.textContent = '📲 Install Aplikasi (Mode Online)';
+  }
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  updateInstallAppButtonsState();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  updateInstallAppButtonsState();
+  showToast('🎉 Aplikasi Setara Coffee OS (Mode Online) berhasil dipasang!');
+});
+
+function openInstallAppModal() {
+  const banner = document.getElementById('installStatusBanner');
+  const btn = document.getElementById('btnTriggerPwaInstall');
+  const urlInp = document.getElementById('onlineAppUrlDisplay');
+  const installed = isAppInstalledStandalone();
+  const isLocalFile = window.location.protocol === 'file:';
+  const liveUrl = getOnlineAppUrl();
+
+  if (urlInp) urlInp.value = liveUrl;
+
+  if (banner && btn) {
+    if (installed) {
+      banner.style.background = 'var(--green-soft)';
+      banner.style.borderColor = '#b7e4c7';
+      banner.innerHTML = '🟢 <strong>Aktif dalam Mode Aplikasi Online:</strong> Aplikasi sudah terpasang di layar utama dan terhubung langsung ke server online.';
+      btn.textContent = '✔ Aplikasi Sudah Terpasang';
+    } else if (deferredInstallPrompt) {
+      banner.style.background = 'var(--green-soft)';
+      banner.style.borderColor = '#b7e4c7';
+      banner.innerHTML = '⚡ <strong>Siap Install (Mode Online):</strong> Ketuk tombol hijau di bawah untuk memasang ikon aplikasi ke layar utama.';
+      btn.textContent = '📲 Install Aplikasi ke Layar Utama';
+    } else if (isLocalFile) {
+      banner.style.background = 'var(--amber-soft)';
+      banner.style.borderColor = '#f5dfb8';
+      banner.innerHTML = `🌐 <strong>Buka Alamat Online:</strong> Untuk tetap dalam mode online & sync Cloud, buka <a href="${OFFICIAL_ONLINE_APP_URL}" target="_blank" style="font-weight:800;color:var(--primary);">${OFFICIAL_ONLINE_APP_URL}</a> di Chrome lalu pilih <strong>Install aplikasi</strong>.`;
+      btn.textContent = '🌐 Buka Aplikasi Versi Online';
+    } else {
+      banner.style.background = 'var(--green-soft)';
+      banner.style.borderColor = '#b7e4c7';
+      banner.innerHTML = '🟢 <strong>Mode Online Aktif:</strong> Ketuk tombol di bawah atau pilih menu browser (<strong>⋮</strong> → <strong>Install aplikasi / Tambahkan ke layar utama</strong>).';
+      btn.textContent = '📲 Pasang ke Layar Utama';
+    }
+  }
+  openModal('installAppModal');
+}
+
+async function triggerPwaInstall() {
+  if (window.location.protocol === 'file:') {
+    window.open(OFFICIAL_ONLINE_APP_URL, '_blank');
+    return;
+  }
+  if (deferredInstallPrompt) {
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        showToast('⏳ Memasang aplikasi Setara Coffee OS (Mode Online)...');
+        deferredInstallPrompt = null;
+        updateInstallAppButtonsState();
+        closeModal('installAppModal');
+      } else {
+        showToast('Instalasi dibatalkan');
+      }
+      return;
+    } catch (err) {}
+  }
+
+  const stepsBox = document.getElementById('manualInstallStepsBox');
+  if (stepsBox) {
+    stepsBox.style.borderColor = 'var(--accent)';
+    stepsBox.style.background = 'var(--amber-soft)';
+    stepsBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  if (isAppInstalledStandalone()) {
+    showToast('✔ Aplikasi sudah terpasang dalam mode online!');
+  } else {
+    showToast('Ikuti panduan browser di atas untuk memasang ke layar utama');
+  }
+}
+
+function copyOnlineAppLink() {
+  const url = getOnlineAppUrl();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast('📋 Link aplikasi online disalin: ' + url));
+  } else {
+    const inp = document.getElementById('onlineAppUrlDisplay');
+    if (inp) { inp.select(); document.execCommand('copy'); }
+    showToast('📋 Link aplikasi online disalin');
+  }
+}
+
+function shareOnlineAppToWhatsApp() {
+  const url = getOnlineAppUrl();
+  const sName = state.storeProfile.storeName || 'Setara Coffee';
+  const msg = `*Aplikasi Kasir & Manajemen ${sName} OS (Mode Online)*\n\nBuka tautan berikut di Google Chrome / Safari lalu pilih *"Install aplikasi / Tambahkan ke layar utama"*:\n${url}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+
+// =========================================================
 // 17. ANDROID NAVIGATION, FLOATING CART & BACKUP
 // =========================================================
 function openAndroidMoreSheet() {
@@ -6656,7 +6891,7 @@ if ('serviceWorker' in navigator) {
     window.location.reload();
   });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=15').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=17').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   });
@@ -6682,6 +6917,8 @@ function initAll() {
   renderPosCart();
   renderPosOrders();
   renderPosShiftBanner();
+  updateNetworkOnlineStatus();
+  updateInstallAppButtonsState();
   renderHpp();
   syncTab1HppBadge();
   loadDateIntoProfitForm(document.getElementById('pDate').value, false);
