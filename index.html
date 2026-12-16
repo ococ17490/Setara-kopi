@@ -710,7 +710,7 @@
     <div class="brand">
       <div class="brand-badge">KS</div>
       <div class="brand-info">
-        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v17</span></h1>
+        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v18</span></h1>
         <div class="brand-sub-row">
           <button type="button" class="role-pill kasir" id="roleBadgeBtn" onclick="lockScreen()">
             <span id="roleBadgeText">Akun: Kasir</span>
@@ -6869,29 +6869,57 @@ function importBackup(e) {
 }
 
 async function forceHardReloadApp() {
-  showToast('🔄 Memperbarui ke versi terbaru...');
+  const proto = window.location.protocol;
+  // 1. Jika dibuka sebagai file lokal (file:// atau content://), jangan tambahkan ?v= karena Android/browser akan gagal memuat file
+  if (proto === 'file:' || proto === 'content:') {
+    try {
+      initAll();
+      showToast('✔ Tampilan aplikasi lokal telah dimuat ulang dengan aman');
+    } catch (e) {
+      showToast('Aplikasi sudah berjalan pada versi lokal terbaru');
+    }
+    return;
+  }
+
+  // 2. Cek koneksi & pastikan file index.html terbaru dari server valid SEBELUM menghapus cache lama
+  showToast('🔄 Memeriksa pembaruan versi terbaru...');
   try {
+    const probeUrl = './index.html?ping=' + Date.now();
+    const res = await fetch(probeUrl, { cache: 'no-store' });
+    if (!res || !res.ok) {
+      showToast('⚠ Server belum merespons — tetap mempertahankan versi aktif');
+      return;
+    }
+    const htmlCheck = await res.text();
+    if (!htmlCheck || htmlCheck.length < 10000 || !htmlCheck.includes('Setara Coffee')) {
+      showToast('⚠ File pembaruan tidak lengkap — muat ulang dibatalkan agar tidak rusak');
+      return;
+    }
+
+    // 3. Perbarui cache dengan versi baru yang sudah terverifikasi valid
     if ('caches' in window) {
       const keys = await caches.keys();
       await Promise.all(keys.map(k => caches.delete(k)));
     }
     if ('serviceWorker' in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r => r.unregister()));
+      await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
-  } catch (e) {}
-  window.location.href = window.location.pathname + '?v=' + Date.now();
+
+    showToast('✔ Versi baru siap! Memuat ulang...');
+    // Pertahankan URL bersih (tanpa merusak start_url PWA)
+    const cleanUrl = window.location.origin + window.location.pathname;
+    setTimeout(() => {
+      window.location.replace(cleanUrl);
+    }, 250);
+  } catch (e) {
+    showToast('⚠ Koneksi terputus — tetap menggunakan versi tersimpan agar tidak rusak');
+  }
 }
 
-if ('serviceWorker' in navigator) {
-  let swRefreshing = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (swRefreshing) return;
-    swRefreshing = true;
-    window.location.reload();
-  });
+if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=17').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=18').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   });
