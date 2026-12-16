@@ -1,10 +1,10 @@
-const CACHE_NAME = 'setara-coffee-os-v15';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'setara-coffee-os-v18';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
 });
 
@@ -17,14 +17,33 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  // Biarkan request eksternal (Firebase / Google CDN) langsung ditangani browser tanpa diblokir SW
+  if (url.origin !== self.location.origin) return;
+
+  // Untuk navigasi HTML, gunakan URL bersih agar query string tidak membuat duplikat cache rusak
+  const fetchTarget = req.mode === 'navigate'
+    ? new Request('./index.html', { cache: 'no-cache' })
+    : req;
+
   event.respondWith(
-    fetch(event.request, { cache: 'no-store' })
+    fetch(fetchTarget)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          const cacheKey = req.mode === 'navigate' ? './index.html' : req;
+          caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
+        }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => {
+        if (req.mode === 'navigate') {
+          return caches.match('./index.html').then((cached) => cached || caches.match('./'));
+        }
+        return caches.match(req);
+      })
   );
 });
