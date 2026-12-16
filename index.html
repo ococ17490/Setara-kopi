@@ -734,6 +734,7 @@
     <button class="tab-btn" data-tab="sop">4. SOP & Checklist</button>
     <button class="tab-btn" data-tab="stock">5. Stok & Opname</button>
     <button class="tab-btn" data-tab="sim" id="tabBtn-sim">6. Simulasi & ROI</button>
+    <button class="tab-btn" data-tab="expense" id="tabBtn-expense">7. Pengeluaran</button>
   </nav>
 </header>
 
@@ -1043,8 +1044,13 @@
         <label class="field">Total Diskon / Member (Rp)
           <input type="number" id="pDiscountTotal" min="0" step="500" value="0" oninput="calcLiveProfit()" />
         </label>
-        <label class="field">Pengeluaran Kas Kecil (Rp)
+        <label class="field">
+          <span style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <span>Total Pengeluaran Hari Ini (Rp)</span>
+            <button type="button" class="btn btn-light btn-sm" style="padding:1px 7px;min-height:22px;font-size:10.5px;" onclick="switchTab('expense')">+ Rincian ↗</button>
+          </span>
           <input type="number" id="pPetty" min="0" step="1000" value="0" oninput="calcLiveProfit()" />
+          <span id="tab1ExpenseSyncNote" style="font-size:10.5px;color:var(--muted);">Otomatis terhubung ke Tab 7 Pengeluaran</span>
         </label>
       </div>
 
@@ -1376,6 +1382,202 @@
       <div id="simChartBox" style="margin-top:12px;"></div>
     </div>
   </section>
+
+  <!-- TAB 7: PENGELUARAN HARIAN, MINGGUAN & BULANAN -->
+  <section id="tab-expense" class="panel">
+    <!-- FILTER PERIODE PENGELUARAN (HARIAN / MINGGUAN / BULANAN) -->
+    <div class="card" style="padding:12px 14px;background:var(--surface);border-color:#d8c7b4;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div style="font-size:14px;font-weight:800;color:var(--primary);">💸 Rekap Pengeluaran Harian, Mingguan & Bulanan</div>
+          <div style="font-size:11.5px;color:var(--muted);">Catat biaya operasional (es batu, kebersihan, bensin, galon air, dll.) — otomatis masuk ke Rekap Laba</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div class="pill-group" id="expensePeriodPills">
+            <button type="button" class="pill-btn active" data-period="daily" onclick="setExpensePeriodMode('daily')">Harian</button>
+            <button type="button" class="pill-btn" data-period="weekly" onclick="setExpensePeriodMode('weekly')">Mingguan</button>
+            <button type="button" class="pill-btn" data-period="monthly" onclick="setExpensePeriodMode('monthly')">Bulanan</button>
+          </div>
+          <select id="expensePeriodSelect" onchange="onExpensePeriodSelectChange()" style="width:auto;min-width:185px;font-weight:700;"></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 KPI KARTU PENGELUARAN -->
+    <div class="grid-4" id="expenseKpis"></div>
+
+    <div class="grid-2">
+      <!-- FORM CATAT PENGELUARAN & QUICK-TAP ITEM -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Catat Pengeluaran Operasional</div>
+            <div class="card-sub">Ketuk item di bawah untuk isi cepat atau ketik item baru</div>
+          </div>
+          <span class="badge badge-amber" id="expenseEditBadge">Entri Baru</span>
+        </div>
+
+        <!-- QUICK-TAP MASTER ITEM PENGELUARAN (DENGAN TOMBOL HILANGKAN ITEM) -->
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+          <span style="font-size:12px;font-weight:700;color:var(--primary);">Pilih Cepat Item Pengeluaran (Klik ✕ untuk hilangkan item):</span>
+          <button type="button" class="btn btn-light btn-sm" style="padding:2px 8px;min-height:24px;font-size:11px;" onclick="resetDefaultExpenseItems()" title="Kembalikan daftar item bawaan">
+            🔄 Reset Item
+          </button>
+        </div>
+        <div id="expenseQuickItemChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+
+        <input type="hidden" id="editExpenseId" />
+        <div class="form-row">
+          <label class="field">Tanggal Pengeluaran
+            <input type="date" id="expDate" />
+          </label>
+          <label class="field">Siklus / Jenis Pengeluaran
+            <select id="expFreq">
+              <option value="Harian">Harian</option>
+              <option value="Mingguan">Mingguan</option>
+              <option value="Bulanan">Bulanan</option>
+            </select>
+          </label>
+          <label class="field">Kategori Biaya
+            <select id="expCategory">
+              <option value="Bahan & Es">Bahan & Es</option>
+              <option value="Kebersihan">Kebersihan</option>
+              <option value="Transportasi / Bensin">Transportasi / Bensin</option>
+              <option value="Utilitas & Gas">Utilitas & Gas</option>
+              <option value="SDM / Gaji">SDM / Gaji</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="field">Nama Item Pengeluaran
+            <input type="text" id="expItemName" placeholder="Contoh: Es Batu Kristal / Galon Air" />
+          </label>
+          <label class="field">Jumlah (Qty)
+            <input type="number" id="expQty" min="1" step="1" value="1" oninput="onExpenseQtyOrUnitChange()" />
+          </label>
+          <label class="field">Harga Satuan (Rp)
+            <input type="number" id="expUnitPrice" min="0" step="500" value="14000" oninput="onExpenseQtyOrUnitChange()" />
+          </label>
+          <label class="field">Total Nominal (Rp)
+            <input type="number" id="expAmount" min="0" step="500" value="14000" oninput="onExpenseTotalManualInput()" />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="field">Sumber Dana / Pembayaran
+            <select id="expSource">
+              <option value="Kas Laci Tunai">Kas Laci Tunai</option>
+              <option value="QRIS / Transfer">QRIS / Transfer</option>
+              <option value="Kas Owner">Kas Owner</option>
+            </select>
+          </label>
+          <label class="field">Catatan Tambahan
+            <input type="text" id="expNote" placeholder="Opsional (mis. 2 bal es batu siang)" />
+          </label>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+          <button type="button" class="btn btn-green" onclick="saveExpenseEntry()">💾 Simpan Pengeluaran</button>
+          <button type="button" class="btn btn-light" onclick="resetExpenseForm()">Reset Form</button>
+        </div>
+
+        <!-- FITUR TAMBAHKAN ITEM PENGELUARAN KE DAFTAR CEPAT -->
+        <div style="margin-top:16px;padding-top:12px;border-top:1px dashed var(--border);">
+          <div style="font-size:12.5px;font-weight:800;color:var(--primary);margin-bottom:8px;">+ Tambahkan Item Pengeluaran Baru ke Daftar Cepat</div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <label class="field">Nama Item Baru
+              <input type="text" id="newExpItemName" placeholder="Contoh: Parkir / Sedotan / Wi-Fi" />
+            </label>
+            <label class="field">Kategori
+              <select id="newExpItemCat">
+                <option value="Bahan & Es">Bahan & Es</option>
+                <option value="Kebersihan">Kebersihan</option>
+                <option value="Transportasi / Bensin">Transportasi / Bensin</option>
+                <option value="Utilitas & Gas">Utilitas & Gas</option>
+                <option value="SDM / Gaji">SDM / Gaji</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </label>
+            <label class="field">Siklus Default
+              <select id="newExpItemFreq">
+                <option value="Harian">Harian</option>
+                <option value="Mingguan">Mingguan</option>
+                <option value="Bulanan">Bulanan</option>
+              </select>
+            </label>
+            <label class="field">Nominal Default (Rp)
+              <input type="number" id="newExpItemPrice" min="0" step="500" value="10000" />
+            </label>
+          </div>
+          <button type="button" class="btn btn-dark btn-sm" onclick="addMasterExpenseItem()">+ Tambahkan Item ke Daftar</button>
+        </div>
+      </div>
+
+      <!-- GRAFIK & PROPORSI ITEM PENGELUARAN -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="expenseChartTitle">Grafik Pengeluaran (Harian)</div>
+            <div class="card-sub" id="expenseChartSub">Tren pengeluaran operasional per periode & proporsi per item</div>
+          </div>
+          <button type="button" class="btn btn-light btn-sm owner-only" onclick="exportExpenseCSV()">⬇ CSV Pengeluaran</button>
+        </div>
+        <div id="expenseChartBox" style="width:100%;overflow-x:auto;margin-bottom:14px;"></div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:8px;">Ringkasan Pengeluaran per Item / Kategori:</div>
+        <div id="expenseCategoryBreakdown"></div>
+      </div>
+    </div>
+
+    <!-- TABEL REKAP & RIWAYAT PENGELUARAN (HARIAN / MINGGUAN / BULANAN) -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="expenseTableTitle">Daftar Rincian Pengeluaran Harian</div>
+          <div class="card-sub" id="expenseTableSub">Klik ✎ untuk mengedit atau ✕ untuk menghapus catatan pengeluaran</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="expenseFreqFilter" onchange="renderExpenseDashboard()" style="width:auto;">
+            <option value="ALL">Semua Siklus</option>
+            <option value="Harian">Harian</option>
+            <option value="Mingguan">Mingguan</option>
+            <option value="Bulanan">Bulanan</option>
+          </select>
+          <select id="expenseCatFilter" onchange="renderExpenseDashboard()" style="width:auto;">
+            <option value="ALL">Semua Kategori</option>
+            <option value="Bahan & Es">Bahan & Es</option>
+            <option value="Kebersihan">Kebersihan</option>
+            <option value="Transportasi / Bensin">Transportasi / Bensin</option>
+            <option value="Utilitas & Gas">Utilitas & Gas</option>
+            <option value="SDM / Gaji">SDM / Gaji</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <button type="button" class="btn btn-light btn-sm" id="btnResetExpFilter" style="display:none;" onclick="resetExpensePeriodFilter()">
+            Tampilkan Semua
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="expenseTableHead">
+            <tr>
+              <th>Tanggal</th>
+              <th>Item Pengeluaran</th>
+              <th>Kategori</th>
+              <th>Siklus</th>
+              <th class="num">Qty × Satuan</th>
+              <th class="num">Total (Rp)</th>
+              <th>Sumber & Pencatat</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- MODAL: STRUK TRANSAKSI & LAPORAN TUTUP KASIR -->
@@ -1697,6 +1899,10 @@
     </div>
 
     <div class="app-launcher-grid">
+      <button type="button" class="launcher-tile" onclick="selectMoreMenuTab('expense')">
+        <div class="launcher-icon" style="background:var(--red-soft);">💸</div>
+        <span>Pengeluaran</span>
+      </button>
       <button type="button" class="launcher-tile owner-only" onclick="selectMoreMenuTab('hpp')">
         <div class="launcher-icon">🧮</div>
         <span>HPP & Harga Member</span>
@@ -2076,8 +2282,45 @@ let state = {
   checklist: storage.get('ks_checklist', DEFAULT_CHECKLIST),
   profits: storage.get('ks_profits', getSampleProfits()),
   posOrders: storage.get('ks_pos_orders', []),
+  expenseItems: storage.get('ks_expense_items', null),
+  expenses: storage.get('ks_expenses', null),
   batch: 1
 };
+
+const DEFAULT_EXPENSE_ITEMS = [
+  { id: 'ei-es', name: 'Es Batu Kristal', category: 'Bahan & Es', freq: 'Harian', defaultPrice: 14000 },
+  { id: 'ei-galon', name: 'Galon Air Mineral', category: 'Bahan & Es', freq: 'Harian', defaultPrice: 5000 },
+  { id: 'ei-bersih', name: 'Kebersihan (Sabun & Kresek Sampah)', category: 'Kebersihan', freq: 'Mingguan', defaultPrice: 25000 },
+  { id: 'ei-bensin', name: 'Bensin Operasional', category: 'Transportasi / Bensin', freq: 'Mingguan', defaultPrice: 35000 },
+  { id: 'ei-tisu', name: 'Tisu & Perlengkapan Bar', category: 'Kebersihan', freq: 'Mingguan', defaultPrice: 30000 },
+  { id: 'ei-gas', name: 'Gas LPG 3kg', category: 'Utilitas & Gas', freq: 'Mingguan', defaultPrice: 30000 },
+  { id: 'ei-listrik', name: 'Listrik Lokasi & Kos', category: 'Utilitas & Gas', freq: 'Bulanan', defaultPrice: 450000 },
+  { id: 'ei-sampah', name: 'Uang Sampah Bulanan', category: 'Kebersihan', freq: 'Bulanan', defaultPrice: 135000 },
+  { id: 'ei-gaji', name: 'Gaji Karyawan', category: 'SDM / Gaji', freq: 'Bulanan', defaultPrice: 3000000 }
+];
+
+function getSampleExpenses() {
+  const today = getLocalTodayISO();
+  const yest = getLocalTodayISO(-1);
+  const twoDaysAgo = getLocalTodayISO(-2);
+  return [
+    { id: 'exp-1', date: today, freq: 'Harian', category: 'Bahan & Es', itemName: 'Es Batu Kristal', qty: 1, unitPrice: 14000, amount: 14000, source: 'Kas Laci Tunai', note: '1 bal es kristal', recordedBy: 'Kasir Shift Pagi' },
+    { id: 'exp-2', date: today, freq: 'Harian', category: 'Bahan & Es', itemName: 'Galon Air Mineral', qty: 1, unitPrice: 5000, amount: 5000, source: 'Kas Laci Tunai', note: 'Isi ulang galon bar', recordedBy: 'Kasir Shift Pagi' },
+    { id: 'exp-3', date: yest, freq: 'Harian', category: 'Bahan & Es', itemName: 'Es Batu Kristal', qty: 1, unitPrice: 14000, amount: 14000, source: 'Kas Laci Tunai', note: '', recordedBy: 'Kasir Shift Sore' },
+    { id: 'exp-4', date: yest, freq: 'Mingguan', category: 'Transportasi / Bensin', itemName: 'Bensin Operasional', qty: 1, unitPrice: 35000, amount: 35000, source: 'Kas Laci Tunai', note: 'Belanja bahan ke pasar', recordedBy: 'Kasir Shift Sore' },
+    { id: 'exp-5', date: twoDaysAgo, freq: 'Mingguan', category: 'Kebersihan', itemName: 'Kebersihan (Sabun & Kresek Sampah)', qty: 1, unitPrice: 25000, amount: 25000, source: 'Kas Laci Tunai', note: 'Sabun cuci piring & kantong sampah', recordedBy: 'Kasir Shift Pagi' }
+  ];
+}
+
+if (!Array.isArray(state.expenseItems)) {
+  state.expenseItems = JSON.parse(JSON.stringify(DEFAULT_EXPENSE_ITEMS));
+  storage.set('ks_expense_items', state.expenseItems);
+}
+if (!Array.isArray(state.expenses)) {
+  state.expenses = getSampleExpenses();
+  storage.set('ks_expenses', state.expenses);
+}
+
 
 state.menus.forEach(m => {
   if (!m.category) m.category = 'Coffee Series';
@@ -2120,6 +2363,8 @@ function saveLocalOnly() {
   storage.set('ks_checklist', state.checklist);
   storage.set('ks_profits', state.profits);
   storage.set('ks_pos_orders', state.posOrders);
+  storage.set('ks_expense_items', state.expenseItems);
+  storage.set('ks_expenses', state.expenses);
 }
 
 // =========================================================
@@ -3013,6 +3258,11 @@ function buildClosingReportText() {
     ? todayDefecta.map(d => `! ${d.stockName}: -${d.qty} ${d.unit} (${d.reason})`).join('\n')
     : '- Tidak ada barang rusak/defecta';
 
+  const todayExpenses = state.expenses.filter(e => e.date === date);
+  const expBreakdownLines = todayExpenses.length
+    ? todayExpenses.map(e => `- ${e.itemName} (${e.freq}): ${rp(e.amount)}`).join('\n')
+    : '- Tidak ada rincian pengeluaran tercatat';
+
   const petty = savedEntry ? (savedEntry.petty || 0) : calc.petty;
   const discTot = savedEntry ? (savedEntry.discountTotal || 0) : calc.discountTotal;
   const netCashDrawer = cashSum > 0 ? (cashSum - petty) : (calc.rev - petty);
@@ -3027,7 +3277,8 @@ ${menuBreakdown ? menuBreakdown + '\n' : ''}
 *REKAP KAS & OMZET*
 Total Diskon/Member: ${rp(discTot)}
 Total Omzet Bersih : ${rp(calc.rev)}
-${todayOrders.length ? `- Pembayaran Tunai : ${rp(cashSum)}\n- QRIS / Transfer  : ${rp(nonCashSum)}\n` : ''}Pengeluaran Kas    : ${rp(petty)}
+${todayOrders.length ? `- Pembayaran Tunai : ${rp(cashSum)}\n- QRIS / Transfer  : ${rp(nonCashSum)}\n` : ''}Pengeluaran Harian : ${rp(petty)}
+${expBreakdownLines}
 *Setoran Tunai Laci : ${rp(netCashDrawer)}*
 --------------------------------
 *CATATAN BARANG RUSAK / DEFECTA*
@@ -3244,10 +3495,16 @@ function exportToExcelXlsx() {
     sMonthly.push([b.fullLabel, b.daysCount, b.totalCups, b.discountTotal, b.rev, b.hpp, b.opexAndPetty, b.netProfit, mPct]);
   });
 
+  const sExpenses = [['Tanggal', 'Item Pengeluaran', 'Kategori', 'Siklus', 'Qty', 'Harga Satuan (Rp)', 'Total (Rp)', 'Sumber Dana', 'Catatan', 'Dicatat Oleh']];
+  state.expenses.forEach(e => {
+    sExpenses.push([e.date, e.itemName, e.category, e.freq, e.qty || 1, e.unitPrice || e.amount, e.amount, e.source || '-', e.note || '-', e.recordedBy || '-']);
+  });
+
   const sheets = [
     { name: 'Keuntungan Harian', rows: s1 },
     { name: 'Rekap Mingguan', rows: sWeekly },
     { name: 'Rekap Bulanan', rows: sMonthly },
+    { name: 'Pengeluaran', rows: sExpenses },
     { name: 'Transaksi POS', rows: s2 },
     { name: 'Menu Setara Coffee', rows: s3 },
     { name: 'Stok dan Opname', rows: s4 },
@@ -3361,6 +3618,11 @@ function getModulePayload(mod) {
   };
   if (mod === 'kanban') return { kanban: state.kanban, ...meta };
   if (mod === 'sop') return { sops: state.sops, checklist: state.checklist, ...meta };
+  if (mod === 'expenses') return {
+    expenses: state.expenses,
+    expenseItems: state.expenseItems,
+    ...meta
+  };
   if (mod === 'security') return {
     storeProfile: state.storeProfile,
     accounts: state.accounts,
@@ -3386,7 +3648,7 @@ async function syncModule(mod) {
 
 async function forcePushAllToCloud() {
   if (!fbDb) return showToast('Hubungkan Firebase terlebih dahulu');
-  const mods = ['pos', 'profits', 'stock', 'hpp', 'kanban', 'sop', 'security'];
+  const mods = ['pos', 'profits', 'stock', 'hpp', 'kanban', 'sop', 'expenses', 'security'];
   for (const m of mods) await syncModule(m);
   showToast('Seluruh data lokal berhasil diunggah ke Cloud!');
 }
@@ -3441,6 +3703,15 @@ function applyRemoteModule(mod, data) {
     saveLocalOnly();
     renderSop();
     renderChecklist();
+  } else if (mod === 'expenses') {
+    if (Array.isArray(data.expenses)) state.expenses = data.expenses;
+    if (Array.isArray(data.expenseItems)) state.expenseItems = data.expenseItems;
+    saveLocalOnly();
+    renderExpenseQuickItems();
+    renderExpenseDashboard();
+    const curDate = document.getElementById('pDate')?.value;
+    if (curDate) loadDateIntoProfitForm(curDate, false);
+    showToast('☁ Data pengeluaran diperbarui dari ' + sender);
   } else if (mod === 'security') {
     if (data.storeProfile) state.storeProfile = { ...state.storeProfile, ...data.storeProfile };
     if (Array.isArray(data.accounts)) state.accounts = data.accounts;
@@ -3473,7 +3744,7 @@ async function initFirebaseSync() {
     try { await fbDb.enablePersistence({ synchronizeTabs: true }); } catch (e) {}
 
     const storeId = (cloudSettings.storeId || 'setara-coffee-utama').trim();
-    const mods = ['pos', 'profits', 'stock', 'hpp', 'kanban', 'sop', 'security'];
+    const mods = ['pos', 'profits', 'stock', 'hpp', 'kanban', 'sop', 'expenses', 'security'];
 
     for (const mod of mods) {
       const ref = fbDb.collection('stores').doc(storeId).collection('modules').doc(mod);
@@ -3600,6 +3871,9 @@ function switchTab(tabName) {
     renderProfitDashboard();
   } else if (tabName === 'hpp') {
     renderHpp();
+  } else if (tabName === 'expense') {
+    renderExpenseQuickItems();
+    renderExpenseDashboard();
   }
   updateAndroidBottomNav(tabName);
   const summary = getPosCartSummary();
@@ -3846,8 +4120,10 @@ function loadDateIntoProfitForm(date, notify = false) {
   const savedDisc = savedEntry ? (Number(savedEntry.discountTotal) || 0) : 0;
   const mergedDisc = Math.max(posSummary.totalDiscountAndMember, savedDisc);
 
+  const dayExpenseTotal = getDailyExpenseTotalForDate(date);
+  const savedPetty = savedEntry ? (Number(savedEntry.petty) || 0) : 0;
   document.getElementById('pDiscountTotal').value = mergedDisc;
-  document.getElementById('pPetty').value = savedEntry ? (Number(savedEntry.petty) || 0) : 0;
+  document.getElementById('pPetty').value = dayExpenseTotal > 0 ? dayExpenseTotal : savedPetty;
   if (savedEntry && savedEntry.workDays) {
     document.getElementById('pWorkDays').value = String(savedEntry.workDays);
   }
@@ -3958,6 +4234,15 @@ function calcLiveProfit() {
 
   const discountTotal = Math.max(0, Number(document.getElementById('pDiscountTotal').value) || 0);
   const petty = Math.max(0, Number(document.getElementById('pPetty').value) || 0);
+  const expSyncNote = document.getElementById('tab1ExpenseSyncNote');
+  if (expSyncNote) {
+    const dayExps = state.expenses.filter(e => e.date === date);
+    if (dayExps.length > 0) {
+      expSyncNote.innerHTML = `<span style="color:var(--green);font-weight:700;">✔ Tersinkron ${dayExps.length} item pengeluaran (${dayExps.map(e => e.itemName).join(', ')})</span>`;
+    } else {
+      expSyncNote.textContent = 'Otomatis terhubung ke Tab 7 Pengeluaran';
+    }
+  }
 
   // POS netRev already has POS member & POS discounts subtracted; only subtract any extra manual discount above POS
   const extraManualDiscount = Math.max(0, discountTotal - posSummary.totalDiscountAndMember);
@@ -5412,6 +5697,455 @@ function renderSim() {
 }
 
 // =========================================================
+// 16B. TAB 7: PENGELUARAN HARIAN, MINGGUAN & BULANAN + KELOLA ITEM
+// =========================================================
+let expensePeriodMode = 'daily'; // 'daily' | 'weekly' | 'monthly'
+let expenseSelectedPeriodKey = 'ALL';
+
+function getDailyExpenseTotalForDate(date) {
+  return state.expenses
+    .filter(e => e.date === date)
+    .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+}
+
+function syncExpenseTotalToProfitEntry(date) {
+  const totalDayExp = getDailyExpenseTotalForDate(date);
+  const pEntry = state.profits.find(p => p.date === date);
+  if (pEntry) {
+    pEntry.petty = Math.round(totalDayExp);
+    const opex = pEntry.opexDaily || Math.round(4075000 / (pEntry.workDays || 26));
+    pEntry.netProfit = Math.round((pEntry.rev || 0) - (pEntry.hpp || 0) - opex - pEntry.petty);
+    syncModule('profits');
+  }
+  if (document.getElementById('pDate')?.value === date) {
+    document.getElementById('pPetty').value = Math.round(totalDayExp);
+    calcLiveProfit();
+  }
+  renderProfitDashboard();
+}
+
+function renderExpenseQuickItems() {
+  const wrap = document.getElementById('expenseQuickItemChips');
+  if (!wrap) return;
+  if (!state.expenseItems.length) {
+    wrap.innerHTML = '<span style="font-size:12px;color:var(--muted);">Daftar item kosong. Tambahkan item baru di bawah atau klik Reset Item.</span>';
+    return;
+  }
+  wrap.innerHTML = state.expenseItems.map(item => `
+    <div style="display:inline-flex;align-items:center;background:var(--surface-alt);border:1px solid var(--border);border-radius:999px;overflow:hidden;">
+      <button type="button"
+        style="border:none;background:transparent;padding:6px 10px;font-size:12px;font-weight:700;color:var(--primary);cursor:pointer;display:flex;align-items:center;gap:5px;"
+        onclick="selectQuickExpenseItem('${item.id}')">
+        <span>${item.name}</span>
+        <span style="color:var(--accent);font-weight:800;">${rp(item.defaultPrice)}</span>
+        <span class="badge badge-blue" style="font-size:9.5px;padding:1px 5px;">${item.freq}</span>
+      </button>
+      <button type="button"
+        style="border:none;border-left:1px solid var(--border);background:var(--red-soft);color:var(--red);padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer;"
+        onclick="removeMasterExpenseItem('${item.id}')"
+        title="Hilangkan item ${item.name}">✕</button>
+    </div>
+  `).join('');
+}
+
+function selectQuickExpenseItem(itemId) {
+  const item = state.expenseItems.find(x => x.id === itemId);
+  if (!item) return;
+  document.getElementById('expItemName').value = item.name;
+  document.getElementById('expCategory').value = item.category || 'Lainnya';
+  document.getElementById('expFreq').value = item.freq || 'Harian';
+  document.getElementById('expQty').value = 1;
+  document.getElementById('expUnitPrice').value = item.defaultPrice || 0;
+  document.getElementById('expAmount').value = item.defaultPrice || 0;
+  showToast(`Item "${item.name}" dipilih (${rp(item.defaultPrice)})`);
+}
+
+function addMasterExpenseItem() {
+  const name = document.getElementById('newExpItemName').value.trim();
+  const category = document.getElementById('newExpItemCat').value || 'Lainnya';
+  const freq = document.getElementById('newExpItemFreq').value || 'Harian';
+  const defaultPrice = Math.max(0, Number(document.getElementById('newExpItemPrice').value) || 0);
+
+  if (!name) return showToast('Masukkan nama item pengeluaran baru');
+  if (state.expenseItems.some(x => x.name.toLowerCase() === name.toLowerCase())) {
+    return showToast('Item pengeluaran dengan nama tersebut sudah ada');
+  }
+
+  state.expenseItems.push({
+    id: 'ei-' + Date.now(),
+    name,
+    category,
+    freq,
+    defaultPrice
+  });
+
+  document.getElementById('newExpItemName').value = '';
+  syncModule('expenses');
+  renderExpenseQuickItems();
+  showToast(`✔ Item "${name}" ditambahkan ke daftar pengeluaran!`);
+}
+
+function removeMasterExpenseItem(itemId) {
+  const target = state.expenseItems.find(x => x.id === itemId);
+  if (!target) return;
+  state.expenseItems = state.expenseItems.filter(x => x.id !== itemId);
+  syncModule('expenses');
+  renderExpenseQuickItems();
+  showToast(`Item "${target.name}" dihilangkan dari daftar cepat`);
+}
+
+function resetDefaultExpenseItems() {
+  state.expenseItems = JSON.parse(JSON.stringify(DEFAULT_EXPENSE_ITEMS));
+  syncModule('expenses');
+  renderExpenseQuickItems();
+  showToast('🔄 Daftar item pengeluaran standar dipulihkan!');
+}
+
+function onExpenseQtyOrUnitChange() {
+  const qty = Math.max(1, Number(document.getElementById('expQty').value) || 1);
+  const unitPrice = Math.max(0, Number(document.getElementById('expUnitPrice').value) || 0);
+  document.getElementById('expAmount').value = Math.round(qty * unitPrice);
+}
+
+function onExpenseTotalManualInput() {
+  const qty = Math.max(1, Number(document.getElementById('expQty').value) || 1);
+  const total = Math.max(0, Number(document.getElementById('expAmount').value) || 0);
+  document.getElementById('expUnitPrice').value = Math.round(total / qty);
+}
+
+function saveExpenseEntry() {
+  const editId = document.getElementById('editExpenseId').value;
+  const date = document.getElementById('expDate').value || getLocalTodayISO();
+  const freq = document.getElementById('expFreq').value || 'Harian';
+  const category = document.getElementById('expCategory').value || 'Lainnya';
+  const itemName = document.getElementById('expItemName').value.trim();
+  const qty = Math.max(1, Number(document.getElementById('expQty').value) || 1);
+  const unitPrice = Math.max(0, Number(document.getElementById('expUnitPrice').value) || 0);
+  const amount = Math.max(0, Number(document.getElementById('expAmount').value) || 0);
+  const source = document.getElementById('expSource').value || 'Kas Laci Tunai';
+  const note = document.getElementById('expNote').value.trim();
+
+  if (!itemName) return showToast('Nama item pengeluaran wajib diisi');
+  if (amount <= 0) return showToast('Nominal pengeluaran harus lebih dari Rp 0');
+
+  let oldDate = null;
+  if (editId) {
+    const idx = state.expenses.findIndex(e => e.id === editId);
+    if (idx >= 0) {
+      oldDate = state.expenses[idx].date;
+      state.expenses[idx] = {
+        ...state.expenses[idx],
+        date, freq, category, itemName, qty, unitPrice, amount, source, note,
+        recordedBy: currentUser ? currentUser.name : 'Kasir'
+      };
+    }
+  } else {
+    state.expenses.unshift({
+      id: 'exp-' + Date.now(),
+      date, freq, category, itemName, qty, unitPrice, amount, source, note,
+      recordedBy: currentUser ? currentUser.name : 'Kasir'
+    });
+  }
+
+  state.expenses.sort((a, b) => b.date.localeCompare(a.date));
+  syncModule('expenses');
+  if (oldDate && oldDate !== date) syncExpenseTotalToProfitEntry(oldDate);
+  syncExpenseTotalToProfitEntry(date);
+  resetExpenseForm();
+  renderExpenseDashboard();
+  showToast(`✔ Pengeluaran "${itemName}" (${rp(amount)}) tersimpan & sinkron ke Laba!`);
+}
+
+function editExpenseEntry(id) {
+  const e = state.expenses.find(x => x.id === id);
+  if (!e) return;
+  document.getElementById('editExpenseId').value = e.id;
+  document.getElementById('expenseEditBadge').textContent = 'Mengedit Entri';
+  document.getElementById('expDate').value = e.date;
+  document.getElementById('expFreq').value = e.freq || 'Harian';
+  document.getElementById('expCategory').value = e.category || 'Lainnya';
+  document.getElementById('expItemName').value = e.itemName;
+  document.getElementById('expQty').value = e.qty || 1;
+  document.getElementById('expUnitPrice').value = e.unitPrice || e.amount;
+  document.getElementById('expAmount').value = e.amount;
+  document.getElementById('expSource').value = e.source || 'Kas Laci Tunai';
+  document.getElementById('expNote').value = e.note || '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteExpenseEntry(id) {
+  const idx = state.expenses.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const target = state.expenses[idx];
+  state.expenses.splice(idx, 1);
+  syncModule('expenses');
+  syncExpenseTotalToProfitEntry(target.date);
+  renderExpenseDashboard();
+  showToast(`Catatan pengeluaran "${target.itemName}" dihapus`);
+}
+
+function resetExpenseForm() {
+  document.getElementById('editExpenseId').value = '';
+  document.getElementById('expenseEditBadge').textContent = 'Entri Baru';
+  document.getElementById('expDate').value = getLocalTodayISO();
+  document.getElementById('expFreq').value = 'Harian';
+  document.getElementById('expCategory').value = 'Bahan & Es';
+  document.getElementById('expItemName').value = '';
+  document.getElementById('expQty').value = 1;
+  document.getElementById('expUnitPrice').value = 0;
+  document.getElementById('expAmount').value = 0;
+  document.getElementById('expNote').value = '';
+}
+
+function buildAggregatedExpenseBuckets(mode, filteredList) {
+  const sorted = [...filteredList].sort((a, b) => a.date.localeCompare(b.date));
+  const map = new Map();
+
+  sorted.forEach(e => {
+    let key = e.date;
+    let shortLabel = e.date.slice(5);
+    let fullLabel = e.date;
+    if (mode === 'weekly') {
+      const info = getWeekBucketInfo(e.date);
+      key = info.key;
+      shortLabel = info.shortLabel;
+      fullLabel = info.fullLabel;
+    } else if (mode === 'monthly') {
+      const info = getMonthBucketInfo(e.date);
+      key = info.key;
+      shortLabel = info.shortLabel;
+      fullLabel = info.fullLabel;
+    }
+
+    if (!map.has(key)) {
+      map.set(key, {
+        key,
+        shortLabel,
+        fullLabel,
+        txCount: 0,
+        totalAmount: 0,
+        items: []
+      });
+    }
+    const b = map.get(key);
+    b.txCount += 1;
+    b.totalAmount += Number(e.amount) || 0;
+    b.items.push(e);
+  });
+
+  return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
+}
+
+function setExpensePeriodMode(mode) {
+  expensePeriodMode = mode;
+  expenseSelectedPeriodKey = 'ALL';
+  document.querySelectorAll('#expensePeriodPills .pill-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.period === mode);
+  });
+  renderExpenseDashboard();
+}
+
+function onExpensePeriodSelectChange() {
+  expenseSelectedPeriodKey = document.getElementById('expensePeriodSelect').value || 'ALL';
+  renderExpenseDashboard();
+}
+
+function resetExpensePeriodFilter() {
+  expenseSelectedPeriodKey = 'ALL';
+  const sel = document.getElementById('expensePeriodSelect');
+  if (sel) sel.value = 'ALL';
+  document.getElementById('expenseFreqFilter').value = 'ALL';
+  document.getElementById('expenseCatFilter').value = 'ALL';
+  renderExpenseDashboard();
+}
+
+function renderExpenseDashboard() {
+  const freqFilter = document.getElementById('expenseFreqFilter')?.value || 'ALL';
+  const catFilter = document.getElementById('expenseCatFilter')?.value || 'ALL';
+
+  const baseFiltered = state.expenses.filter(e => {
+    if (freqFilter !== 'ALL' && e.freq !== freqFilter) return false;
+    if (catFilter !== 'ALL' && e.category !== catFilter) return false;
+    return true;
+  });
+
+  const buckets = buildAggregatedExpenseBuckets(expensePeriodMode, baseFiltered);
+
+  // Populate Period Selector
+  const sel = document.getElementById('expensePeriodSelect');
+  const allOptLabel = expensePeriodMode === 'daily'
+    ? 'Semua Tanggal (Harian)'
+    : (expensePeriodMode === 'weekly' ? 'Semua Minggu' : 'Semua Bulan');
+  if (sel) {
+    let opts = `<option value="ALL">${allOptLabel}</option>`;
+    [...buckets].reverse().forEach(b => {
+      opts += `<option value="${b.key}">${b.fullLabel} (${rp(b.totalAmount)})</option>`;
+    });
+    sel.innerHTML = opts;
+    if (expenseSelectedPeriodKey !== 'ALL' && !buckets.some(b => b.key === expenseSelectedPeriodKey)) {
+      expenseSelectedPeriodKey = 'ALL';
+    }
+    sel.value = expenseSelectedPeriodKey;
+  }
+
+  const resetBtn = document.getElementById('btnResetExpFilter');
+  if (resetBtn) {
+    resetBtn.style.display = (expenseSelectedPeriodKey !== 'ALL' || freqFilter !== 'ALL' || catFilter !== 'ALL') ? 'inline-flex' : 'none';
+  }
+
+  // Active bucket & comparison vs previous bucket
+  let activeIdx = buckets.length - 1;
+  if (expenseSelectedPeriodKey !== 'ALL') {
+    const idx = buckets.findIndex(b => b.key === expenseSelectedPeriodKey);
+    if (idx >= 0) activeIdx = idx;
+  }
+  const activeBucket = activeIdx >= 0 ? buckets[activeIdx] : { fullLabel: '-', totalAmount: 0, txCount: 0, items: [] };
+  const prevBucket = activeIdx > 0 ? buckets[activeIdx - 1] : null;
+  const compareLabel = expensePeriodMode === 'daily' ? 'hari sebelumnya' : (expensePeriodMode === 'weekly' ? 'minggu lalu' : 'bulan lalu');
+
+  // Compute breakdown by item across active selection
+  const finalExpenses = expenseSelectedPeriodKey === 'ALL'
+    ? baseFiltered
+    : (activeBucket.items || []);
+
+  const totalSelectedExp = finalExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const byItemMap = {};
+  finalExpenses.forEach(e => {
+    const k = e.itemName || 'Lainnya';
+    byItemMap[k] = (byItemMap[k] || 0) + (Number(e.amount) || 0);
+  });
+  const sortedItems = Object.entries(byItemMap).sort((a, b) => b[1] - a[1]);
+  const topExpenseItem = sortedItems[0] || ['-', 0];
+
+  // Current month total expenses
+  const thisMonthPrefix = getLocalTodayISO().slice(0, 7);
+  const thisMonthExp = state.expenses
+    .filter(e => String(e.date).startsWith(thisMonthPrefix))
+    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+  const modeLabelMap = { daily: 'Harian', weekly: 'Mingguan', monthly: 'Bulanan' };
+
+  document.getElementById('expenseKpis').innerHTML = `
+    <div class="kpi red">
+      <div class="kpi-label">Pengeluaran ${modeLabelMap[expensePeriodMode]} (${activeBucket.fullLabel})</div>
+      <div class="kpi-val">${rp(activeBucket.totalAmount)}</div>
+      <div class="kpi-note">${formatGrowthBadge(activeBucket.totalAmount, prevBucket ? prevBucket.totalAmount : null, compareLabel, false)}</div>
+    </div>
+    <div class="kpi accent">
+      <div class="kpi-label">Pos Pengeluaran Terbesar</div>
+      <div class="kpi-val" style="font-size:16px;">${topExpenseItem[0]}</div>
+      <div class="kpi-note">${rp(topExpenseItem[1])} (${totalSelectedExp > 0 ? ((topExpenseItem[1]/totalSelectedExp)*100).toFixed(1) : 0}%)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Terfilter</div>
+      <div class="kpi-val">${rp(totalSelectedExp)}</div>
+      <div class="kpi-note">${finalExpenses.length} transaksi pengeluaran</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Akumulasi Bulan Ini</div>
+      <div class="kpi-val">${rp(thisMonthExp)}</div>
+      <div class="kpi-note">Periode ${getMonthBucketInfo(getLocalTodayISO()).fullLabel}</div>
+    </div>
+  `;
+
+  // Render SVG Bar Chart for Expenses
+  document.getElementById('expenseChartTitle').textContent = `Grafik Pengeluaran (${modeLabelMap[expensePeriodMode]})`;
+  const chartBox = document.getElementById('expenseChartBox');
+  const recent = buckets.slice(-10);
+  if (!recent.length) {
+    chartBox.innerHTML = '<p style="color:var(--muted);font-size:13px;">Belum ada data pengeluaran untuk ditampilkan.</p>';
+  } else {
+    const maxVal = Math.max(...recent.map(x => x.totalAmount), 50000);
+    const barStep = 64;
+    const w = Math.max(420, recent.length * barStep + 24);
+    const h = 195;
+    const padL = 16, padB = 34, padT = 26;
+    const plotH = h - padB - padT;
+    const barW = 34;
+
+    const barsSvg = recent.map((b, i) => {
+      const x = padL + i * barStep + 12;
+      const bh = Math.max(3, (b.totalAmount / maxVal) * plotH);
+      const y = padT + (plotH - bh);
+      const labelShort = b.totalAmount >= 1000000 ? (b.totalAmount / 1000000).toFixed(1) + 'jt' : Math.round(b.totalAmount / 1000) + 'k';
+      return `
+        <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="5" fill="#c0392b" />
+        <text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#7f1d1d">${labelShort}</text>
+        <text x="${x + barW / 2}" y="${h - 12}" text-anchor="middle" font-size="10" fill="#6b5e55">${b.shortLabel}</text>
+      `;
+    }).join('');
+
+    chartBox.innerHTML = `
+      <svg width="100%" viewBox="0 0 ${w} ${h}" style="max-height:205px;">
+        <line x1="8" y1="${padT + plotH}" x2="${w - 8}" y2="${padT + plotH}" stroke="#d9cfc3" stroke-width="1" />
+        ${barsSvg}
+      </svg>
+    `;
+  }
+
+  // Render Item Breakdown Progress Bars
+  const breakdownBox = document.getElementById('expenseCategoryBreakdown');
+  if (breakdownBox) {
+    if (!sortedItems.length) {
+      breakdownBox.innerHTML = '<span style="font-size:12px;color:var(--muted);">Belum ada rincian item pengeluaran.</span>';
+    } else {
+      breakdownBox.innerHTML = sortedItems.slice(0, 8).map(([name, val]) => {
+        const pct = totalSelectedExp > 0 ? (val / totalSelectedExp) * 100 : 0;
+        return `
+          <div style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+              <strong>${name}</strong>
+              <span>${rp(val)} (${pct.toFixed(1)}%)</span>
+            </div>
+            <div style="height:8px;background:#efe9e0;border-radius:999px;overflow:hidden;">
+              <div style="width:${pct}%;height:100%;background:var(--red);border-radius:999px;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // Render Expense History Table
+  document.getElementById('expenseTableTitle').textContent = `Daftar Rincian Pengeluaran (${modeLabelMap[expensePeriodMode]})`;
+  const tbody = document.getElementById('expenseTableBody');
+  const sortedRows = [...finalExpenses].sort((a, b) => b.date.localeCompare(a.date));
+  tbody.innerHTML = sortedRows.map(e => `
+    <tr>
+      <td><strong>${e.date}</strong></td>
+      <td>
+        <strong>${e.itemName}</strong>
+        ${e.note ? `<div style="font-size:11px;color:var(--muted);">${e.note}</div>` : ''}
+      </td>
+      <td><span class="badge badge-blue">${e.category}</span></td>
+      <td><span class="badge ${e.freq === 'Harian' ? 'badge-amber' : (e.freq === 'Mingguan' ? 'badge-purple' : 'badge-green')}">${e.freq}</span></td>
+      <td class="num">${e.qty || 1} × ${rp(e.unitPrice || e.amount)}</td>
+      <td class="num" style="color:var(--red);font-weight:700;">${rp(e.amount)}</td>
+      <td>${e.source || '-'}<div style="font-size:10.5px;color:var(--muted);">${e.recordedBy || '-'}</div></td>
+      <td style="white-space:nowrap;">
+        <button type="button" class="btn btn-light btn-sm" onclick="editExpenseEntry('${e.id}')" title="Edit">✎</button>
+        <button type="button" class="btn btn-red btn-sm" onclick="deleteExpenseEntry('${e.id}')" title="Hapus">✕</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);">Belum ada catatan pengeluaran pada filter ini.</td></tr>';
+}
+
+function exportExpenseCSV() {
+  const rows = [['Tanggal', 'Item_Pengeluaran', 'Kategori', 'Siklus', 'Qty', 'Harga_Satuan_Rp', 'Total_Rp', 'Sumber_Dana', 'Catatan', 'Dicatat_Oleh']];
+  state.expenses.forEach(e => {
+    rows.push([e.date, `"${e.itemName}"`, `"${e.category}"`, e.freq, e.qty || 1, e.unitPrice || e.amount, e.amount, `"${e.source || '-'}"`, `"${e.note || '-'}"`, `"${e.recordedBy || '-'}"`]);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `pengeluaran_setara_coffee_${getLocalTodayISO()}.csv`;
+  a.click();
+  showToast('⬇ File CSV pengeluaran berhasil diunduh!');
+}
+
+
+// =========================================================
 // 17. ANDROID NAVIGATION, FLOATING CART & BACKUP
 // =========================================================
 function openAndroidMoreSheet() {
@@ -5534,6 +6268,9 @@ function initAll() {
   renderStock();
   calcBiangAudit();
   renderSim();
+  resetExpenseForm();
+  renderExpenseQuickItems();
+  renderExpenseDashboard();
   if (currentUser) applyRolePermissions();
 }
 
