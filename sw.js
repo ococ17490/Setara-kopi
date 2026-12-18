@@ -1,5 +1,5 @@
-const CACHE_NAME = 'setara-coffee-os-v21';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'setara-coffee-os-v22';
+const ASSETS = ['./', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -24,21 +24,28 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const isNav = req.mode === 'navigate';
-  const target = isNav ? './index.html' : req;
+  const target = isNav ? './' : req;
 
   event.respondWith(
     fetch(target, { cache: 'no-store' })
       .then((res) => {
         if (res && res.ok && res.type === 'basic') {
           const copy = res.clone();
-          const cacheKey = isNav ? './index.html' : req;
+          const cacheKey = isNav ? './' : req;
           caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
+        }
+        if (isNav && res && res.redirected) {
+          return new Response(res.body, {
+            status: res.status,
+            statusText: res.statusText,
+            headers: res.headers
+          });
         }
         return res;
       })
       .catch(() => {
         if (isNav) {
-          return caches.match('./index.html').then((cached) => cached || caches.match('./'));
+          return caches.match('./').then((cached) => cached || caches.match('./index.html'));
         }
         return caches.match(req);
       })
