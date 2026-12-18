@@ -687,7 +687,7 @@
 <body>
 <noscript>
   <div style="background:#c0392b;color:#fff;padding:14px 16px;text-align:center;font-weight:700;font-size:13.5px;position:sticky;top:0;z-index:9999;">
-    ⚠ JavaScript nonaktif! Jika Anda membuka file ini lewat "Penampil HTML / HTML Viewer" bawaan HP, tombol tidak akan berfungsi. Buka file ini menggunakan <u>Google Chrome</u> atau lewat link Netlify.
+    ⚠ JavaScript nonaktif! Jika Anda membuka file ini lewat "Penampil HTML / HTML Viewer" bawaan HP, tombol tidak akan berfungsi. Buka file ini menggunakan <u>Google Chrome</u> / <u>Safari</u> atau lewat link Cloudflare (https://setara-kopi.ococ17490.workers.dev).
   </div>
 </noscript>
 
@@ -741,7 +741,7 @@
     <div class="brand">
       <div class="brand-badge">KS</div>
       <div class="brand-info">
-        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v21</span></h1>
+        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v22</span></h1>
         <div class="brand-sub-row">
           <button type="button" class="role-pill kasir" id="roleBadgeBtn" onclick="lockScreen()">
             <span id="roleBadgeText">Akun: Kasir</span>
@@ -2071,7 +2071,7 @@
         Gunakan tautan aplikasi online resmi di bawah ini agar seluruh perangkat terhubung ke database Cloud yang sama:
       </p>
       <div style="display:flex;gap:6px;margin-bottom:8px;">
-        <input type="text" id="onlineAppUrlDisplay" readonly value="https://setara-kopi.netlify.app" style="font-size:12px;font-weight:700;color:var(--primary);background:#fff;" />
+        <input type="text" id="onlineAppUrlDisplay" readonly value="https://setara-kopi.ococ17490.workers.dev" style="font-size:12px;font-weight:700;color:var(--primary);background:#fff;" />
         <button type="button" class="btn btn-dark btn-sm" onclick="copyOnlineAppLink()">📋 Salin Link</button>
       </div>
       <button type="button" class="btn btn-wa" style="width:100%;" onclick="shareOnlineAppToWhatsApp()">
@@ -7152,7 +7152,7 @@ function deleteShiftModalEntry(id) {
 // =========================================================
 // 16D. INSTALL APLIKASI (MODE ONLINE) & MONITOR KONEKSI
 // =========================================================
-const OFFICIAL_ONLINE_APP_URL = 'https://setara-kopi.netlify.app';
+const OFFICIAL_ONLINE_APP_URL = 'https://setara-kopi.ococ17490.workers.dev';
 let deferredInstallPrompt = null;
 
 function getOnlineAppUrl() {
@@ -7259,7 +7259,7 @@ function openInstallAppModal() {
     } else if (isLocalFile) {
       banner.style.background = 'var(--amber-soft)';
       banner.style.borderColor = '#f5dfb8';
-      banner.innerHTML = `🌐 <strong>Buka Alamat Online:</strong> Untuk tetap dalam mode online & sync Cloud, buka <a href="${OFFICIAL_ONLINE_APP_URL}" target="_blank" style="font-weight:800;color:var(--primary);">${OFFICIAL_ONLINE_APP_URL}</a> di Chrome lalu pilih <strong>Install aplikasi</strong>.`;
+      banner.innerHTML = `🌐 <strong>Buka Alamat Online:</strong> Untuk tetap dalam mode online & sync Cloud, buka <a href="${OFFICIAL_ONLINE_APP_URL}" target="_blank" style="font-weight:800;color:var(--primary);">${OFFICIAL_ONLINE_APP_URL}</a> di Chrome / Safari lalu pilih <strong>Install aplikasi / Tambah ke Layar Utama</strong>.`;
       btn.textContent = '🌐 Buka Aplikasi Versi Online';
     } else {
       banner.style.background = 'var(--green-soft)';
@@ -7433,7 +7433,7 @@ async function forceHardReloadApp() {
   // 2. Cek koneksi & pastikan file index.html terbaru dari server valid SEBELUM menghapus cache lama
   showToast('🔄 Memeriksa pembaruan versi terbaru...');
   try {
-    const probeUrl = './index.html?ping=' + Date.now();
+    const probeUrl = './?ping=' + Date.now();
     const res = await fetch(probeUrl, { cache: 'no-store' });
     if (!res || !res.ok) {
       showToast('⚠ Server belum merespons — tetap mempertahankan versi aktif');
@@ -7468,7 +7468,7 @@ async function forceHardReloadApp() {
 
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=21').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=22').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   });
