@@ -2,12 +2,12 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#2c180c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Kopi Setara OS" />
+<meta name="apple-mobile-web-app-title" content="Setara Coffee OS" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="apple-touch-icon" href="icon-192.png" />
@@ -47,8 +47,23 @@
     -webkit-tap-highlight-color: transparent;
   }
   html, body {
-    overscroll-behavior-y: contain;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  button, .btn, .pin-key, .acc-chip, .pos-tile, .launcher-tile,
+  .android-nav-item, .android-icon-btn, .tab-btn, .pill-btn, .qty-btn,
+  .android-floating-cart, .sync-pill, .role-pill {
     touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    cursor: pointer;
+  }
+  @media (max-width: 640px) {
+    input[type="text"], input[type="number"], input[type="date"],
+    input[type="tel"], select, textarea {
+      font-size: 16px;
+    }
   }
   body {
     font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
@@ -61,21 +76,28 @@
   /* ANDROID PIN LOCK SCREEN */
   .pin-overlay {
     position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
     inset: 0;
     background: linear-gradient(160deg, #211108 0%, #3b2314 55%, #54321c 100%);
     z-index: 999;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
-  .pin-overlay.hidden { display: none; }
+  .pin-overlay.hidden {
+    display: none !important;
+    pointer-events: none !important;
+  }
   .pin-box {
     background: #ffffff;
     border-radius: 24px;
     max-width: 390px;
     width: 100%;
+    margin: auto 0;
     padding: 24px 20px;
     text-align: center;
     box-shadow: 0 20px 48px rgba(0,0,0,0.42);
@@ -141,7 +163,7 @@
     user-select: none;
     transition: background 0.1s ease, transform 0.08s ease;
   }
-  .pin-key:active { background: var(--accent-soft); transform: scale(0.95); }
+  .pin-key:active { background: var(--accent-soft); opacity: 0.85; transform: none; }
   .pin-key.action { font-size: 13px; background: #efeae2; }
   .pin-key.enter { background: var(--green); color: #fff; border-color: var(--green); font-size: 14px; }
   .pin-hint {
@@ -214,7 +236,7 @@
     display: inline-flex; align-items: center; justify-content: center;
     cursor: pointer;
   }
-  .android-icon-btn:active { background: rgba(255,255,255,0.26); transform: scale(0.95); }
+  .android-icon-btn:active { background: rgba(255,255,255,0.26); opacity: 0.85; transform: none; }
 
   /* Desktop/Tablet wide actions */
   .desktop-header-btns { display: none; gap: 6px; align-items: center; }
@@ -237,7 +259,7 @@
     gap: 6px;
     transition: all 0.14s ease;
   }
-  .btn:active { transform: scale(0.97); }
+  .btn:active { opacity: 0.88; transform: none; }
   .btn-primary { background: var(--accent); color: #fff; }
   .btn-primary:hover { background: #b36b24; }
   .btn-dark { background: var(--primary); color: #fff; }
@@ -439,7 +461,7 @@
   }
   .pos-tile:hover { border-color: var(--accent); background: #fff9f2; }
   .pos-tile.member-mode { border-color: #c4b5fd; background: #faf5ff; }
-  .pos-tile:active { transform: scale(0.96); background: var(--accent-soft); }
+  .pos-tile:active { background: var(--accent-soft); opacity: 0.9; transform: none; }
   .pos-tile-title { font-size: 13px; font-weight: 700; color: var(--primary); line-height: 1.3; margin-top: 3px; }
   .pos-tile-price { font-size: 14px; font-weight: 800; color: var(--accent); margin-top: 6px; }
   .pos-tile.member-mode .pos-tile-price { color: var(--purple); }
@@ -533,14 +555,22 @@
 
   /* ANDROID BOTTOM SHEET & DIALOG MODALS */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(25, 15, 8, 0.55);
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    inset: 0;
+    background: rgba(25, 15, 8, 0.55);
     display: none; align-items: center; justify-content: center;
     padding: 16px; z-index: 100;
+    pointer-events: none;
   }
-  .modal-backdrop.open { display: flex; }
+  .modal-backdrop.open {
+    display: flex;
+    pointer-events: auto;
+  }
   .modal {
     background: #fff; border-radius: 20px; max-width: 620px; width: 100%;
-    max-height: 88vh; overflow-y: auto; padding: 18px 20px calc(20px + var(--safe-bottom));
+    max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 18px 20px calc(20px + var(--safe-bottom));
     box-shadow: 0 12px 32px rgba(0,0,0,0.28);
   }
   .sheet-handle {
@@ -590,7 +620,7 @@
     cursor: pointer;
     min-height: 82px;
   }
-  .launcher-tile:active { background: var(--accent-soft); transform: scale(0.96); }
+  .launcher-tile:active { background: var(--accent-soft); opacity: 0.9; transform: none; }
   .launcher-icon {
     width: 38px; height: 38px; border-radius: 12px;
     background: var(--accent-soft); color: var(--primary);
@@ -612,6 +642,7 @@
     box-shadow: 0 6px 20px rgba(0,0,0,0.28);
     z-index: 1100;
     display: none;
+    pointer-events: none;
     max-width: 92vw;
     text-align: center;
   }
@@ -648,7 +679,7 @@
   @media print {
     body * { visibility: hidden; }
     #receiptModal, #receiptModal * { visibility: visible; }
-    #receiptModal { position: fixed; inset: 0; background: #fff; padding: 0; }
+    #receiptModal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: #fff; padding: 0; }
     #receiptModal .no-print { display: none !important; }
   }
 </style>
@@ -710,7 +741,7 @@
     <div class="brand">
       <div class="brand-badge">KS</div>
       <div class="brand-info">
-        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v18</span></h1>
+        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v21</span></h1>
         <div class="brand-sub-row">
           <button type="button" class="role-pill kasir" id="roleBadgeBtn" onclick="lockScreen()">
             <span id="roleBadgeText">Akun: Kasir</span>
@@ -1087,14 +1118,15 @@
         <label class="field">Total Diskon / Member (Rp)
           <input type="number" id="pDiscountTotal" min="0" step="500" value="0" oninput="calcLiveProfit()" />
         </label>
-        <label class="field">
-          <span style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <span>Total Pengeluaran Hari Ini (Rp)</span>
-            <button type="button" class="btn btn-light btn-sm" style="padding:1px 7px;min-height:22px;font-size:10.5px;" onclick="switchTab('expense')">+ Rincian ↗</button>
-          </span>
+        <div class="field" style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <label for="pPetty" style="cursor:pointer;">Pengeluaran Harian Tab 7 (Rp)</label>
+            <button type="button" class="btn btn-light btn-sm" style="padding:2px 8px;min-height:24px;font-size:10.5px;" onclick="switchTab('expense')">+ Rincian ↗</button>
+          </div>
           <input type="number" id="pPetty" min="0" step="1000" value="0" oninput="calcLiveProfit()" />
           <span id="tab1ExpenseSyncNote" style="font-size:10.5px;color:var(--muted);">Otomatis terhubung ke Tab 7 Pengeluaran</span>
-        </label>
+          <span id="tab1FixedNonCashNote" style="font-size:10.5px;color:#1e40af;font-weight:700;"></span>
+        </div>
       </div>
 
       <div id="liveProfitBox" style="background:var(--accent-soft);border:1px solid #e7cbb0;border-radius:10px;padding:12px;margin:10px 0;"></div>
@@ -1446,6 +1478,49 @@
       </div>
     </div>
 
+    <!-- PENGATURAN PENGELUARAN TETAP NON-TUNAI SETIAP HARI JUALAN -->
+    <div class="card" id="fixedNonCashCard" style="padding:12px 14px;background:var(--blue-soft);border-color:#bfdbfe;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div>
+          <div style="font-size:13.5px;font-weight:800;color:#1e3a8a;">🏦 Pengeluaran Tetap Non-Tunai (Otomatis Setiap Hari Jualan)</div>
+          <div style="font-size:11.5px;color:#1e40af;">Otomatis dihitung pada setiap tanggal yang memiliki transaksi/penjualan (tidak memotong uang fisik di laci kasir)</div>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#1e3a8a;cursor:pointer;background:#fff;padding:6px 10px;border-radius:10px;border:1px solid #bfdbfe;">
+          <input type="checkbox" id="cfgFixedNcEnabled" checked onchange="saveFixedNonCashSetting()" style="width:16px;height:16px;" />
+          Aktif Otomatis
+        </label>
+      </div>
+      <div class="form-row" style="margin-bottom:8px;">
+        <label class="field">Nama Pos Pengeluaran Tetap
+          <input type="text" id="cfgFixedNcName" value="Pengeluaran Tetap Non-Tunai" placeholder="Contoh: Alokasi Listrik / Wi-Fi / Non-Tunai" />
+        </label>
+        <label class="field">Nominal per Hari Jualan (Rp)
+          <input type="number" id="cfgFixedNcAmount" min="0" step="500" value="7500" />
+        </label>
+        <label class="field">Kategori
+          <select id="cfgFixedNcCategory">
+            <option value="Utilitas & Gas">Utilitas & Gas</option>
+            <option value="Bahan & Es">Bahan & Es</option>
+            <option value="Kebersihan">Kebersihan</option>
+            <option value="Transportasi / Bensin">Transportasi / Bensin</option>
+            <option value="SDM / Gaji">SDM / Gaji</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </label>
+        <label class="field">Sumber Dana
+          <select id="cfgFixedNcSource">
+            <option value="QRIS / Transfer">QRIS / Transfer (Non-Tunai)</option>
+            <option value="Kas Owner">Kas Owner (Di Luar Laci & QRIS)</option>
+            <option value="Kas Laci Tunai">Kas Laci Tunai</option>
+          </select>
+        </label>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <span id="fixedNcStatusText" style="font-size:11.5px;font-weight:700;color:#1e40af;">Aktif: Rp 7.500 / hari jualan (memotong setoran QRIS/Transfer)</span>
+        <button type="button" class="btn btn-dark btn-sm" onclick="saveFixedNonCashSetting()">💾 Simpan & Sync Pengaturan</button>
+      </div>
+    </div>
+
     <!-- 4 KPI KARTU PENGELUARAN -->
     <div class="grid-4" id="expenseKpis"></div>
 
@@ -1774,6 +1849,7 @@
       <button class="btn btn-green" onclick="saveAndConnectFirebase()">🔥 Simpan & Hubungkan Real-Time</button>
       <button class="btn btn-light" onclick="copyPairingCode()">📋 Salin Kode Pairing untuk Perangkat Lain</button>
       <button class="btn btn-light" onclick="forcePushAllToCloud()">⬆ Upload Data Lokal ke Cloud</button>
+      <button class="btn btn-light" onclick="reconnectDefaultFirebase()">↺ Pakai Firebase Bawaan</button>
       <button class="btn btn-red" onclick="disconnectFirebase()">Putuskan Cloud</button>
     </div>
   </div>
@@ -1886,7 +1962,7 @@
 </div>
 
 <!-- MODAL: MODAL HARIAN SAAT BUKA SHIFT -->
-<div class="modal-backdrop" id="shiftModal" style="z-index:250;" onclick="if(event.target===this) closeModal('shiftModal')">
+<div class="modal-backdrop" id="shiftModal" style="z-index:1040;" onclick="if(event.target===this) closeModal('shiftModal')">
   <div class="modal"><div class="sheet-handle"></div>
     <div class="modal-head">
       <div>
@@ -1956,7 +2032,7 @@
 </div>
 
 <!-- MODAL: INSTALL APLIKASI (MODE ONLINE REAL-TIME) -->
-<div class="modal-backdrop" id="installAppModal" style="z-index:260;" onclick="if(event.target===this) closeModal('installAppModal')">
+<div class="modal-backdrop" id="installAppModal" style="z-index:1050;" onclick="if(event.target===this) closeModal('installAppModal')">
   <div class="modal"><div class="sheet-handle"></div>
     <div class="modal-head">
       <div>
@@ -2470,8 +2546,17 @@ let state = {
   posOrders: storage.get('ks_pos_orders', []),
   expenseItems: storage.get('ks_expense_items', null),
   expenses: storage.get('ks_expenses', null),
+  fixedNonCashExpense: storage.get('ks_fixed_noncash_exp', null),
   shiftModals: storage.get('ks_shift_modals', []),
   batch: 1
+};
+
+const DEFAULT_FIXED_NONCASH = {
+  enabled: true,
+  name: 'Pengeluaran Tetap Non-Tunai',
+  amount: 7500,
+  category: 'Utilitas & Gas',
+  source: 'QRIS / Transfer'
 };
 
 const DEFAULT_EXPENSE_ITEMS = [
@@ -2506,6 +2591,10 @@ if (!Array.isArray(state.expenseItems)) {
 if (!Array.isArray(state.expenses)) {
   state.expenses = getSampleExpenses();
   storage.set('ks_expenses', state.expenses);
+}
+if (!state.fixedNonCashExpense || typeof state.fixedNonCashExpense !== 'object') {
+  state.fixedNonCashExpense = { ...DEFAULT_FIXED_NONCASH };
+  storage.set('ks_fixed_noncash_exp', state.fixedNonCashExpense);
 }
 
 
@@ -2558,6 +2647,7 @@ function saveLocalOnly() {
   storage.set('ks_pos_orders', state.posOrders);
   storage.set('ks_expense_items', state.expenseItems);
   storage.set('ks_expenses', state.expenses);
+  storage.set('ks_fixed_noncash_exp', state.fixedNonCashExpense);
   storage.set('ks_shift_modals', state.shiftModals);
 }
 
@@ -2633,7 +2723,12 @@ function submitPinLogin() {
     renderPinDots();
     document.getElementById('pinLockScreen').classList.add('hidden');
 
-    const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+    let nowStr;
+    try {
+      nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+    } catch (e) {
+      nowStr = new Date().toLocaleString('id-ID');
+    }
     state.loginLogs.unshift({
       time: nowStr,
       name: matched.name,
@@ -2940,7 +3035,7 @@ function addStockCategory() {
 // 6. TAB 0: KASIR CEPAT (POS TAP MENU, MEMBER, DISKON & STRUK)
 // =========================================================
 function getPosCatalog() {
-  const channel = document.getElementById('posChannel')?.value || 'offline';
+  const channel = (document.getElementById('posChannel') ? document.getElementById('posChannel').value : '') || 'offline';
   const commRate = channel === 'online20' ? 0.20 : (channel === 'online25' ? 0.25 : 0);
 
   return state.menus.map(m => {
@@ -2968,7 +3063,7 @@ function onPosChannelChange() {
 
 function renderPosMenuGrid() {
   const grid = document.getElementById('posMenuGrid');
-  const channel = document.getElementById('posChannel')?.value || 'offline';
+  const channel = (document.getElementById('posChannel') ? document.getElementById('posChannel').value : '') || 'offline';
   const isMember = channel === 'member';
   const catalog = getPosCatalog().filter(item =>
     posSelectedCategory === 'ALL' || item.category === posSelectedCategory
@@ -3059,7 +3154,7 @@ function clearPosCart() {
 }
 
 function getPosCartSummary() {
-  const channel = document.getElementById('posChannel')?.value || 'offline';
+  const channel = (document.getElementById('posChannel') ? document.getElementById('posChannel').value : '') || 'offline';
   const catalog = getPosCatalog();
   const lines = [];
   let subtotal = 0;
@@ -3076,8 +3171,8 @@ function getPosCartSummary() {
   });
 
   const memberSavings = channel === 'member' ? Math.max(0, normalSubtotal - subtotal) : 0;
-  const rawDiscVal = Math.max(0, Number(document.getElementById('posDiscountValue')?.value) || 0);
-  const discNote = (document.getElementById('posDiscountNote')?.value || '').trim();
+  const rawDiscVal = Math.max(0, Number((document.getElementById('posDiscountValue') || {}).value) || 0);
+  const discNote = ((document.getElementById('posDiscountNote') || {}).value || '').trim();
 
   let discountAmount = 0;
   let effectiveDiscVal = rawDiscVal;
@@ -3252,7 +3347,7 @@ function checkoutPosOrder() {
   renderPosShiftBanner();
   renderStock();
   renderProfitDashboard();
-  if (document.getElementById('pDate')?.value === today && document.getElementById('chkAutoPullPos')?.checked) {
+  if ((document.getElementById('pDate') || {}).value === today && (document.getElementById('chkAutoPullPos') || {}).checked) {
     loadDateIntoProfitForm(today, false);
   }
 
@@ -3263,7 +3358,7 @@ function checkoutPosOrder() {
 
 function mergePosOrderIntoDailyProfit(order, cupsMap, direction = 1) {
   const date = order.date;
-  const workDays = Number(document.getElementById('pWorkDays')?.value) || 26;
+  const workDays = Number((document.getElementById('pWorkDays') || {}).value) || 26;
   const opexDaily = Math.round(4075000 / workDays);
 
   let entry = state.profits.find(p => p.date === date);
@@ -3308,7 +3403,17 @@ function mergePosOrderIntoDailyProfit(order, cupsMap, direction = 1) {
   entry.totalCups = totalCups;
   entry.rev = Math.max(0, Math.round(entry.rev + direction * netOrderRev));
   entry.hpp = Math.round(hpp);
-  entry.netProfit = entry.rev - entry.hpp - entry.opexDaily - (entry.petty || 0);
+  const manualExpTotal = getDailyExpenseTotalForDate(date);
+  const savedManual = typeof entry.manualPetty === 'number'
+    ? entry.manualPetty
+    : Math.max(0, (entry.petty || 0) - (entry.fixedNonCash || 0));
+  const effManualPetty = manualExpTotal > 0 ? manualExpTotal : savedManual;
+  const hasSalesNow = entry.totalCups > 0 || entry.rev > 0 || state.posOrders.some(o => o.date === date && o.id !== (direction === -1 ? order.id : '__none__'));
+  const fixedNcAmt = getFixedNonCashAmountForDate(date, hasSalesNow);
+  entry.manualPetty = Math.round(effManualPetty);
+  entry.fixedNonCash = Math.round(fixedNcAmt);
+  entry.petty = entry.manualPetty + entry.fixedNonCash;
+  entry.netProfit = entry.rev - entry.hpp - entry.opexDaily - entry.petty;
 
   if (order.stockDeducted) {
     if (!entry.stockDeducted) entry.stockDeducted = {};
@@ -3340,7 +3445,7 @@ function deletePosOrder(orderId) {
   renderPosShiftBanner();
   renderStock();
   renderProfitDashboard();
-  if (document.getElementById('pDate')?.value === order.date && document.getElementById('chkAutoPullPos')?.checked) {
+  if ((document.getElementById('pDate') || {}).value === order.date && (document.getElementById('chkAutoPullPos') || {}).checked) {
     loadDateIntoProfitForm(order.date, false);
   }
   showToast('Transaksi ' + order.orderNo + ' dihapus & stok/omzet dipulihkan');
@@ -3428,10 +3533,29 @@ ${state.storeProfile.storeName || 'Setara Coffee'}!`;
 // =========================================================
 // 7. WHATSAPP & PRINT CLOSING REPORT (TUTUP KASIR)
 // =========================================================
+const MONTH_NAMES_EN_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatReportDateEn(isoStr) {
+  const parts = String(isoStr || '').split('-').map(Number);
+  if (parts.length !== 3 || !parts[0]) return String(isoStr || '');
+  const day = String(parts[2]).padStart(2, '0');
+  const mon = MONTH_NAMES_EN_SHORT[Math.max(0, Math.min(11, (parts[1] || 1) - 1))];
+  return `${day} ${mon} ${parts[0]}`;
+}
+
+function isFoodMenu(menu) {
+  const cat = String((menu && menu.category) || '').toLowerCase();
+  return /snack|food|makan|roti|kue|pastry|dimsum|platter|dessert/.test(cat);
+}
+
 function buildClosingReportText() {
-  const date = document.getElementById('pDate').value || getLocalTodayISO();
+  const pDateEl = document.getElementById('pDate');
+  const date = (pDateEl && pDateEl.value) ? pDateEl.value : getLocalTodayISO();
   const sName = state.storeProfile.storeName || 'Setara Coffee';
-  const cashier = currentUser ? `${currentUser.name} (${currentUser.shift || currentUser.role})` : 'Kasir';
+  const roleLabel = currentUser && currentUser.role === 'owner' ? 'Owner' : 'Kasir';
+  const cashierDisplay = currentUser
+    ? `${roleLabel} (${currentUser.shift || currentUser.role}) / ${currentUser.name}`
+    : 'Kasir';
 
   const savedEntry = state.profits.find(p => p.date === date);
   const calc = savedEntry || calcLiveProfit();
@@ -3443,11 +3567,38 @@ function buildClosingReportText() {
     else nonCashSum += o.total;
   });
 
-  const cupsMap = savedEntry ? (savedEntry.cups || {}) : calc.cupsMap;
-  const menuBreakdown = state.menus.map(m => {
-    const q = cupsMap[m.id] || 0;
-    return q > 0 ? `- ${m.name}: ${q}x` : '';
-  }).filter(Boolean).join('\n');
+  const cupsMap = savedEntry ? (savedEntry.cups || {}) : (calc.cupsMap || {});
+  const bevLines = [];
+  const foodLines = [];
+  let bevCupCount = 0;
+  let bevNonCupCount = 0;
+  let bevTotalItems = 0;
+  let foodTotalItems = 0;
+
+  state.menus.forEach(m => {
+    const q = Number(cupsMap[m.id] || 0);
+    if (q <= 0) return;
+    if (isFoodMenu(m)) {
+      foodLines.push(`- ${m.name}: ${q}x`);
+      foodTotalItems += q;
+    } else {
+      bevLines.push(`- ${m.name}: ${q}x`);
+      bevTotalItems += q;
+      if (m.noCupCost) bevNonCupCount += q;
+      else bevCupCount += q;
+    }
+  });
+
+  const bevHeaderTotal = bevNonCupCount > 0
+    ? `${bevCupCount} cup, +${bevNonCupCount} non-cup`
+    : `${bevCupCount} cup`;
+  const bevLinesText = bevLines.length
+    ? bevLines.join('\n')
+    : '- Tidak ada item beverage terjual';
+  const foodLinesText = foodLines.length
+    ? foodLines.join('\n')
+    : '- Tidak ada item food terjual';
+  const totalAllItems = bevTotalItems + foodTotalItems;
 
   const lowStocks = state.stock.filter(s => s.end <= s.min);
   const lowStockLines = lowStocks.length
@@ -3459,11 +3610,6 @@ function buildClosingReportText() {
     ? todayDefecta.map(d => `! ${d.stockName}: -${d.qty} ${d.unit} (${d.reason})`).join('\n')
     : '- Tidak ada barang rusak/defecta';
 
-  const todayExpenses = state.expenses.filter(e => e.date === date);
-  const expBreakdownLines = todayExpenses.length
-    ? todayExpenses.map(e => `- ${e.itemName} (${e.freq}): ${rp(e.amount)}`).join('\n')
-    : '- Tidak ada rincian pengeluaran tercatat';
-
   const shiftInfo = getDailyShiftModalInfo(date);
   const openingModal = savedEntry && typeof savedEntry.openingModal === 'number'
     ? savedEntry.openingModal
@@ -3472,30 +3618,86 @@ function buildClosingReportText() {
     ? shiftInfo.items.map(s => `- ${s.shift} (${s.cashier}, ${s.time}): ${rp(s.amount)}`).join('\n') + '\n'
     : '';
 
-  const petty = savedEntry ? (savedEntry.petty || 0) : calc.petty;
-  const discTot = savedEntry ? (savedEntry.discountTotal || 0) : calc.discountTotal;
+  const hasSalesDay = todayOrders.length > 0 || (calc.totalCups || 0) > 0 || (calc.rev || 0) > 0;
+  const manualPettyVal = savedEntry
+    ? (typeof savedEntry.manualPetty === 'number'
+        ? savedEntry.manualPetty
+        : Math.max(0, (savedEntry.petty || 0) - (typeof savedEntry.fixedNonCash === 'number' ? savedEntry.fixedNonCash : 0)))
+    : (typeof calc.manualPetty === 'number' ? calc.manualPetty : (calc.petty || 0));
+  const savedFixedNc = savedEntry && typeof savedEntry.fixedNonCash === 'number'
+    ? savedEntry.fixedNonCash
+    : undefined;
+  const expB = getDailyExpenseBreakdown(date, {
+    hasSalesOverride: hasSalesDay,
+    manualPettyOverride: manualPettyVal,
+    fixedNonCashOverride: savedFixedNc
+  });
+
+  const expLinesArr = [];
+  expB.items.forEach(e => {
+    const srcTag = (e.source || 'Kas Laci Tunai') === 'Kas Laci Tunai'
+      ? 'Tunai'
+      : (e.source === 'QRIS / Transfer' ? 'Non-Tunai' : 'Kas Owner');
+    expLinesArr.push(`- ${e.itemName} (${e.freq}, ${srcTag}): ${rp(e.amount)}`);
+  });
+  if (expB.extraManualPetty > 0) {
+    expLinesArr.push(`- Pengeluaran Tunai Lain (Tab 1): ${rp(expB.extraManualPetty)}`);
+  }
+  if (expB.fixedNonCash > 0) {
+    const fSrcTag = expB.fixedNonCashSource === 'Kas Laci Tunai'
+      ? 'Tunai'
+      : (expB.fixedNonCashSource === 'Kas Owner' ? 'Kas Owner' : 'Non-Tunai');
+    expLinesArr.push(`- ${expB.fixedNonCashName} (Otomatis, ${fSrcTag}): ${rp(expB.fixedNonCash)}`);
+  }
+  const expBreakdownLines = expLinesArr.length
+    ? expLinesArr.join('\n')
+    : '- Tidak ada rincian pengeluaran tercatat';
+
+  const discTot = savedEntry ? (savedEntry.discountTotal || 0) : (calc.discountTotal || 0);
   const salesCashBase = todayOrders.length > 0 ? cashSum : calc.rev;
-  const netSalesCash = salesCashBase - petty;
-  const totalPhysicalDrawer = openingModal + salesCashBase - petty;
+  const salesNonCashBase = todayOrders.length > 0 ? nonCashSum : 0;
+  const grossSalesCombined = salesCashBase + salesNonCashBase;
+  const totalPhysicalDrawer = openingModal + salesCashBase - expB.cashExpenses;
+  const netSalesCash = salesCashBase - expB.cashExpenses;
+  const netSalesNonCash = salesNonCashBase - expB.nonCashExpenses;
+  const totalDepositAll = netSalesCash + netSalesNonCash;
+  const totalDeductFromDeposit = expB.cashExpenses + expB.nonCashExpenses;
+  const onlineDiffNote = (todayOrders.length > 0 && Math.abs(grossSalesCombined - calc.rev) > 5)
+    ? `_(Selisih ${rp(grossSalesCombined - calc.rev)} berasal dari komisi delivery/koreksi manual)_\n`
+    : '';
+  const ownerExpLine = expB.ownerExpenses > 0
+    ? `- Kas Owner (di luar laci/QRIS): ${rp(expB.ownerExpenses)}\n`
+    : '';
 
   return `*LAPORAN TUTUP KASIR — ${sName.toUpperCase()}*
-Tanggal : ${date}
-Kasir   : ${cashier}
+Tanggal : ${formatReportDateEn(date)}
+Kasir   : ${cashierDisplay}
 --------------------------------
 *MODAL HARIAN BUKA SHIFT*
 Modal Awal Laci    : ${rp(openingModal)}
 ${shiftModalLines}--------------------------------
 *RINGKASAN PENJUALAN*
-Total Item Terjual : ${calc.totalCups} porsi/cup
-${menuBreakdown ? menuBreakdown + '\n' : ''}
-*REKAP KAS, OMZET & FISIK LACI*
+*Beverage (Total: ${bevHeaderTotal})*
+${bevLinesText}
+
+*Food (Total: ${foodTotalItems} porsi)*
+${foodLinesText}
+
+Total Keseluruhan : ${totalAllItems} item
+
+*REKAP KAS, OMZET & FISIK CASH*
 Total Diskon/Member: ${rp(discTot)}
-Total Omzet Bersih : ${rp(calc.rev)}
-${todayOrders.length ? `- Pembayaran Tunai : ${rp(cashSum)}\n- QRIS / Transfer  : ${rp(nonCashSum)}\n` : ''}Pengeluaran Harian : ${rp(petty)}
+Total Omzet Penjualan : ${rp(calc.rev)}
+${todayOrders.length ? `- Pembayaran Tunai : ${rp(cashSum)}\n- QRIS / Transfer  : ${rp(nonCashSum)}\n` : ''}${onlineDiffNote}Pengeluaran Harian : *${rp(expB.totalAllExpenses)}*
 ${expBreakdownLines}
-*Total Fisik Laci   : ${rp(totalPhysicalDrawer)}*
-_(Modal ${rp(openingModal)} + Tunai ${rp(salesCashBase)} - Keluar ${rp(petty)})_
-*Setoran Penjualan  : ${rp(netSalesCash)}*
+${ownerExpLine}*Total Fisik Cash   : ${rp(totalPhysicalDrawer)}*
+_(Modal ${rp(openingModal)} + Tunai ${rp(salesCashBase)} - Keluar Tunai ${rp(expB.cashExpenses)})_
+*Setoran Cash       : ${rp(netSalesCash)}*
+_(Tunai ${rp(salesCashBase)} - Keluar Tunai ${rp(expB.cashExpenses)}; modal ${rp(openingModal)} tetap di laci)_
+*Setoran QRIS/Transfer : ${rp(netSalesNonCash)}*
+_(QRIS/TF ${rp(salesNonCashBase)} - Non-Tunai ${rp(expB.nonCashExpenses)})_
+*Total Pendapatan / Omzet Bersih : ${rp(totalDepositAll)}*
+_(Omzet ${rp(grossSalesCombined)} - Total Keluar ${rp(totalDeductFromDeposit)})_
 --------------------------------
 *CATATAN BARANG RUSAK / DEFECTA*
 ${defectaLines}
@@ -3534,17 +3736,41 @@ function sendCurrentReceiptToWa() {
   window.open(url, '_blank');
 }
 
-function copyReceiptText() {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(lastReceiptText).then(() => showToast('Teks struk berhasil disalin!'));
+function copyTextFallback(text, successMsg) {
+  function execCopy() {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg);
+    } catch (e) {
+      showToast('Gagal menyalin otomatis, silakan salin manual');
+    }
   }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(execCopy);
+  } else {
+    execCopy();
+  }
+}
+
+function copyReceiptText() {
+  copyTextFallback(lastReceiptText, 'Teks struk berhasil disalin!');
 }
 
 // =========================================================
 // 8. PURE-JS MULTI-SHEET EXCEL (.XLSX) EXPORTER
 // =========================================================
 function xmlEsc(val) {
-  return String(val ?? '')
+  return String(val !== null && val !== undefined ? val : '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -3667,10 +3893,15 @@ function createZipStored(files) {
 function exportToExcelXlsx() {
   if (!isOwnerRole()) return showToast('Ekspor Excel (.xlsx) khusus Owner');
 
-  const s1 = [['Tanggal', 'Dicatat Oleh', 'Modal Buka Shift (Rp)', 'Total Item', 'Total Diskon/Member (Rp)', 'Omzet Bersih (Rp)', 'Total HPP (Rp)', 'OpEx Harian (Rp)', 'Pengeluaran Harian (Rp)', 'Keuntungan Bersih (Rp)']];
+  const s1 = [['Tanggal', 'Dicatat Oleh', 'Modal Buka Shift (Rp)', 'Total Item', 'Total Diskon/Member (Rp)', 'Omzet Bersih (Rp)', 'Total HPP (Rp)', 'OpEx Harian (Rp)', 'Pengeluaran Manual (Rp)', 'Tetap Non-Tunai (Rp)', 'Total Pengeluaran (Rp)', 'Total Setoran Cash+QRIS (Rp)', 'Keuntungan Bersih (Rp)']];
   state.profits.forEach(p => {
     const mShift = typeof p.openingModal === 'number' ? p.openingModal : getDailyShiftModalInfo(p.date).totalModal;
-    s1.push([p.date, p.recordedBy || '-', mShift, p.totalCups, p.discountTotal || 0, p.rev, p.hpp, p.opexDaily, p.petty || 0, p.netProfit]);
+    const hasSalesP = (p.totalCups || 0) > 0 || (p.rev || 0) > 0;
+    const manualP = typeof p.manualPetty === 'number' ? p.manualPetty : Math.max(0, (p.petty || 0) - (p.fixedNonCash || 0));
+    const fixedNcP = typeof p.fixedNonCash === 'number' ? p.fixedNonCash : getFixedNonCashAmountForDate(p.date, hasSalesP);
+    const expBp = getDailyExpenseBreakdown(p.date, { hasSalesOverride: hasSalesP, manualPettyOverride: manualP, fixedNonCashOverride: fixedNcP });
+    const totDepositP = (p.rev || 0) - (expBp.cashExpenses + expBp.nonCashExpenses);
+    s1.push([p.date, p.recordedBy || '-', mShift, p.totalCups, p.discountTotal || 0, p.rev, p.hpp, p.opexDaily, manualP, fixedNcP, expBp.totalAllExpenses, totDepositP, p.netProfit]);
   });
 
   const s2 = [['Tanggal', 'Waktu', 'No Struk', 'Kasir', 'Pelanggan', 'Tier Harga', 'Metode Bayar', 'Detail Pesanan', 'Subtotal (Rp)', 'Hemat Member (Rp)', 'Diskon Tambahan (Rp)', 'Total Akhir (Rp)']];
@@ -3713,7 +3944,7 @@ function exportToExcelXlsx() {
   });
 
   const sExpenses = [['Tanggal', 'Item Pengeluaran', 'Kategori', 'Siklus', 'Qty', 'Harga Satuan (Rp)', 'Total (Rp)', 'Sumber Dana', 'Catatan', 'Dicatat Oleh']];
-  state.expenses.forEach(e => {
+  getAllExpenseRecordsWithFixed().forEach(e => {
     sExpenses.push([e.date, e.itemName, e.category, e.freq, e.qty || 1, e.unitPrice || e.amount, e.amount, e.source || '-', e.note || '-', e.recordedBy || '-']);
   });
 
@@ -3787,20 +4018,66 @@ function exportToExcelXlsx() {
 // =========================================================
 // 9. FIREBASE FIRESTORE REAL-TIME SYNC ENGINE (7 MODULES)
 // =========================================================
+const DEFAULT_STORE_ID = 'setara-coffee-utama';
+const DEFAULT_FIREBASE_CONFIG = {
+  "apiKey": "AIzaSyBsUW_nlSJov4DZ45PAVQ54hsG8355XCpw",
+  "authDomain": "setara-coffee-ba33c.firebaseapp.com",
+  "projectId": "setara-coffee-ba33c",
+  "storageBucket": "setara-coffee-ba33c.firebasestorage.app",
+  "messagingSenderId": "923491492570",
+  "appId": "1:923491492570:web:620245ebb6c379e14a7be3"
+};
+
 let fbDb = null;
 let fbUnsubs = [];
 let fbSdkLoaded = false;
-let cloudSettings = storage.get('ks_firebase_settings', {
-  storeId: 'setara-coffee-utama',
-  deviceName: 'Perangkat Kasir / HP',
-  config: null
-});
+let lastFbError = '';
+let cloudSyncState = 'connecting'; // 'online' | 'syncing' | 'offline' | 'error' | 'local' | 'connecting'
+
+let cloudSettings = storage.get('ks_firebase_settings', null);
+if (!cloudSettings || typeof cloudSettings !== 'object') {
+  cloudSettings = {
+    storeId: DEFAULT_STORE_ID,
+    deviceName: 'Perangkat Kasir / HP',
+    config: { ...DEFAULT_FIREBASE_CONFIG },
+    manualDisconnect: false
+  };
+  storage.set('ks_firebase_settings', cloudSettings);
+} else if ((!cloudSettings.config || !cloudSettings.config.projectId) && !cloudSettings.manualDisconnect) {
+  cloudSettings.storeId = cloudSettings.storeId || DEFAULT_STORE_ID;
+  cloudSettings.config = { ...DEFAULT_FIREBASE_CONFIG };
+  storage.set('ks_firebase_settings', cloudSettings);
+}
 
 function setSyncBadge(status, text) {
+  cloudSyncState = status || 'local';
   const pill = document.getElementById('syncStatusPill');
   const label = document.getElementById('syncStatusText');
-  pill.className = 'sync-pill ' + status + (!isOwnerRole() ? ' owner-only locked-hide' : '');
-  label.textContent = text;
+  if (pill && label) {
+    pill.className = 'sync-pill ' + status + (!isOwnerRole() ? ' owner-only locked-hide' : '');
+    label.textContent = text;
+  }
+  const netPill = document.getElementById('netOnlinePill');
+  const netTxt = document.getElementById('netOnlineText');
+  if (netPill && netTxt) {
+    const isNetOn = navigator.onLine !== false;
+    if (!isNetOn) {
+      netPill.className = 'sync-pill error';
+      netTxt.textContent = 'Terputus';
+    } else if (status === 'online') {
+      netPill.className = 'sync-pill online';
+      netTxt.textContent = 'Online • Cloud';
+    } else if (status === 'syncing') {
+      netPill.className = 'sync-pill syncing';
+      netTxt.textContent = 'Online • Sync...';
+    } else if (status === 'error') {
+      netPill.className = 'sync-pill error';
+      netTxt.textContent = 'Online • Cek Rules';
+    } else {
+      netPill.className = 'sync-pill online';
+      netTxt.textContent = 'Online';
+    }
+  }
 }
 
 function loadScriptAsync(src) {
@@ -3844,6 +4121,7 @@ function getModulePayload(mod) {
   if (mod === 'expenses') return {
     expenses: state.expenses,
     expenseItems: state.expenseItems,
+    fixedNonCashExpense: state.fixedNonCashExpense,
     ...meta
   };
   if (mod === 'shifts') return {
@@ -3887,14 +4165,19 @@ function applyRemoteModule(mod, data) {
     state.posOrders = data.posOrders;
     saveLocalOnly();
     renderPosOrders();
-    const curDate = document.getElementById('pDate')?.value;
-    if (curDate && document.getElementById('chkAutoPullPos')?.checked) {
+    renderPosShiftBanner();
+    renderProfitDashboard();
+    const curDate = (document.getElementById('pDate') || {}).value;
+    if (curDate && (document.getElementById('chkAutoPullPos') || {}).checked) {
       loadDateIntoProfitForm(curDate, false);
     }
   } else if (mod === 'profits' && Array.isArray(data.profits)) {
     state.profits = data.profits;
     saveLocalOnly();
+    renderPosShiftBanner();
     renderProfitDashboard();
+    const curDate = (document.getElementById('pDate') || {}).value;
+    if (curDate) loadDateIntoProfitForm(curDate, false);
     showToast('☁ Laporan penjualan diperbarui dari ' + sender);
   } else if (mod === 'stock' && Array.isArray(data.stock)) {
     state.stock = data.stock;
@@ -3935,16 +4218,21 @@ function applyRemoteModule(mod, data) {
     saveLocalOnly();
     renderPosShiftBanner();
     renderShiftModalHistory();
-    const curDate = document.getElementById('pDate')?.value;
+    const curDate = (document.getElementById('pDate') || {}).value;
     if (curDate) loadDateIntoProfitForm(curDate, false);
     showToast('☁ Data modal buka shift diperbarui dari ' + sender);
   } else if (mod === 'expenses') {
     if (Array.isArray(data.expenses)) state.expenses = data.expenses;
     if (Array.isArray(data.expenseItems)) state.expenseItems = data.expenseItems;
+    if (data.fixedNonCashExpense && typeof data.fixedNonCashExpense === 'object') {
+      state.fixedNonCashExpense = { ...DEFAULT_FIXED_NONCASH, ...data.fixedNonCashExpense };
+    }
     saveLocalOnly();
+    renderFixedNonCashForm();
     renderExpenseQuickItems();
     renderExpenseDashboard();
-    const curDate = document.getElementById('pDate')?.value;
+    renderPosShiftBanner();
+    const curDate = (document.getElementById('pDate') || {}).value;
     if (curDate) loadDateIntoProfitForm(curDate, false);
     showToast('☁ Data pengeluaran diperbarui dari ' + sender);
   } else if (mod === 'security') {
@@ -3985,6 +4273,7 @@ async function initFirebaseSync() {
       const ref = fbDb.collection('stores').doc(storeId).collection('modules').doc(mod);
       const unsub = ref.onSnapshot(
         (snap) => {
+          lastFbError = '';
           const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
           setSyncBadge('online', 'Sync • ' + nowTime);
           if (!snap.exists) {
@@ -3993,11 +4282,15 @@ async function initFirebaseSync() {
             applyRemoteModule(mod, snap.data());
           }
         },
-        () => setSyncBadge('error', 'Cek Rules')
+        (err) => {
+          lastFbError = (err && (err.code || err.message)) || 'permission-denied';
+          setSyncBadge('error', 'Cek Rules');
+        }
       );
       fbUnsubs.push(unsub);
     }
   } catch (err) {
+    lastFbError = (err && err.message) || 'offline';
     setSyncBadge('offline', 'Offline');
   }
 }
@@ -4032,9 +4325,27 @@ function openCloudModal() {
     : '';
   const banner = document.getElementById('cloudConnBanner');
   if (cloudSettings.config && cloudSettings.config.projectId) {
-    banner.innerHTML = `Status: <strong style="color:var(--green);">Terhubung ke Proyek "${cloudSettings.config.projectId}"</strong> | Store ID: <code class="inline">${cloudSettings.storeId}</code>`;
+    if (cloudSyncState === 'error') {
+      banner.style.background = 'var(--red-soft)';
+      banner.style.borderColor = '#f5c6cb';
+      banner.innerHTML = `Status: <strong style="color:var(--red);">Gagal akses Firestore (${lastFbError || 'Cek Rules'})</strong> | Proyek: <strong>${cloudSettings.config.projectId}</strong>. Pastikan Firestore Database sudah dibuat & Rules mengizinkan akses baca/tulis pada path <code class="inline">/stores/{storeId}/modules/{mod}</code>.`;
+    } else if (cloudSyncState === 'online') {
+      banner.style.background = 'var(--green-soft)';
+      banner.style.borderColor = '#b7e4c7';
+      banner.innerHTML = `Status: <strong style="color:var(--green);">Terhubung Real-Time ke "${cloudSettings.config.projectId}"</strong> | Store ID: <code class="inline">${cloudSettings.storeId}</code>`;
+    } else if (cloudSyncState === 'offline') {
+      banner.style.background = 'var(--amber-soft)';
+      banner.style.borderColor = '#f5dfb8';
+      banner.innerHTML = `Status: <strong style="color:var(--amber);">Offline sementara (${lastFbError || 'Menunggu internet'})</strong> | Proyek: <strong>${cloudSettings.config.projectId}</strong>.`;
+    } else {
+      banner.style.background = 'var(--blue-soft)';
+      banner.style.borderColor = '#bfdbfe';
+      banner.innerHTML = `Status: <strong style="color:#1e40af;">Menghubungkan ke "${cloudSettings.config.projectId}"...</strong> | Store ID: <code class="inline">${cloudSettings.storeId}</code>`;
+    }
   } else {
-    banner.innerHTML = `Status: <strong>Belum terhubung ke Firebase</strong>. Data saat ini tersimpan di memori perangkat ini.`;
+    banner.style.background = 'var(--surface-alt)';
+    banner.style.borderColor = 'var(--border)';
+    banner.innerHTML = `Status: <strong>Diputuskan sementara (Lokal)</strong>. Klik <strong>↺ Pakai Firebase Bawaan</strong> atau Simpan & Hubungkan untuk mengaktifkan kembali Cloud Sync.`;
   }
   openModal('cloudModal');
 }
@@ -4049,7 +4360,8 @@ async function saveAndConnectFirebase() {
     cloudSettings = {
       storeId: parsed.storeId || storeIdInp,
       deviceName: deviceNameInp,
-      config: parsed.config
+      config: parsed.config,
+      manualDisconnect: false
     };
     storage.set('ks_firebase_settings', cloudSettings);
     closeModal('cloudModal');
@@ -4071,13 +4383,27 @@ function copyPairingCode() {
   }
 }
 
+async function reconnectDefaultFirebase() {
+  cloudSettings = {
+    storeId: (document.getElementById('fbStoreId') && document.getElementById('fbStoreId').value ? document.getElementById('fbStoreId').value.trim() : '') || DEFAULT_STORE_ID,
+    deviceName: (document.getElementById('fbDeviceName') && document.getElementById('fbDeviceName').value ? document.getElementById('fbDeviceName').value.trim() : '') || 'Perangkat ' + DEVICE_ID.slice(-4),
+    config: { ...DEFAULT_FIREBASE_CONFIG },
+    manualDisconnect: false
+  };
+  storage.set('ks_firebase_settings', cloudSettings);
+  closeModal('cloudModal');
+  await initFirebaseSync();
+  showToast('↺ Menghubungkan ulang ke Firebase setara-coffee-ba33c...');
+}
+
 function disconnectFirebase() {
   fbUnsubs.forEach(fn => { try { fn(); } catch (e) {} });
   fbUnsubs = [];
   fbDb = null;
   cloudSettings.config = null;
+  cloudSettings.manualDisconnect = true;
   storage.set('ks_firebase_settings', cloudSettings);
-  setSyncBadge('', 'Lokal');
+  setSyncBadge('local', 'Lokal');
   closeModal('cloudModal');
   showToast('Koneksi Cloud Sync diputuskan');
 }
@@ -4096,8 +4422,8 @@ function switchTab(tabName) {
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
   if (tabName === 'profit') {
     syncTab1HppBadge();
-    const curDate = document.getElementById('pDate')?.value || getLocalTodayISO();
-    if (document.getElementById('chkAutoPullPos')?.checked) {
+    const curDate = (document.getElementById('pDate') || {}).value || getLocalTodayISO();
+    if ((document.getElementById('chkAutoPullPos') || {}).checked) {
       loadDateIntoProfitForm(curDate, false);
     } else {
       renderDailyMenuInputs(getCurrentDailyInputsMap());
@@ -4313,9 +4639,9 @@ function renderTab1CategoryPills() {
 function renderDailyMenuInputs(prefill = {}) {
   renderTab1CategoryPills();
   const isOwner = isOwnerRole();
-  const date = document.getElementById('pDate')?.value || getLocalTodayISO();
+  const date = (document.getElementById('pDate') || {}).value || getLocalTodayISO();
   const posSummary = getPosSalesSummaryForDate(date);
-  const channel = document.getElementById('pChannel')?.value || 'offline';
+  const channel = (document.getElementById('pChannel') || {}).value || 'offline';
   const box = document.getElementById('dailyMenuInputs');
   if (!box) return;
 
@@ -4333,7 +4659,7 @@ function renderDailyMenuInputs(prefill = {}) {
       <label class="field" style="${isHidden ? 'display:none;' : ''}">
         <span>${m.name}${posTag}</span>
         <span style="font-size:10.5px;font-weight:500;color:var(--muted);">${subMeta}</span>
-        <input type="number" class="daily-cup-inp" data-mid="${m.id}" min="0" value="${prefill[m.id] ?? 0}" oninput="calcLiveProfit()" />
+        <input type="number" class="daily-cup-inp" data-mid="${m.id}" min="0" value="${prefill[m.id] !== undefined && prefill[m.id] !== null ? prefill[m.id] : 0}" oninput="calcLiveProfit()" />
       </label>
     `;
   }).join('');
@@ -4361,9 +4687,13 @@ function loadDateIntoProfitForm(date, notify = false) {
   if (openModalInp) openModalInp.value = shiftInfo.totalModal > 0 ? shiftInfo.totalModal : savedModal;
 
   const dayExpenseTotal = getDailyExpenseTotalForDate(date);
-  const savedPetty = savedEntry ? (Number(savedEntry.petty) || 0) : 0;
+  const savedManualPetty = savedEntry
+    ? (typeof savedEntry.manualPetty === 'number'
+        ? savedEntry.manualPetty
+        : Math.max(0, (Number(savedEntry.petty) || 0) - (Number(savedEntry.fixedNonCash) || 0)))
+    : 0;
   document.getElementById('pDiscountTotal').value = mergedDisc;
-  document.getElementById('pPetty').value = dayExpenseTotal > 0 ? dayExpenseTotal : savedPetty;
+  document.getElementById('pPetty').value = dayExpenseTotal > 0 ? dayExpenseTotal : savedManualPetty;
   if (savedEntry && savedEntry.workDays) {
     document.getElementById('pWorkDays').value = String(savedEntry.workDays);
   }
@@ -4441,7 +4771,7 @@ function computeRequiredStockDeduction(cupsMap) {
 function calcLiveProfit() {
   syncTab1HppBadge();
   const isOwner = isOwnerRole();
-  const date = document.getElementById('pDate')?.value || getLocalTodayISO();
+  const date = (document.getElementById('pDate') || {}).value || getLocalTodayISO();
   const posSummary = getPosSalesSummaryForDate(date);
   renderPosIntegrationBanner(date, posSummary);
 
@@ -4473,24 +4803,43 @@ function calcLiveProfit() {
   });
 
   const discountTotal = Math.max(0, Number(document.getElementById('pDiscountTotal').value) || 0);
-  const petty = Math.max(0, Number(document.getElementById('pPetty').value) || 0);
-  const expSyncNote = document.getElementById('tab1ExpenseSyncNote');
-  if (expSyncNote) {
-    const dayExps = state.expenses.filter(e => e.date === date);
-    if (dayExps.length > 0) {
-      expSyncNote.innerHTML = `<span style="color:var(--green);font-weight:700;">✔ Tersinkron ${dayExps.length} item pengeluaran (${dayExps.map(e => e.itemName).join(', ')})</span>`;
-    } else {
-      expSyncNote.textContent = 'Otomatis terhubung ke Tab 7 Pengeluaran';
-    }
-  }
+  const manualPetty = Math.max(0, Number(document.getElementById('pPetty').value) || 0);
 
   // POS netRev already has POS member & POS discounts subtracted; only subtract any extra manual discount above POS
   const extraManualDiscount = Math.max(0, discountTotal - posSummary.totalDiscountAndMember);
   const rev = Math.max(0, Math.round(posSummary.netRev + extraManualRev - extraManualDiscount));
-  const gross = rev - totalHpp;
-  const net = gross - opexDaily - petty;
+  const hasSalesNow = posSummary.orderCount > 0 || totalCups > 0 || rev > 0;
+  const expB = getDailyExpenseBreakdown(date, {
+    hasSalesOverride: hasSalesNow,
+    manualPettyOverride: manualPetty
+  });
+  const totalPetty = expB.totalAllExpenses;
+  const petty = totalPetty;
 
-  const openingModal = Math.max(0, Number(document.getElementById('pOpeningModal')?.value) || 0);
+  const expSyncNote = document.getElementById('tab1ExpenseSyncNote');
+  if (expSyncNote) {
+    if (expB.items.length > 0) {
+      expSyncNote.innerHTML = `<span style="color:var(--green);font-weight:700;">✔ Tersinkron ${expB.items.length} item (${expB.items.map(e => e.itemName).join(', ')})</span>`;
+    } else {
+      expSyncNote.textContent = 'Otomatis terhubung ke Tab 7 Pengeluaran';
+    }
+  }
+  const fncNoteEl = document.getElementById('tab1FixedNonCashNote');
+  if (fncNoteEl) {
+    const fCfg = getFixedNonCashConfig();
+    if (!fCfg.enabled) {
+      fncNoteEl.textContent = 'Tetap Non-Tunai: Nonaktif';
+    } else if (hasSalesNow) {
+      fncNoteEl.textContent = `+ Otomatis ${fCfg.name}: ${rp(expB.fixedNonCash)} (${fCfg.source})`;
+    } else {
+      fncNoteEl.textContent = `Tetap Non-Tunai ${rp(fCfg.amount)} (aktif otomatis saat ada jualan)`;
+    }
+  }
+
+  const gross = rev - totalHpp;
+  const net = gross - opexDaily - totalPetty;
+
+  const openingModal = Math.max(0, Number((document.getElementById('pOpeningModal') || {}).value) || 0);
   const shiftInfo = getDailyShiftModalInfo(date);
   const shiftNoteEl = document.getElementById('tab1ShiftModalNote');
   if (shiftNoteEl) {
@@ -4504,8 +4853,13 @@ function calcLiveProfit() {
   }
 
   const posCashOnly = posSummary.byMethod['Tunai'] || 0;
+  const posNonCashOnly = Math.max(0, Object.entries(posSummary.byMethod).reduce((s, [k, v]) => s + (k === 'Tunai' ? 0 : (Number(v) || 0)), 0));
   const estCashSales = posSummary.orderCount > 0 ? posCashOnly : rev;
-  const expectedDrawerCash = openingModal + estCashSales - petty;
+  const estNonCashSales = posSummary.orderCount > 0 ? posNonCashOnly : 0;
+  const expectedDrawerCash = openingModal + estCashSales - expB.cashExpenses;
+  const setoranCash = estCashSales - expB.cashExpenses;
+  const setoranQris = estNonCashSales - expB.nonCashExpenses;
+  const totalSetoranAll = setoranCash + setoranQris;
 
   document.getElementById('liveProfitBox').innerHTML = `
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;padding-bottom:8px;border-bottom:1px dashed #d8b894;margin-bottom:8px;">
@@ -4517,11 +4871,18 @@ function calcLiveProfit() {
         Estimasi Laba Bersih: <strong>${isOwner ? rp(net) : '•••••• (Mode Owner)'}</strong>
       </div>
     </div>
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;color:var(--primary);">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;color:var(--primary);padding-bottom:8px;border-bottom:1px dashed #d8b894;margin-bottom:8px;">
       <span>🔓 Modal Buka Shift: <strong>${rp(openingModal)}</strong></span>
-      <span>💵 Penjualan Tunai: <strong>+${rp(estCashSales)}</strong></span>
-      <span>💸 Pengeluaran: <strong>-${rp(petty)}</strong></span>
-      <span style="color:var(--green);font-weight:800;">🏦 Total Uang Fisik di Laci: ${rp(expectedDrawerCash)}</span>
+      <span>💵 Tunai: <strong>+${rp(estCashSales)}</strong></span>
+      <span>📱 QRIS/TF: <strong>+${rp(estNonCashSales)}</strong></span>
+      <span>💸 Keluar Tunai: <strong>-${rp(expB.cashExpenses)}</strong></span>
+      <span>🏦 Keluar Non-Tunai: <strong>-${rp(expB.nonCashExpenses)}</strong>${expB.fixedNonCash > 0 ? ` <span style="font-size:10.5px;color:#1e40af;">(termasuk tetap ${rp(expB.fixedNonCash)})</span>` : ''}</span>
+      <span style="color:var(--primary);font-weight:800;">💰 Total Fisik Laci: ${rp(expectedDrawerCash)}</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12.5px;">
+      <span>💵 Setoran Cash: <strong>${rp(setoranCash)}</strong></span>
+      <span>📲 Setoran QRIS/Transfer: <strong>${rp(setoranQris)}</strong></span>
+      <span style="color:var(--green);font-weight:800;font-size:13.5px;">✅ Total Setoran (Cash + QRIS): ${rp(totalSetoranAll)}</span>
     </div>
   `;
 
@@ -4550,7 +4911,7 @@ function calcLiveProfit() {
   }
   previewEl.innerHTML = stockMsg;
 
-  return { workDays, channel: manualChannel, cupsMap, extraCupsMap, posSummary, totalCups, discountTotal, rev, hpp: totalHpp, opexDaily, petty, net };
+  return { workDays, channel: manualChannel, cupsMap, extraCupsMap, posSummary, totalCups, discountTotal, rev, hpp: totalHpp, opexDaily, manualPetty, fixedNonCash: expB.fixedNonCash, petty: totalPetty, net };
 }
 
 function restoreStockFromMap(deductedMap) {
@@ -4622,8 +4983,10 @@ function saveDailyProfit() {
     workDays: calc.workDays,
     channel: calc.channel,
     cups: calc.cupsMap,
-    openingModal: Math.max(0, Number(document.getElementById('pOpeningModal')?.value) || 0),
+    openingModal: Math.max(0, Number((document.getElementById('pOpeningModal') || {}).value) || 0),
     discountTotal: calc.discountTotal,
+    manualPetty: calc.manualPetty,
+    fixedNonCash: calc.fixedNonCash,
     petty: calc.petty,
     totalCups: calc.totalCups,
     rev: Math.round(calc.rev),
@@ -5327,7 +5690,7 @@ function renderHpp() {
     `;
   }
 
-  const catFilter = document.getElementById('hppCatFilter')?.value || 'ALL';
+  const catFilter = (document.getElementById('hppCatFilter') || {}).value || 'ALL';
   const filteredMenus = state.menus.filter(m => catFilter === 'ALL' || m.category === catFilter);
 
   const tbody = document.getElementById('hppTableBody');
@@ -5966,23 +6329,191 @@ function renderSim() {
 let expensePeriodMode = 'daily'; // 'daily' | 'weekly' | 'monthly'
 let expenseSelectedPeriodKey = 'ALL';
 
+function getFixedNonCashConfig() {
+  const raw = state.fixedNonCashExpense;
+  if (!raw || typeof raw !== 'object') return { ...DEFAULT_FIXED_NONCASH };
+  return {
+    enabled: raw.enabled !== false,
+    name: String(raw.name || DEFAULT_FIXED_NONCASH.name).trim() || DEFAULT_FIXED_NONCASH.name,
+    amount: Math.max(0, Number(raw.amount) || 0),
+    category: raw.category || DEFAULT_FIXED_NONCASH.category,
+    source: raw.source || DEFAULT_FIXED_NONCASH.source
+  };
+}
+
+function dateHasSales(date) {
+  if (state.posOrders.some(o => o.date === date)) return true;
+  const p = state.profits.find(x => x.date === date);
+  return !!(p && ((Number(p.totalCups) || 0) > 0 || (Number(p.rev) || 0) > 0));
+}
+
+function getFixedNonCashAmountForDate(date, hasSalesOverride = undefined) {
+  const cfg = getFixedNonCashConfig();
+  if (!cfg.enabled || cfg.amount <= 0) return 0;
+  const hasSales = hasSalesOverride !== undefined ? hasSalesOverride : dateHasSales(date);
+  return hasSales ? Math.round(cfg.amount) : 0;
+}
+
+function getDailyExpenseBreakdown(date, opts = {}) {
+  const items = (state.expenses || []).filter(e => e.date === date);
+  let manualCash = 0, manualNonCash = 0, ownerCash = 0;
+  items.forEach(e => {
+    const amt = Math.max(0, Number(e.amount) || 0);
+    const s = e.source || 'Kas Laci Tunai';
+    if (s === 'Kas Laci Tunai') manualCash += amt;
+    else if (s === 'QRIS / Transfer') manualNonCash += amt;
+    else ownerCash += amt;
+  });
+  const manualTotal = manualCash + manualNonCash + ownerCash;
+  const extraManualPetty = opts.manualPettyOverride !== undefined
+    ? Math.max(0, Math.round(opts.manualPettyOverride) - manualTotal)
+    : 0;
+  const cfg = getFixedNonCashConfig();
+  const fixedNonCash = opts.fixedNonCashOverride !== undefined
+    ? Math.max(0, Math.round(opts.fixedNonCashOverride))
+    : getFixedNonCashAmountForDate(date, opts.hasSalesOverride);
+
+  const cashExpenses = manualCash + extraManualPetty + (cfg.source === 'Kas Laci Tunai' ? fixedNonCash : 0);
+  const nonCashExpenses = manualNonCash + (cfg.source === 'QRIS / Transfer' ? fixedNonCash : 0);
+  const ownerExpenses = ownerCash + (cfg.source === 'Kas Owner' ? fixedNonCash : 0);
+  const totalAllExpenses = manualTotal + extraManualPetty + fixedNonCash;
+
+  return {
+    items,
+    manualCash,
+    manualNonCash,
+    ownerCash,
+    manualTotal,
+    extraManualPetty,
+    fixedNonCash,
+    fixedNonCashName: cfg.name,
+    fixedNonCashSource: cfg.source,
+    fixedNonCashCategory: cfg.category,
+    cashExpenses,
+    nonCashExpenses,
+    ownerExpenses,
+    totalAllExpenses
+  };
+}
+
+function getAllExpenseRecordsWithFixed() {
+  const cfg = getFixedNonCashConfig();
+  const realList = [...(state.expenses || [])];
+  if (!cfg.enabled || cfg.amount <= 0) return realList;
+
+  const salesDates = new Set();
+  (state.posOrders || []).forEach(o => { if (o.date) salesDates.add(o.date); });
+  (state.profits || []).forEach(p => {
+    if (p.date && ((Number(p.totalCups) || 0) > 0 || (Number(p.rev) || 0) > 0)) {
+      salesDates.add(p.date);
+    }
+  });
+
+  salesDates.forEach(d => {
+    realList.push({
+      id: 'auto-fnc-' + d,
+      date: d,
+      freq: 'Harian',
+      category: cfg.category,
+      itemName: cfg.name,
+      qty: 1,
+      unitPrice: cfg.amount,
+      amount: cfg.amount,
+      source: cfg.source,
+      note: 'Otomatis setiap hari jualan',
+      recordedBy: 'Sistem (Otomatis)',
+      isAutoFixed: true
+    });
+  });
+
+  return realList;
+}
+
+function renderFixedNonCashForm() {
+  const cfg = getFixedNonCashConfig();
+  const enEl = document.getElementById('cfgFixedNcEnabled');
+  const nmEl = document.getElementById('cfgFixedNcName');
+  const amEl = document.getElementById('cfgFixedNcAmount');
+  const ctEl = document.getElementById('cfgFixedNcCategory');
+  const srEl = document.getElementById('cfgFixedNcSource');
+  const stEl = document.getElementById('fixedNcStatusText');
+
+  if (enEl) enEl.checked = cfg.enabled;
+  if (nmEl) nmEl.value = cfg.name;
+  if (amEl) amEl.value = cfg.amount;
+  if (ctEl) ctEl.value = cfg.category;
+  if (srEl) srEl.value = cfg.source;
+  if (stEl) {
+    if (!cfg.enabled) {
+      stEl.innerHTML = 'Status: <strong style="color:var(--red);">Nonaktif</strong> (tidak ada potongan tetap harian)';
+    } else {
+      const impactText = cfg.source === 'QRIS / Transfer'
+        ? 'memotong setoran QRIS/Transfer, tidak memotong laci tunai'
+        : (cfg.source === 'Kas Laci Tunai' ? 'memotong fisik laci tunai' : 'ditanggung Kas Owner');
+      stEl.innerHTML = `Aktif: <strong>${rp(cfg.amount)} / hari jualan</strong> — ${impactText}`;
+    }
+  }
+}
+
+function saveFixedNonCashSetting() {
+  const enabled = !!(document.getElementById('cfgFixedNcEnabled') || {}).checked;
+  const name = ((document.getElementById('cfgFixedNcName') || {}).value || '').trim() || DEFAULT_FIXED_NONCASH.name;
+  const amount = Math.max(0, Number((document.getElementById('cfgFixedNcAmount') || {}).value) || 0);
+  const category = (document.getElementById('cfgFixedNcCategory') || {}).value || DEFAULT_FIXED_NONCASH.category;
+  const source = (document.getElementById('cfgFixedNcSource') || {}).value || DEFAULT_FIXED_NONCASH.source;
+
+  state.fixedNonCashExpense = { enabled, name, amount, category, source };
+
+  // Re-sync today's saved profit entry so net profit reflects the updated fixed daily expense immediately
+  const todayIso = getLocalTodayISO();
+  const activeDate = (document.getElementById('pDate') || {}).value || todayIso;
+  [todayIso, activeDate].forEach((dt, i, arr) => {
+    if (arr.indexOf(dt) !== i) return;
+    const pEntry = state.profits.find(p => p.date === dt);
+    if (pEntry) {
+      const manualDay = getDailyExpenseTotalForDate(dt);
+      const savedManual = typeof pEntry.manualPetty === 'number'
+        ? pEntry.manualPetty
+        : Math.max(0, (pEntry.petty || 0) - (pEntry.fixedNonCash || 0));
+      pEntry.manualPetty = Math.round(manualDay > 0 ? manualDay : savedManual);
+      pEntry.fixedNonCash = getFixedNonCashAmountForDate(dt, (pEntry.totalCups || 0) > 0 || (pEntry.rev || 0) > 0 || state.posOrders.some(o => o.date === dt));
+      pEntry.petty = pEntry.manualPetty + pEntry.fixedNonCash;
+      const opex = pEntry.opexDaily || Math.round(4075000 / (pEntry.workDays || 26));
+      pEntry.netProfit = Math.round((pEntry.rev || 0) - (pEntry.hpp || 0) - opex - pEntry.petty);
+    }
+  });
+
+  syncModule('expenses');
+  syncModule('profits');
+  renderFixedNonCashForm();
+  renderExpenseDashboard();
+  renderPosShiftBanner();
+  calcLiveProfit();
+  renderProfitDashboard();
+  showToast(enabled ? `✔ Pengeluaran tetap non-tunai ${rp(amount)}/hari jualan disimpan!` : 'Pengeluaran tetap non-tunai dinonaktifkan');
+}
+
 function getDailyExpenseTotalForDate(date) {
-  return state.expenses
+  return (state.expenses || [])
     .filter(e => e.date === date)
     .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 }
 
 function syncExpenseTotalToProfitEntry(date) {
-  const totalDayExp = getDailyExpenseTotalForDate(date);
+  const totalDayManualExp = getDailyExpenseTotalForDate(date);
   const pEntry = state.profits.find(p => p.date === date);
   if (pEntry) {
-    pEntry.petty = Math.round(totalDayExp);
+    const hasSales = (pEntry.totalCups || 0) > 0 || (pEntry.rev || 0) > 0 || state.posOrders.some(o => o.date === date);
+    const fixedNc = getFixedNonCashAmountForDate(date, hasSales);
+    pEntry.manualPetty = Math.round(totalDayManualExp);
+    pEntry.fixedNonCash = Math.round(fixedNc);
+    pEntry.petty = pEntry.manualPetty + pEntry.fixedNonCash;
     const opex = pEntry.opexDaily || Math.round(4075000 / (pEntry.workDays || 26));
     pEntry.netProfit = Math.round((pEntry.rev || 0) - (pEntry.hpp || 0) - opex - pEntry.petty);
     syncModule('profits');
   }
-  if (document.getElementById('pDate')?.value === date) {
-    document.getElementById('pPetty').value = Math.round(totalDayExp);
+  if ((document.getElementById('pDate') || {}).value === date) {
+    document.getElementById('pPetty').value = Math.round(totalDayManualExp);
     calcLiveProfit();
   }
   renderProfitDashboard();
@@ -6226,10 +6757,12 @@ function resetExpensePeriodFilter() {
 }
 
 function renderExpenseDashboard() {
-  const freqFilter = document.getElementById('expenseFreqFilter')?.value || 'ALL';
-  const catFilter = document.getElementById('expenseCatFilter')?.value || 'ALL';
+  renderFixedNonCashForm();
+  const freqFilter = (document.getElementById('expenseFreqFilter') || {}).value || 'ALL';
+  const catFilter = (document.getElementById('expenseCatFilter') || {}).value || 'ALL';
+  const allExpensesWithFixed = getAllExpenseRecordsWithFixed();
 
-  const baseFiltered = state.expenses.filter(e => {
+  const baseFiltered = allExpensesWithFixed.filter(e => {
     if (freqFilter !== 'ALL' && e.freq !== freqFilter) return false;
     if (catFilter !== 'ALL' && e.category !== catFilter) return false;
     return true;
@@ -6285,7 +6818,7 @@ function renderExpenseDashboard() {
 
   // Current month total expenses
   const thisMonthPrefix = getLocalTodayISO().slice(0, 7);
-  const thisMonthExp = state.expenses
+  const thisMonthExp = allExpensesWithFixed
     .filter(e => String(e.date).startsWith(thisMonthPrefix))
     .reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
@@ -6389,8 +6922,10 @@ function renderExpenseDashboard() {
       <td class="num" style="color:var(--red);font-weight:700;">${rp(e.amount)}</td>
       <td>${e.source || '-'}<div style="font-size:10.5px;color:var(--muted);">${e.recordedBy || '-'}</div></td>
       <td style="white-space:nowrap;">
-        <button type="button" class="btn btn-light btn-sm" onclick="editExpenseEntry('${e.id}')" title="Edit">✎</button>
-        <button type="button" class="btn btn-red btn-sm" onclick="deleteExpenseEntry('${e.id}')" title="Hapus">✕</button>
+        ${e.isAutoFixed
+          ? `<span class="badge badge-blue" title="Otomatis dari Pengaturan Non-Tunai di atas">Otomatis</span>`
+          : `<button type="button" class="btn btn-light btn-sm" onclick="editExpenseEntry('${e.id}')" title="Edit">✎</button>
+             <button type="button" class="btn btn-red btn-sm" onclick="deleteExpenseEntry('${e.id}')" title="Hapus">✕</button>`}
       </td>
     </tr>
   `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);">Belum ada catatan pengeluaran pada filter ini.</td></tr>';
@@ -6398,7 +6933,7 @@ function renderExpenseDashboard() {
 
 function exportExpenseCSV() {
   const rows = [['Tanggal', 'Item_Pengeluaran', 'Kategori', 'Siklus', 'Qty', 'Harga_Satuan_Rp', 'Total_Rp', 'Sumber_Dana', 'Catatan', 'Dicatat_Oleh']];
-  state.expenses.forEach(e => {
+  getAllExpenseRecordsWithFixed().forEach(e => {
     rows.push([e.date, `"${e.itemName}"`, `"${e.category}"`, e.freq, e.qty || 1, e.unitPrice || e.amount, e.amount, `"${e.source || '-'}"`, `"${e.note || '-'}"`, `"${e.recordedBy || '-'}"`]);
   });
   const csv = rows.map(r => r.join(',')).join('\n');
@@ -6427,10 +6962,11 @@ function renderPosShiftBanner() {
   const shiftInfo = getDailyShiftModalInfo(today);
   const posSummary = getPosSalesSummaryForDate(today);
   const cashSales = posSummary.byMethod['Tunai'] || 0;
-  const cashExpenses = (state.expenses || [])
-    .filter(e => e.date === today && (e.source || 'Kas Laci Tunai') === 'Kas Laci Tunai')
-    .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-  const estDrawer = shiftInfo.totalModal + cashSales - cashExpenses;
+  const nonCashSales = Math.max(0, Object.entries(posSummary.byMethod).reduce((s, [k, v]) => s + (k === 'Tunai' ? 0 : (Number(v) || 0)), 0));
+  const hasSalesToday = posSummary.orderCount > 0 || dateHasSales(today);
+  const expB = getDailyExpenseBreakdown(today, { hasSalesOverride: hasSalesToday });
+  const estDrawer = shiftInfo.totalModal + cashSales - expB.cashExpenses;
+  const totalSetoran = (cashSales - expB.cashExpenses) + (nonCashSales - expB.nonCashExpenses);
 
   if (!shiftInfo.items.length) {
     banner.innerHTML = `
@@ -6447,14 +6983,15 @@ function renderPosShiftBanner() {
 
   banner.innerHTML = `
     <span>🔓 <strong>Modal Buka Shift:</strong> <strong style="color:var(--primary);">${rp(shiftInfo.totalModal)}</strong> <span style="color:var(--muted);">(${shiftSummaryText})</span></span>
-    <span class="badge badge-green" style="font-size:11.5px;">💵 Estimasi Fisik Laci: ${rp(estDrawer)}</span>
+    <span class="badge badge-blue" style="font-size:11.5px;">💰 Fisik Laci: ${rp(estDrawer)}</span>
+    <span class="badge badge-green" style="font-size:11.5px;">✅ Setoran Cash+QRIS: ${rp(totalSetoran)}</span>
   `;
 }
 
 function openShiftModal(targetDate = '', isAutoPrompt = false) {
   try {
     if (!Array.isArray(state.shiftModals)) state.shiftModals = [];
-    const date = (typeof targetDate === 'string' && targetDate) ? targetDate : (document.getElementById('pDate')?.value || getLocalTodayISO());
+    const date = (typeof targetDate === 'string' && targetDate) ? targetDate : ((document.getElementById('pDate') || {}).value || getLocalTodayISO());
     const editEl = document.getElementById('editShiftModalId');
     const dateEl = document.getElementById('shfDate');
     const shiftEl = document.getElementById('shfShift');
@@ -6493,7 +7030,7 @@ function setQuickShiftModal(val) {
 }
 
 function renderShiftModalHistory() {
-  const date = document.getElementById('shfDate')?.value || getLocalTodayISO();
+  const date = (document.getElementById('shfDate') || {}).value || getLocalTodayISO();
   const list = (state.shiftModals || []).filter(s => s.date === date);
   const tbody = document.getElementById('shiftModalHistoryBody');
   if (!tbody) return;
@@ -6580,7 +7117,7 @@ function saveShiftModal() {
   syncModule('shifts');
   renderPosShiftBanner();
   renderShiftModalHistory();
-  if (document.getElementById('pDate')?.value === date) {
+  if ((document.getElementById('pDate') || {}).value === date) {
     document.getElementById('pOpeningModal').value = totalDayModal;
     calcLiveProfit();
   }
@@ -6604,7 +7141,7 @@ function deleteShiftModalEntry(id) {
   syncModule('shifts');
   renderPosShiftBanner();
   renderShiftModalHistory();
-  if (document.getElementById('pDate')?.value === targetDate) {
+  if ((document.getElementById('pDate') || {}).value === targetDate) {
     document.getElementById('pOpeningModal').value = totalDayModal;
     calcLiveProfit();
   }
@@ -6636,8 +7173,19 @@ function updateNetworkOnlineStatus() {
   const alertBar = document.getElementById('networkOfflineAlert');
 
   if (pill && txt) {
-    pill.className = 'sync-pill ' + (isOnline ? 'online' : 'error');
-    txt.textContent = isOnline ? 'Online' : 'Terputus';
+    if (!isOnline) {
+      pill.className = 'sync-pill error';
+      txt.textContent = 'Terputus';
+    } else if (cloudSyncState === 'online') {
+      pill.className = 'sync-pill online';
+      txt.textContent = 'Online • Cloud';
+    } else if (cloudSyncState === 'error') {
+      pill.className = 'sync-pill error';
+      txt.textContent = 'Online • Cek Rules';
+    } else {
+      pill.className = 'sync-pill online';
+      txt.textContent = 'Online';
+    }
   }
   if (alertBar) {
     alertBar.style.display = isOnline ? 'none' : 'block';
@@ -6646,9 +7194,9 @@ function updateNetworkOnlineStatus() {
 
 window.addEventListener('online', () => {
   updateNetworkOnlineStatus();
-  showToast('🟢 Kembali Online — menyinkronkan data ke Cloud...');
-  if (typeof fbDb !== 'undefined' && fbDb) {
-    forcePushAllToCloud().catch(() => {});
+  showToast('🟢 Kembali Online — menyambungkan ulang Cloud Sync...');
+  if (!fbDb && cloudSettings && cloudSettings.config && cloudSettings.config.projectId) {
+    initFirebaseSync().catch(() => {});
   }
 });
 
@@ -6818,7 +7366,8 @@ function scrollToPosCart() {
 function updateAndroidFloatingCart(lines, total) {
   const bar = document.getElementById('androidFloatingCartBar');
   if (!bar) return;
-  const activeTab = document.querySelector('.panel.active')?.id;
+  const activePanelEl = document.querySelector('.panel.active');
+  const activeTab = activePanelEl ? activePanelEl.id : '';
   const totalQty = lines.reduce((s, l) => s + l.qty, 0);
   if (activeTab === 'tab-pos' && totalQty > 0) {
     document.getElementById('androidCartBadge').textContent = totalQty + ' Item';
@@ -6919,7 +7468,7 @@ async function forceHardReloadApp() {
 
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=18').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=21').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   });
@@ -6958,6 +7507,7 @@ function initAll() {
   calcBiangAudit();
   renderSim();
   resetExpenseForm();
+  renderFixedNonCashForm();
   renderExpenseQuickItems();
   renderExpenseDashboard();
   if (currentUser) applyRolePermissions();
