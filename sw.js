@@ -1,4 +1,4 @@
-const CACHE_NAME = 'setara-coffee-os-v18';
+const CACHE_NAME = 'setara-coffee-os-v21';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -21,26 +21,23 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Biarkan request eksternal (Firebase / Google CDN) langsung ditangani browser tanpa diblokir SW
   if (url.origin !== self.location.origin) return;
 
-  // Untuk navigasi HTML, gunakan URL bersih agar query string tidak membuat duplikat cache rusak
-  const fetchTarget = req.mode === 'navigate'
-    ? new Request('./index.html', { cache: 'no-cache' })
-    : req;
+  const isNav = req.mode === 'navigate';
+  const target = isNav ? './index.html' : req;
 
   event.respondWith(
-    fetch(fetchTarget)
+    fetch(target, { cache: 'no-store' })
       .then((res) => {
         if (res && res.ok && res.type === 'basic') {
           const copy = res.clone();
-          const cacheKey = req.mode === 'navigate' ? './index.html' : req;
+          const cacheKey = isNav ? './index.html' : req;
           caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
         }
         return res;
       })
       .catch(() => {
-        if (req.mode === 'navigate') {
+        if (isNav) {
           return caches.match('./index.html').then((cached) => cached || caches.match('./'));
         }
         return caches.match(req);
