@@ -741,7 +741,7 @@
     <div class="brand">
       <div class="brand-badge">KS</div>
       <div class="brand-info">
-        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v22</span></h1>
+        <h1><span id="headerStoreName">Setara Coffee OS</span> <span style="font-size:10px;background:rgba(255,255,255,0.18);padding:2px 6px;border-radius:6px;font-weight:700;">v24</span></h1>
         <div class="brand-sub-row">
           <button type="button" class="role-pill kasir" id="roleBadgeBtn" onclick="lockScreen()">
             <span id="roleBadgeText">Akun: Kasir</span>
@@ -914,10 +914,12 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">Riwayat Transaksi Kasir (POS) Hari Ini</div>
+          <div class="card-title" id="posOrdersCardTitle">Riwayat Transaksi Kasir (POS) Hari Ini</div>
           <div class="card-sub">Tercatat otomatis dengan rincian tier member, diskon, dan omzet bersih</div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="date" id="posOrdersDateFilter" class="owner-only" style="width:auto;min-height:34px;padding:4px 8px;font-size:12px;font-weight:700;" onchange="renderPosOrders()" title="Filter tanggal transaksi POS (Khusus Owner)" />
+          <button type="button" class="btn btn-primary btn-sm owner-only" onclick="openOwnerItemAdjustModal()">🛠 Koreksi Item per Tanggal (Owner)</button>
           <button class="btn btn-dark btn-sm" onclick="switchTab('profit')">📊 Lihat di Rekap Penjualan →</button>
           <button class="btn btn-wa btn-sm" onclick="sendClosingReportToWhatsApp()">📲 Kirim Tutup Kasir ke WA Owner</button>
           <button class="btn btn-light btn-sm" onclick="openClosingReceiptModal()">🖨 Struk Tutup Kasir</button>
@@ -1042,7 +1044,10 @@
           <div class="card-title">Input Rekap Penjualan Harian & Tutup Kasir</div>
           <div class="card-sub">Terintegrasi otomatis dengan Hasil Penjualan POS & HPP Tab 2</div>
         </div>
-        <span class="badge badge-amber" id="editingDateBadge">Hari Ini</span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm owner-only" onclick="openOwnerItemAdjustModal((document.getElementById('pDate') || {}).value || '')">🛠 Koreksi Item (Owner)</button>
+          <span class="badge badge-amber" id="editingDateBadge">Hari Ini</span>
+        </div>
       </div>
 
       <!-- PANEL INTEGRASI HASIL PENJUALAN POS -->
@@ -1474,6 +1479,7 @@
             <button type="button" class="pill-btn" data-period="monthly" onclick="setExpensePeriodMode('monthly')">Bulanan</button>
           </div>
           <select id="expensePeriodSelect" onchange="onExpensePeriodSelectChange()" style="width:auto;min-width:185px;font-weight:700;"></select>
+          <button type="button" class="btn btn-primary btn-sm owner-only" onclick="openOwnerExpenseAdjustModal()">🛠 Koreksi Pengeluaran (Owner)</button>
         </div>
       </div>
     </div>
@@ -1671,6 +1677,7 @@
             <option value="SDM / Gaji">SDM / Gaji</option>
             <option value="Lainnya">Lainnya</option>
           </select>
+          <button type="button" class="btn btn-primary btn-sm owner-only" onclick="openOwnerExpenseAdjustModal()">🛠 Koreksi per Tanggal</button>
           <button type="button" class="btn btn-light btn-sm" id="btnResetExpFilter" style="display:none;" onclick="resetExpensePeriodFilter()">
             Tampilkan Semua
           </button>
@@ -2077,6 +2084,157 @@
       <button type="button" class="btn btn-wa" style="width:100%;" onclick="shareOnlineAppToWhatsApp()">
         📲 Kirim Link Install Aplikasi ke WhatsApp Perangkat Lain
       </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PERBAIKAN & TAMBAH JUMLAH ITEM PER TANGGAL (KHUSUS OWNER) -->
+<div class="modal-backdrop" id="ownerAdjustModal" style="z-index:1060;" onclick="if(event.target===this) closeModal('ownerAdjustModal')">
+  <div class="modal" style="max-width:680px;"><div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div>
+        <h3>🛠 Perbaikan Jumlah Item per Tanggal (Owner)</h3>
+        <div style="font-size:11.5px;color:var(--muted);">Tambah transaksi koreksi kasir atau atur ulang total jumlah item pada tanggal mana pun</div>
+      </div>
+      <button type="button" class="btn btn-light btn-sm" onclick="closeModal('ownerAdjustModal')">✕</button>
+    </div>
+
+    <div class="form-row">
+      <label class="field">Tanggal yang Diperbaiki
+        <input type="date" id="adjDate" onchange="renderOwnerAdjustList()" />
+      </label>
+      <label class="field">Mode Perbaikan
+        <select id="adjMode" onchange="renderOwnerAdjustList()">
+          <option value="add">➕ Tambah Item Koreksi (Masuk POS & Rekap)</option>
+          <option value="override">✎ Atur Ulang Total Item Tanggal Ini (Naik/Turun)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="form-row" id="adjPosMetaRow">
+      <label class="field">Metode Pembayaran Koreksi
+        <select id="adjPayMethod">
+          <option value="Tunai">Tunai (Cash)</option>
+          <option value="QRIS">QRIS</option>
+          <option value="Transfer">Transfer Bank</option>
+          <option value="Aplikasi Online">Aplikasi Delivery</option>
+        </select>
+      </label>
+      <label class="field">Tier Harga
+        <select id="adjChannel" onchange="updateOwnerAdjustPreview()">
+          <option value="offline">🏷 Harga Normal</option>
+          <option value="member">⭐ Harga Member</option>
+          <option value="online20">🛵 Online (+20%)</option>
+          <option value="online25">🛵 Online (+25%)</option>
+        </select>
+      </label>
+      <label class="field">Catatan / Alasan Koreksi
+        <input type="text" id="adjNote" placeholder="Contoh: Kasir lupa input / salah hitung" />
+      </label>
+    </div>
+
+    <div id="adjModeHint" style="font-size:11.5px;padding:8px 10px;border-radius:10px;background:var(--blue-soft);border:1px solid #bfdbfe;color:#1e3a8a;margin-bottom:10px;"></div>
+
+    <div id="adjCatPills" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;"></div>
+
+    <div id="adjItemsList" style="max-height:310px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:12px;padding:6px 10px;background:var(--surface-alt);margin-bottom:10px;"></div>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--accent-soft);border:1px solid #e7cbb0;border-radius:10px;margin-bottom:10px;font-size:12.5px;" id="adjLivePreview">
+      <span>Total Item: <strong>0</strong></span>
+      <span>Estimasi Nilai: <strong>Rp 0</strong></span>
+    </div>
+
+    <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--primary);cursor:pointer;margin-bottom:12px;">
+      <input type="checkbox" id="adjSyncStock" checked />
+      Sesuaikan stok bahan baku secara otomatis sesuai perubahan item
+    </label>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-light" onclick="closeModal('ownerAdjustModal')">Batal</button>
+      <button type="button" class="btn btn-green" onclick="saveOwnerItemAdjustment()">💾 Simpan Perbaikan & Sync Cloud</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PERBAIKAN & TAMBAH PENGELUARAN PER TANGGAL (KHUSUS OWNER) -->
+<div class="modal-backdrop" id="ownerExpenseAdjustModal" style="z-index:1065;" onclick="if(event.target===this) closeModal('ownerExpenseAdjustModal')">
+  <div class="modal" style="max-width:700px;"><div class="sheet-handle"></div>
+    <div class="modal-head">
+      <div>
+        <h3>🛠 Koreksi Pengeluaran per Tanggal (Owner)</h3>
+        <div style="font-size:11.5px;color:var(--muted);">Edit, hapus, atau tambah pengeluaran pada tanggal mana pun — otomatis sinkron ke Laba & Laporan Tutup Kasir</div>
+      </div>
+      <button type="button" class="btn btn-light btn-sm" onclick="closeModal('ownerExpenseAdjustModal')">✕</button>
+    </div>
+
+    <div class="form-row">
+      <label class="field">Tanggal Pengeluaran yang Diperbaiki
+        <input type="date" id="expAdjDate" onchange="loadOwnerExpAdjustDate()" />
+      </label>
+      <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;">
+        <div id="expAdjFixedInfo" style="font-size:11.5px;padding:9px 10px;border-radius:10px;background:var(--blue-soft);border:1px solid #bfdbfe;color:#1e3a8a;font-weight:700;"></div>
+      </div>
+    </div>
+
+    <!-- DAFTAR PENGELUARAN PADA TANGGAL DIPILIH -->
+    <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:6px;">Daftar Pengeluaran Manual pada Tanggal Ini (Edit Langsung / Hapus):</div>
+    <div id="expAdjListWrap" style="max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:12px;padding:8px 10px;background:var(--surface-alt);margin-bottom:12px;"></div>
+
+    <!-- TAMBAH ITEM PENGELUARAN BARU KE TANGGAL INI -->
+    <div style="background:#fdf8f2;border:1px dashed #d8b894;border-radius:12px;padding:10px 12px;margin-bottom:12px;">
+      <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:6px;">➕ Tambah Pengeluaran Baru ke Tanggal Ini:</div>
+      <div id="expAdjQuickChips" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;"></div>
+      <div class="form-row" style="margin-bottom:6px;">
+        <label class="field">Nama Item
+          <input type="text" id="expAdjNewName" placeholder="Contoh: Es Batu / Bensin / Kebersihan" />
+        </label>
+        <label class="field">Qty
+          <input type="number" id="expAdjNewQty" min="1" step="1" value="1" oninput="onExpAdjNewCalc()" />
+        </label>
+        <label class="field">Harga Satuan (Rp)
+          <input type="number" id="expAdjNewUnit" min="0" step="500" value="10000" oninput="onExpAdjNewCalc()" />
+        </label>
+        <label class="field">Total (Rp)
+          <input type="number" id="expAdjNewTotal" min="0" step="500" value="10000" />
+        </label>
+      </div>
+      <div class="form-row" style="margin-bottom:8px;">
+        <label class="field">Sumber Dana
+          <select id="expAdjNewSource">
+            <option value="Kas Laci Tunai">Kas Laci Tunai</option>
+            <option value="QRIS / Transfer">QRIS / Transfer</option>
+            <option value="Kas Owner">Kas Owner</option>
+          </select>
+        </label>
+        <label class="field">Siklus
+          <select id="expAdjNewFreq">
+            <option value="Harian">Harian</option>
+            <option value="Mingguan">Mingguan</option>
+            <option value="Bulanan">Bulanan</option>
+          </select>
+        </label>
+        <label class="field">Kategori
+          <select id="expAdjNewCat">
+            <option value="Bahan & Es">Bahan & Es</option>
+            <option value="Kebersihan">Kebersihan</option>
+            <option value="Transportasi / Bensin">Transportasi / Bensin</option>
+            <option value="Utilitas & Gas">Utilitas & Gas</option>
+            <option value="SDM / Gaji">SDM / Gaji</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </label>
+        <label class="field">Catatan
+          <input type="text" id="expAdjNewNote" placeholder="Opsional" />
+        </label>
+      </div>
+      <button type="button" class="btn btn-dark btn-sm" onclick="addOwnerExpAdjDraftItem()">+ Tambahkan ke Daftar Tanggal Ini</button>
+    </div>
+
+    <div id="expAdjLivePreview" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--accent-soft);border:1px solid #e7cbb0;border-radius:10px;margin-bottom:12px;font-size:12.5px;"></div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-light" onclick="closeModal('ownerExpenseAdjustModal')">Batal</button>
+      <button type="button" class="btn btn-green" onclick="saveOwnerExpenseAdjustment()">💾 Simpan Koreksi Pengeluaran & Sync</button>
     </div>
   </div>
 </div>
@@ -3453,7 +3611,16 @@ function deletePosOrder(orderId) {
 
 function renderPosOrders() {
   const today = getLocalTodayISO();
-  const todayOrders = state.posOrders.filter(o => o.date === today);
+  const filterInp = document.getElementById('posOrdersDateFilter');
+  if (filterInp && !filterInp.value) filterInp.value = today;
+  const activeDate = (isOwnerRole() && filterInp && filterInp.value) ? filterInp.value : today;
+  const titleEl = document.getElementById('posOrdersCardTitle');
+  if (titleEl) {
+    titleEl.textContent = activeDate === today
+      ? 'Riwayat Transaksi Kasir (POS) Hari Ini'
+      : 'Riwayat Transaksi Kasir (POS) — ' + activeDate;
+  }
+  const todayOrders = state.posOrders.filter(o => o.date === activeDate);
   const tbody = document.getElementById('posOrdersBody');
   tbody.innerHTML = todayOrders.map(o => {
     const tierBadge = o.channel === 'member'
@@ -3528,6 +3695,332 @@ ${state.storeProfile.storeName || 'Setara Coffee'}!`;
   document.getElementById('receiptModalTitle').textContent = 'Struk Pembayaran — ' + order.orderNo;
   document.getElementById('receiptPaperContent').textContent = txt;
   openModal('receiptModal');
+}
+
+// =========================================================
+
+// =========================================================
+// 6B. PERBAIKAN & TAMBAH JUMLAH ITEM PER TANGGAL (KHUSUS OWNER)
+// =========================================================
+let ownerAdjCat = 'ALL';
+let ownerAdjDraft = {};
+
+function openOwnerItemAdjustModal(targetDate) {
+  if (!isOwnerRole()) {
+    return showToast('🔒 Fitur perbaikan jumlah item khusus akun Owner');
+  }
+  const filterInp = document.getElementById('posOrdersDateFilter');
+  const pDateInp = document.getElementById('pDate');
+  const dt = (typeof targetDate === 'string' && targetDate)
+    ? targetDate
+    : ((filterInp && filterInp.value) || (pDateInp && pDateInp.value) || getLocalTodayISO());
+
+  document.getElementById('adjDate').value = dt;
+  document.getElementById('adjMode').value = 'add';
+  document.getElementById('adjPayMethod').value = 'Tunai';
+  document.getElementById('adjChannel').value = 'offline';
+  document.getElementById('adjNote').value = '';
+  document.getElementById('adjSyncStock').checked = true;
+  ownerAdjCat = 'ALL';
+  renderOwnerAdjustList();
+  openModal('ownerAdjustModal');
+}
+
+function setOwnerAdjCategory(cat) {
+  ownerAdjCat = cat;
+  renderOwnerAdjustList(true);
+}
+
+function getExistingCupsMapForDate(date) {
+  const posSummary = getPosSalesSummaryForDate(date);
+  const savedEntry = state.profits.find(p => p.date === date);
+  const map = {};
+  state.menus.forEach(m => {
+    const posQ = posSummary.cupsMap[m.id] || 0;
+    const savedQ = savedEntry && savedEntry.cups ? (Number(savedEntry.cups[m.id]) || 0) : 0;
+    map[m.id] = savedEntry && savedEntry.ownerOverridden ? savedQ : Math.max(posQ, savedQ);
+  });
+  return map;
+}
+
+function renderOwnerAdjustList(keepDraft) {
+  const date = (document.getElementById('adjDate') || {}).value || getLocalTodayISO();
+  const mode = (document.getElementById('adjMode') || {}).value || 'add';
+  const existingMap = getExistingCupsMapForDate(date);
+
+  if (!keepDraft) {
+    ownerAdjDraft = {};
+    state.menus.forEach(m => {
+      ownerAdjDraft[m.id] = mode === 'override' ? (existingMap[m.id] || 0) : 0;
+    });
+  }
+
+  const metaRow = document.getElementById('adjPosMetaRow');
+  const hintEl = document.getElementById('adjModeHint');
+  if (metaRow) metaRow.style.display = mode === 'add' ? '' : 'none';
+  if (hintEl) {
+    if (mode === 'add') {
+      hintEl.innerHTML = '<strong>Mode Tambah Koreksi:</strong> Masukkan jumlah item tambahan untuk tanggal <strong>' + date + '</strong>. Sistem akan membuat 1 nota koreksi POS & otomatis menambah omzet/rekap tanggal tersebut.';
+    } else {
+      hintEl.innerHTML = '<strong>Mode Atur Ulang Total (Override):</strong> Ubah langsung jumlah total tiap menu (bisa ditambah atau dikurangi sampai 0) pada tanggal <strong>' + date + '</strong>. Rekap Laba & Laporan Tutup Kasir akan mengikuti angka baru ini.';
+    }
+  }
+
+  const pillsWrap = document.getElementById('adjCatPills');
+  if (pillsWrap) {
+    const cats = ['ALL'].concat(state.menuCategories || DEFAULT_MENU_CATEGORIES);
+    pillsWrap.innerHTML = cats.map(c =>
+      `<button type="button" class="btn btn-sm ${ownerAdjCat === c ? 'btn-dark' : 'btn-light'}" style="padding:3px 9px;min-height:28px;font-size:11.5px;" onclick="setOwnerAdjCategory('${c}')">${c === 'ALL' ? 'Semua' : c}</button>`
+    ).join('');
+  }
+
+  const listWrap = document.getElementById('adjItemsList');
+  if (!listWrap) return;
+
+  const filtered = state.menus.filter(m => ownerAdjCat === 'ALL' || (m.category || 'Coffee Series') === ownerAdjCat);
+  listWrap.innerHTML = filtered.map(m => {
+    const curVal = Number(ownerAdjDraft[m.id] || 0);
+    const prevQty = existingMap[m.id] || 0;
+    const prevTag = prevQty > 0 ? `<span class="badge badge-blue" style="font-size:10px;padding:1px 6px;">Saat ini: ${prevQty}x</span>` : '';
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:1px dashed var(--border);">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:700;color:var(--primary);">${m.name} ${prevTag}</div>
+          <div style="font-size:11px;color:var(--muted);">${m.category || 'Coffee Series'} • ${rp(m.price)}</div>
+        </div>
+        <div class="qty-ctrl">
+          <button type="button" class="qty-btn" onclick="stepOwnerAdjQty('${m.id}', -1)">-</button>
+          <input type="number" min="0" style="width:62px;min-height:34px;padding:4px 6px;text-align:center;font-weight:800;" value="${curVal}" oninput="setOwnerAdjQty('${m.id}', this.value)" id="adjInp-${m.id}" />
+          <button type="button" class="qty-btn" onclick="stepOwnerAdjQty('${m.id}', 1)">+</button>
+        </div>
+      </div>
+    `;
+  }).join('') || '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12.5px;">Tidak ada menu pada kategori ini.</div>';
+
+  updateOwnerAdjustPreview();
+}
+
+function stepOwnerAdjQty(menuId, delta) {
+  const next = Math.max(0, (Number(ownerAdjDraft[menuId]) || 0) + delta);
+  ownerAdjDraft[menuId] = next;
+  const inp = document.getElementById('adjInp-' + menuId);
+  if (inp) inp.value = next;
+  updateOwnerAdjustPreview();
+}
+
+function setOwnerAdjQty(menuId, rawVal) {
+  ownerAdjDraft[menuId] = Math.max(0, Number(rawVal) || 0);
+  updateOwnerAdjustPreview();
+}
+
+function updateOwnerAdjustPreview() {
+  const mode = (document.getElementById('adjMode') || {}).value || 'add';
+  const channel = (document.getElementById('adjChannel') || {}).value || 'offline';
+  let totalQty = 0;
+  let totalVal = 0;
+  state.menus.forEach(m => {
+    const q = Math.max(0, Number(ownerAdjDraft[m.id]) || 0);
+    if (q <= 0) return;
+    totalQty += q;
+    totalVal += q * getEffectiveMenuUnitPrice(m, mode === 'add' ? channel : 'offline');
+  });
+  const box = document.getElementById('adjLivePreview');
+  if (box) {
+    box.innerHTML = `
+      <span>${mode === 'add' ? 'Item Ditambahkan' : 'Total Item Baru'}: <strong>${totalQty} item</strong></span>
+      <span>Estimasi Omzet: <strong style="color:var(--green);">${rp(totalVal)}</strong></span>
+    `;
+  }
+}
+
+function saveOwnerItemAdjustment() {
+  if (!isOwnerRole()) return showToast('🔒 Khusus Owner');
+  const date = (document.getElementById('adjDate') || {}).value || getLocalTodayISO();
+  const mode = (document.getElementById('adjMode') || {}).value || 'add';
+  const syncStock = !!(document.getElementById('adjSyncStock') || {}).checked;
+  const noteText = ((document.getElementById('adjNote') || {}).value || '').trim();
+
+  if (mode === 'add') {
+    const channel = (document.getElementById('adjChannel') || {}).value || 'offline';
+    const method = (document.getElementById('adjPayMethod') || {}).value || 'Tunai';
+    const commRate = channel === 'online20' ? 0.20 : (channel === 'online25' ? 0.25 : 0);
+
+    const lines = [];
+    const cupsMap = {};
+    let subtotal = 0;
+    let normalSubtotal = 0;
+
+    state.menus.forEach(m => {
+      const qty = Math.max(0, Number(ownerAdjDraft[m.id]) || 0);
+      if (qty <= 0) return;
+      const normalPrice = m.price;
+      const memberPrice = typeof m.memberPrice === 'number' ? m.memberPrice : Math.round((m.price * 0.9) / 500) * 500;
+      let activePrice = normalPrice;
+      if (channel === 'member') activePrice = memberPrice;
+      else if (commRate > 0) activePrice = Math.ceil((normalPrice / (1 - commRate)) / 500) * 500;
+
+      const sub = activePrice * qty;
+      const normSub = normalPrice * qty;
+      subtotal += sub;
+      normalSubtotal += normSub;
+      cupsMap[m.id] = qty;
+      lines.push({
+        id: m.id,
+        name: m.name,
+        category: m.category || 'Coffee Series',
+        normalPrice: normalPrice,
+        price: activePrice,
+        qty: qty,
+        sub: sub,
+        normSub: normSub
+      });
+    });
+
+    if (!lines.length) return showToast('Tambahkan minimal 1 item untuk koreksi');
+
+    let appliedStock = {};
+    if (syncStock) {
+      const reqStock = computeRequiredStockDeduction(cupsMap);
+      appliedStock = applyStockDeduction(reqStock);
+    }
+
+    const memberSavings = channel === 'member' ? Math.max(0, normalSubtotal - subtotal) : 0;
+    const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const orderNo = 'ADJ-' + String(Date.now()).slice(-5);
+    const ownerName = currentUser ? currentUser.name : 'Owner';
+
+    const order = {
+      id: 'ord-' + Date.now(),
+      orderNo: orderNo,
+      date: date,
+      time: timeStr,
+      cashier: ownerName + ' (Koreksi)',
+      customer: noteText ? ('Koreksi: ' + noteText) : 'Koreksi Owner',
+      channel: channel,
+      method: method,
+      lines: lines,
+      subtotal: subtotal,
+      memberSavings: memberSavings,
+      discountType: 'nominal',
+      discountValue: 0,
+      discountAmount: 0,
+      discountNote: noteText,
+      total: subtotal,
+      cashReceived: subtotal,
+      change: 0,
+      stockDeducted: appliedStock,
+      isOwnerAdjustment: true
+    };
+
+    state.posOrders.unshift(order);
+    mergePosOrderIntoDailyProfit(order, cupsMap, 1);
+
+    syncModule('pos');
+    syncModule('profits');
+    if (syncStock) syncModule('stock');
+
+    const filterInp = document.getElementById('posOrdersDateFilter');
+    if (filterInp) filterInp.value = date;
+    renderPosOrders();
+    renderPosShiftBanner();
+    renderStock();
+    renderProfitDashboard();
+    if ((document.getElementById('pDate') || {}).value === date) {
+      loadDateIntoProfitForm(date, false);
+    }
+    closeModal('ownerAdjustModal');
+    showToast('✔ Koreksi ' + orderNo + ' pada ' + date + ' berhasil disimpan & disinkronkan!');
+  } else {
+    // Override mode: set exact total item quantities for that date (supports increase OR decrease)
+    const oldMap = getExistingCupsMapForDate(date);
+    const newMap = {};
+    let totalCups = 0, newRev = 0, newHpp = 0;
+
+    state.menus.forEach(m => {
+      const q = Math.max(0, Number(ownerAdjDraft[m.id]) || 0);
+      newMap[m.id] = q;
+      if (q > 0) {
+        totalCups += q;
+        newRev += q * m.price;
+        newHpp += q * getMenuHpp(m);
+      }
+    });
+
+    // Adjust stock based on net difference (new - old) if requested
+    if (syncStock) {
+      const addMap = {};
+      const restoreMap = {};
+      state.menus.forEach(m => {
+        const diff = (newMap[m.id] || 0) - (oldMap[m.id] || 0);
+        if (diff > 0) addMap[m.id] = diff;
+        else if (diff < 0) restoreMap[m.id] = Math.abs(diff);
+      });
+      if (Object.keys(addMap).length) {
+        applyStockDeduction(computeRequiredStockDeduction(addMap));
+      }
+      if (Object.keys(restoreMap).length) {
+        restoreStockFromMap(computeRequiredStockDeduction(restoreMap));
+      }
+    }
+
+    const workDays = Number((document.getElementById('pWorkDays') || {}).value) || 26;
+    const opexDaily = Math.round(4075000 / workDays);
+    const existingIdx = state.profits.findIndex(p => p.date === date);
+    const existingEntry = existingIdx >= 0 ? state.profits[existingIdx] : null;
+    const manualExp = getDailyExpenseTotalForDate(date);
+    const savedManual = existingEntry && typeof existingEntry.manualPetty === 'number'
+      ? existingEntry.manualPetty
+      : (existingEntry ? Math.max(0, (existingEntry.petty || 0) - (existingEntry.fixedNonCash || 0)) : 0);
+    const effManual = manualExp > 0 ? manualExp : savedManual;
+    const hasSales = totalCups > 0 || newRev > 0;
+    const fixedNc = getFixedNonCashAmountForDate(date, hasSales);
+    const totalPetty = Math.round(effManual) + Math.round(fixedNc);
+    const discTot = existingEntry ? (Number(existingEntry.discountTotal) || 0) : 0;
+    const netRevFinal = Math.max(0, Math.round(newRev - discTot));
+    const shiftModalTotal = getDailyShiftModalInfo(date).totalModal;
+    const openModal = existingEntry && typeof existingEntry.openingModal === 'number'
+      ? existingEntry.openingModal
+      : shiftModalTotal;
+
+    const ownerName = currentUser ? currentUser.name : 'Owner';
+    const entry = {
+      id: 'p-' + date,
+      date: date,
+      recordedBy: ownerName + ' (Koreksi Total)',
+      posOrderCount: getPosSalesSummaryForDate(date).orderCount,
+      workDays: existingEntry && existingEntry.workDays ? existingEntry.workDays : workDays,
+      channel: 'offline',
+      cups: newMap,
+      openingModal: openModal,
+      discountTotal: discTot,
+      manualPetty: Math.round(effManual),
+      fixedNonCash: Math.round(fixedNc),
+      petty: totalPetty,
+      totalCups: totalCups,
+      rev: netRevFinal,
+      hpp: Math.round(newHpp),
+      opexDaily: existingEntry && existingEntry.opexDaily ? existingEntry.opexDaily : opexDaily,
+      netProfit: Math.round(netRevFinal - Math.round(newHpp) - (existingEntry && existingEntry.opexDaily ? existingEntry.opexDaily : opexDaily) - totalPetty),
+      ownerOverridden: true,
+      stockDeducted: existingEntry ? existingEntry.stockDeducted : null
+    };
+
+    if (existingIdx >= 0) state.profits[existingIdx] = entry;
+    else state.profits.push(entry);
+    state.profits.sort((a, b) => a.date.localeCompare(b.date));
+
+    syncModule('profits');
+    if (syncStock) syncModule('stock');
+    renderPosShiftBanner();
+    renderStock();
+    renderProfitDashboard();
+    renderHpp();
+    if ((document.getElementById('pDate') || {}).value === date) {
+      loadDateIntoProfitForm(date, false);
+    }
+    closeModal('ownerAdjustModal');
+    showToast('✔ Total item tanggal ' + date + ' berhasil diperbarui (' + totalCups + ' item)!');
+  }
 }
 
 // =========================================================
@@ -4670,12 +5163,12 @@ function loadDateIntoProfitForm(date, notify = false) {
   const posSummary = getPosSalesSummaryForDate(date);
   const savedEntry = state.profits.find(p => p.date === date);
 
-  // Merge POS counts with any saved manual additions
+  // Merge POS counts with any saved manual additions (or respect Owner override)
   const mergedCups = {};
   state.menus.forEach(m => {
     const posQ = posSummary.cupsMap[m.id] || 0;
     const savedQ = savedEntry && savedEntry.cups ? (Number(savedEntry.cups[m.id]) || 0) : 0;
-    mergedCups[m.id] = Math.max(posQ, savedQ);
+    mergedCups[m.id] = (savedEntry && savedEntry.ownerOverridden) ? savedQ : Math.max(posQ, savedQ);
   });
 
   const savedDisc = savedEntry ? (Number(savedEntry.discountTotal) || 0) : 0;
@@ -6947,6 +7440,232 @@ function exportExpenseCSV() {
 
 
 // =========================================================
+
+// =========================================================
+// 16B2. KOREKSI & TAMBAH PENGELUARAN PER TANGGAL (KHUSUS OWNER)
+// =========================================================
+let ownerExpAdjDraft = [];
+
+function openOwnerExpenseAdjustModal(targetDate) {
+  if (!isOwnerRole()) {
+    return showToast('🔒 Fitur koreksi pengeluaran khusus akun Owner');
+  }
+  let dt = (typeof targetDate === 'string' && targetDate) ? targetDate : '';
+  if (!dt && expensePeriodMode === 'daily' && expenseSelectedPeriodKey && expenseSelectedPeriodKey !== 'ALL') {
+    dt = expenseSelectedPeriodKey;
+  }
+  if (!dt) {
+    dt = (document.getElementById('expDate') || {}).value || getLocalTodayISO();
+  }
+  document.getElementById('expAdjDate').value = dt;
+  renderOwnerExpAdjQuickChips();
+  loadOwnerExpAdjustDate();
+  openModal('ownerExpenseAdjustModal');
+}
+
+function renderOwnerExpAdjQuickChips() {
+  const wrap = document.getElementById('expAdjQuickChips');
+  if (!wrap) return;
+  wrap.innerHTML = (state.expenseItems || []).map(item =>
+    `<button type="button" class="btn btn-light btn-sm" style="padding:3px 9px;min-height:26px;font-size:11px;" onclick="pickOwnerExpAdjQuickItem('${item.id}')">${item.name} (${rp(item.defaultPrice)})</button>`
+  ).join('');
+}
+
+function pickOwnerExpAdjQuickItem(itemId) {
+  const item = (state.expenseItems || []).find(x => x.id === itemId);
+  if (!item) return;
+  document.getElementById('expAdjNewName').value = item.name;
+  document.getElementById('expAdjNewQty').value = 1;
+  document.getElementById('expAdjNewUnit').value = item.defaultPrice || 0;
+  document.getElementById('expAdjNewTotal').value = item.defaultPrice || 0;
+  document.getElementById('expAdjNewFreq').value = item.freq || 'Harian';
+  document.getElementById('expAdjNewCat').value = item.category || 'Lainnya';
+}
+
+function onExpAdjNewCalc() {
+  const q = Math.max(1, Number((document.getElementById('expAdjNewQty') || {}).value) || 1);
+  const u = Math.max(0, Number((document.getElementById('expAdjNewUnit') || {}).value) || 0);
+  const totEl = document.getElementById('expAdjNewTotal');
+  if (totEl) totEl.value = Math.round(q * u);
+}
+
+function loadOwnerExpAdjustDate() {
+  const date = (document.getElementById('expAdjDate') || {}).value || getLocalTodayISO();
+  ownerExpAdjDraft = (state.expenses || [])
+    .filter(e => e.date === date)
+    .map(e => ({
+      id: e.id,
+      date: e.date,
+      freq: e.freq || 'Harian',
+      category: e.category || 'Lainnya',
+      itemName: e.itemName || '',
+      qty: Math.max(1, Number(e.qty) || 1),
+      unitPrice: Math.max(0, Number(e.unitPrice) || Number(e.amount) || 0),
+      amount: Math.max(0, Number(e.amount) || 0),
+      source: e.source || 'Kas Laci Tunai',
+      note: e.note || '',
+      recordedBy: e.recordedBy || (currentUser ? currentUser.name : 'Owner')
+    }));
+  renderOwnerExpAdjList();
+}
+
+function renderOwnerExpAdjList() {
+  const date = (document.getElementById('expAdjDate') || {}).value || getLocalTodayISO();
+  const fixedEl = document.getElementById('expAdjFixedInfo');
+  const fixedAmt = getFixedNonCashAmountForDate(date);
+  const fixedCfg = getFixedNonCashConfig();
+  if (fixedEl) {
+    if (fixedAmt > 0) {
+      fixedEl.textContent = `🏦 Tetap Non-Tunai otomatis: ${rp(fixedAmt)} (${fixedCfg.source})`;
+    } else {
+      fixedEl.textContent = '🏦 Tetap Non-Tunai: Rp 0 (nonaktif / belum ada jualan di tanggal ini)';
+    }
+  }
+
+  const wrap = document.getElementById('expAdjListWrap');
+  if (!wrap) return;
+
+  if (!ownerExpAdjDraft.length) {
+    wrap.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12.5px;">Belum ada pengeluaran manual pada tanggal ' + date + '. Tambahkan di form bawah.</div>';
+  } else {
+    wrap.innerHTML = ownerExpAdjDraft.map((item, idx) => `
+      <div style="display:grid;grid-template-columns:1.4fr 0.55fr 0.9fr 1fr auto;gap:6px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--border);">
+        <input type="text" value="${xmlEsc(item.itemName)}" oninput="updateOwnerExpAdjField(${idx}, 'itemName', this.value)" style="min-height:34px;padding:4px 7px;font-size:12.5px;font-weight:700;" />
+        <input type="number" min="1" value="${item.qty}" oninput="updateOwnerExpAdjField(${idx}, 'qty', this.value)" style="min-height:34px;padding:4px 6px;font-size:12.5px;text-align:center;" title="Qty" />
+        <input type="number" min="0" step="500" value="${item.amount}" oninput="updateOwnerExpAdjField(${idx}, 'amount', this.value)" style="min-height:34px;padding:4px 7px;font-size:12.5px;text-align:right;font-weight:700;color:var(--red);" title="Total Nominal (Rp)" />
+        <select onchange="updateOwnerExpAdjField(${idx}, 'source', this.value)" style="min-height:34px;padding:4px 6px;font-size:11.5px;">
+          <option value="Kas Laci Tunai" ${item.source === 'Kas Laci Tunai' ? 'selected' : ''}>Tunai Laci</option>
+          <option value="QRIS / Transfer" ${item.source === 'QRIS / Transfer' ? 'selected' : ''}>QRIS / TF</option>
+          <option value="Kas Owner" ${item.source === 'Kas Owner' ? 'selected' : ''}>Kas Owner</option>
+        </select>
+        <button type="button" class="btn btn-red btn-sm" style="min-height:32px;padding:4px 8px;" onclick="removeOwnerExpAdjRow(${idx})" title="Hapus baris">✕</button>
+      </div>
+    `).join('');
+  }
+  updateOwnerExpAdjPreview();
+}
+
+function updateOwnerExpAdjField(idx, field, val) {
+  const row = ownerExpAdjDraft[idx];
+  if (!row) return;
+  if (field === 'itemName') {
+    row.itemName = String(val || '').trim();
+  } else if (field === 'qty') {
+    row.qty = Math.max(1, Number(val) || 1);
+    row.unitPrice = Math.round(row.amount / row.qty);
+  } else if (field === 'amount') {
+    row.amount = Math.max(0, Number(val) || 0);
+    row.unitPrice = Math.round(row.amount / Math.max(1, row.qty));
+  } else if (field === 'source') {
+    row.source = val || 'Kas Laci Tunai';
+  }
+  updateOwnerExpAdjPreview();
+}
+
+function removeOwnerExpAdjRow(idx) {
+  ownerExpAdjDraft.splice(idx, 1);
+  renderOwnerExpAdjList();
+}
+
+function addOwnerExpAdjDraftItem() {
+  const date = (document.getElementById('expAdjDate') || {}).value || getLocalTodayISO();
+  const itemName = ((document.getElementById('expAdjNewName') || {}).value || '').trim();
+  const qty = Math.max(1, Number((document.getElementById('expAdjNewQty') || {}).value) || 1);
+  const amount = Math.max(0, Number((document.getElementById('expAdjNewTotal') || {}).value) || 0);
+  const unitPrice = Math.round(amount / qty);
+  const source = (document.getElementById('expAdjNewSource') || {}).value || 'Kas Laci Tunai';
+  const freq = (document.getElementById('expAdjNewFreq') || {}).value || 'Harian';
+  const category = (document.getElementById('expAdjNewCat') || {}).value || 'Lainnya';
+  const note = ((document.getElementById('expAdjNewNote') || {}).value || '').trim();
+
+  if (!itemName) return showToast('Isi nama item pengeluaran terlebih dahulu');
+  if (amount <= 0) return showToast('Nominal pengeluaran harus lebih dari Rp 0');
+
+  ownerExpAdjDraft.push({
+    id: 'exp-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+    date: date,
+    freq: freq,
+    category: category,
+    itemName: itemName,
+    qty: qty,
+    unitPrice: unitPrice,
+    amount: amount,
+    source: source,
+    note: note || 'Koreksi Owner',
+    recordedBy: (currentUser ? currentUser.name : 'Owner') + ' (Koreksi)'
+  });
+
+  document.getElementById('expAdjNewName').value = '';
+  document.getElementById('expAdjNewNote').value = '';
+  renderOwnerExpAdjList();
+}
+
+function updateOwnerExpAdjPreview() {
+  const date = (document.getElementById('expAdjDate') || {}).value || getLocalTodayISO();
+  let cashSum = 0, ncSum = 0, ownerSum = 0;
+  ownerExpAdjDraft.forEach(e => {
+    const amt = Math.max(0, Number(e.amount) || 0);
+    if (e.source === 'Kas Laci Tunai') cashSum += amt;
+    else if (e.source === 'QRIS / Transfer') ncSum += amt;
+    else ownerSum += amt;
+  });
+  const fixedAmt = getFixedNonCashAmountForDate(date);
+  const fixedCfg = getFixedNonCashConfig();
+  if (fixedAmt > 0) {
+    if (fixedCfg.source === 'Kas Laci Tunai') cashSum += fixedAmt;
+    else if (fixedCfg.source === 'QRIS / Transfer') ncSum += fixedAmt;
+    else ownerSum += fixedAmt;
+  }
+  const grandTotal = cashSum + ncSum + ownerSum;
+  const box = document.getElementById('expAdjLivePreview');
+  if (box) {
+    box.innerHTML = `
+      <span>💵 Tunai Laci: <strong>${rp(cashSum)}</strong></span>
+      <span>🏦 Non-Tunai: <strong>${rp(ncSum)}</strong></span>
+      ${ownerSum > 0 ? `<span>👤 Kas Owner: <strong>${rp(ownerSum)}</strong></span>` : ''}
+      <span style="color:var(--red);font-weight:800;">Total (${date}): ${rp(grandTotal)}</span>
+    `;
+  }
+}
+
+function saveOwnerExpenseAdjustment() {
+  if (!isOwnerRole()) return showToast('🔒 Khusus Owner');
+  const date = (document.getElementById('expAdjDate') || {}).value || getLocalTodayISO();
+
+  const validRows = ownerExpAdjDraft
+    .filter(e => e.itemName && Number(e.amount) > 0)
+    .map(e => ({
+      id: e.id || ('exp-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
+      date: date,
+      freq: e.freq || 'Harian',
+      category: e.category || 'Lainnya',
+      itemName: String(e.itemName).trim(),
+      qty: Math.max(1, Number(e.qty) || 1),
+      unitPrice: Math.round(Math.max(0, Number(e.amount) || 0) / Math.max(1, Number(e.qty) || 1)),
+      amount: Math.round(Math.max(0, Number(e.amount) || 0)),
+      source: e.source || 'Kas Laci Tunai',
+      note: e.note || '',
+      recordedBy: e.recordedBy || ((currentUser ? currentUser.name : 'Owner') + ' (Koreksi)')
+    }));
+
+  // Replace manual expenses for this date
+  state.expenses = (state.expenses || []).filter(e => e.date !== date).concat(validRows);
+  state.expenses.sort((a, b) => b.date.localeCompare(a.date));
+
+  syncModule('expenses');
+  syncExpenseTotalToProfitEntry(date);
+  renderPosShiftBanner();
+  renderExpenseDashboard();
+  renderProfitDashboard();
+  if ((document.getElementById('pDate') || {}).value === date) {
+    loadDateIntoProfitForm(date, false);
+  }
+
+  closeModal('ownerExpenseAdjustModal');
+  showToast('✔ Koreksi pengeluaran tanggal ' + date + ' (' + validRows.length + ' item) tersimpan & disinkronkan!');
+}
+
+// =========================================================
 // 16C. FUNGSI MODAL HARIAN SAAT BUKA SHIFT
 // =========================================================
 function getDailyShiftModalInfo(date) {
@@ -7468,7 +8187,7 @@ async function forceHardReloadApp() {
 
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=22').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=24').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   });
